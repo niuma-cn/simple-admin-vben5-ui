@@ -40,3 +40,11 @@ export interface ApiAuthorityReq {
 }
 
 export type ApiAuthorityResp = BaseListResp<ApiAuthorityInfo>;
+
+/**
+ * 用户系统授权（多系统方案 §4.7）：覆盖式，空数组 = 清空全部授权。
+ */
+export interface UserSystemsInfo {
+  id: number;
+  systemIds: number[];
+}

@@ -5,6 +5,7 @@ import type {
   LoginBySmsReq,
   LoginReq,
   LoginResp,
+  SystemBrief,
 } from '#/api/sys/model/userModel';
 
 import {
@@ -14,6 +15,7 @@ import {
   login,
   loginByEmail,
   loginBySms,
+  switchSystem as switchSystemApi,
 } from '#/api/sys/user';
 import { $t } from '#/locales';
 import { LOGIN_PATH } from '@vben/constants';
@@ -31,6 +33,45 @@ export const useAuthStore = defineStore('auth', () => {
   const router = useRouter();
   const isLoggingOut = ref(false);
   const loginLoading = ref(false);
+
+  // —— 多系统会话语境（P6-a）：currentSystemId 为当前语境，systemList 为可进系统。
+  // 登录/切换响应都会返回；localStorage 持久化是为了 F5 刷新后切换器仍可用
+  // （/user/info 契约不含 systems，见前端契约说明 §7）。
+  const SYSTEM_STORAGE_KEY = 'zero-admin-system-context';
+  const currentSystemId = ref<number | undefined>(undefined);
+  const systemList = ref<SystemBrief[]>([]);
+  const switching = ref(false);
+
+  function loadSystemContext() {
+    try {
+      const raw = localStorage.getItem(SYSTEM_STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as {
+          systemId?: number;
+          systems?: SystemBrief[];
+        };
+        currentSystemId.value = saved.systemId;
+        systemList.value = saved.systems ?? [];
+      }
+    } catch {
+      // 损坏则忽略，等待下次登录/切换重建
+    }
+  }
+
+  function saveSystemContext(systemId?: number, systems?: SystemBrief[]) {
+    currentSystemId.value = systemId;
+    systemList.value = systems ?? [];
+    try {
+      localStorage.setItem(
+        SYSTEM_STORAGE_KEY,
+        JSON.stringify({ systemId, systems: systems ?? [] }),
+      );
+    } catch {
+      // 存储失败不影响登录主流程
+    }
+  }
+
+  loadSystemContext();
 
   /**
    * 异步处理登录操作
@@ -83,6 +124,11 @@ export const useAuthStore = defineStore('auth', () => {
       if (data.token) {
         accessStore.setAccessToken(data.token);
 
+        // 多系统：记录本会话的语境系统与可进系统（响应含新字段才写，兼容旧后端）
+        if (data.systems) {
+          saveSystemContext(data.systemId, data.systems);
+        }
+
         // 获取用户信息并存储到 accessStore 中
         const [fetchUserInfoResult, accessCodes] = await Promise.all([
           fetchUserInfo(),
@@ -120,6 +166,58 @@ export const useAuthStore = defineStore('auth', () => {
     };
   }
 
+  /**
+   * 切换当前会话语境系统（多系统方案 P6-a）。
+   * 换 token → 重拉用户信息/权限 → 重置动态路由状态 → 重导航触发路由再生成。
+   * 旧 token 不被拉黑（后端语义），无需额外处理。
+   */
+  async function switchSystem(systemId: number) {
+    if (switching.value) {
+      return;
+    }
+    switching.value = true;
+    try {
+      const resp = await switchSystemApi({ systemId });
+      const { data } = resp;
+      if (!data.token) {
+        return;
+      }
+
+      accessStore.setAccessToken(data.token);
+
+      if (data.systems) {
+        saveSystemContext(data.systemId, data.systems);
+      }
+
+      const [fetchUserInfoResult, accessCodes] = await Promise.all([
+        fetchUserInfo(),
+        getPermCode(),
+      ]);
+      accessStore.setAccessCodes(accessCodes.data);
+
+      // 重置已生成的菜单/路由，重导航后由 guard 按新语境重新生成
+      accessStore.setIsAccessChecked(false);
+      accessStore.setAccessMenus([]);
+      accessStore.setAccessRoutes([]);
+
+      notification.success({
+        description: $t('sys.system.switchedTo', {
+          name:
+            systemList.value.find((s) => s.id === data.systemId)?.name ??
+            String(data.systemId),
+        }),
+        duration: 3,
+        message: $t('sys.system.switchSuccess'),
+      });
+
+      await router.replace(
+        fetchUserInfoResult?.homePath || preferences.app.defaultHomePath,
+      );
+    } finally {
+      switching.value = false;
+    }
+  }
+
   async function logout(redirect: boolean = true) {
     if (isLoggingOut.value) {
       return; // 如果正在登出，直接返回，避免重复登出
@@ -131,6 +229,12 @@ export const useAuthStore = defineStore('auth', () => {
       // 不做任何处理
     }
     resetAllStores();
+    // 多系统语境一并清理（resetAllStores 不清 localStorage）
+    try {
+      localStorage.removeItem(SYSTEM_STORAGE_KEY);
+    } catch {
+      // 忽略
+    }
     accessStore.setLoginExpired(false);
 
     // 回登录页带上当前路由地址
@@ -214,5 +318,10 @@ export const useAuthStore = defineStore('auth', () => {
     isLoggingOut,
     elementPermissionList,
     hasElementPermission,
+    // 多系统会话语境（P6-a）
+    currentSystemId,
+    systemList,
+    switching,
+    switchSystem,
   };
 });

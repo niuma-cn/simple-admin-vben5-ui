@@ -28,7 +28,8 @@ const config: ReturnType<typeof defineConfig> = defineConfig(async () => {
           '/sys-api': {
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/sys-api/, ''),
-            target: 'http://localhost:9100/',
+            // 多系统 P6 验证环境：zero-admin 本地栈在 19100（演示栈占用 9100）
+            target: 'http://localhost:19100/',
             ws: true,
           },
         },

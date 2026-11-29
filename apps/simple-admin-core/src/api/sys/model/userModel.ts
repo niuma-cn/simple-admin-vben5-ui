@@ -48,6 +48,8 @@ export interface LoginReq {
   password: string;
   captcha: string;
   captchaId: string;
+  // 目标系统编码（多系统方案 §4.4，可选：不传/空 = 默认系统）
+  systemCode?: string;
 }
 
 /**
@@ -98,12 +100,32 @@ export interface RegisterBySmsReq {
 }
 
 /**
+ * @description: System brief（多系统方案：登录/切换响应中的可进系统摘要）
+ */
+export interface SystemBrief {
+  id: number;
+  code: string;
+  name: string;
+}
+
+/**
+ * @description: Switch system request（多系统方案：POST /user/switch_system）
+ */
+export interface SwitchSystemReq {
+  systemId: number;
+}
+
+/**
  * @description: Login interface return value
  */
 export interface LoginResp {
   userId: number | string;
   token: string;
   expire?: number;
+  // 当前会话的语境系统 id（多系统方案 §4.4；旧后端无此字段）
+  systemId?: number;
+  // 当前用户可进入的全部启用系统（供顶栏切换器渲染）
+  systems?: SystemBrief[];
 }
 
 /**

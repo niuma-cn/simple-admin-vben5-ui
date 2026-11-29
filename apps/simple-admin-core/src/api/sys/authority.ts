@@ -12,14 +12,17 @@ import {
   type ApiAuthorityResp,
   type ApiListReq,
   type MenuAuthorityInfo,
+  type UserSystemsInfo,
 } from './model/authorityModel';
 
 enum Api {
   CreateOrUpdateApiAuthority = '/sys-api/authority/api/create_or_update',
   CreateOrUpdateMenuAuthority = '/sys-api/authority/menu/create_or_update',
+  CreateOrUpdateUserSystems = '/sys-api/user/system/create_or_update',
   GetApiList = '/sys-api/api/list',
   GetRoleApiList = '/sys-api/authority/api/role',
   GetRoleMenuList = '/sys-api/authority/menu/role',
+  GetUserSystems = '/sys-api/user/system/list',
 }
 
 /**
@@ -67,6 +70,26 @@ export const createOrUpdateMenuAuthority = (params: MenuAuthorityInfo) => {
 export const getMenuAuthority = (params: BaseIDReq) => {
   return requestClient.post<BaseDataResp<MenuAuthorityInfo>>(
     Api.GetRoleMenuList,
+    params,
+  );
+};
+
+/**
+ * 用户系统授权回显（多系统方案 P6-c）：返回该用户可进的启用系统摘要。
+ */
+export const getUserSystems = (params: BaseIDReq) => {
+  return requestClient.post<BaseDataResp<UserSystemsInfo>>(
+    Api.GetUserSystems,
+    params,
+  );
+};
+
+/**
+ * 覆盖式保存用户系统授权（空数组 = 清空全部授权）。
+ */
+export const createOrUpdateUserSystems = (params: UserSystemsInfo) => {
+  return requestClient.post<BaseDataResp<UserSystemsInfo>>(
+    Api.CreateOrUpdateUserSystems,
     params,
   );
 };

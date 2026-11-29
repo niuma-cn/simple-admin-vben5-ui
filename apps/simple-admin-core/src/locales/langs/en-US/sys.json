@@ -339,5 +339,23 @@
     "otherPages": "Other Pages",
     "positionManagement": "Position",
     "taskManagement": "Scheduled Task"
+  },
+  "system": {
+    "switchSuccess": "System switched",
+    "switchedTo": "Switched to: {name}",
+    "switchFailed": "Switch failed",
+    "unknown": "Unknown system",
+    "listTitle": "System Management",
+    "create": "New System",
+    "edit": "Edit System",
+    "deleteConfirm": "Delete this system? This cannot be undone.",
+    "codeExists": "System code already exists",
+    "protected": "The default system cannot be deleted",
+    "inUse": "System is still referenced by roles or user grants; clear them first",
+    "userSystemTitle": "User System Authorization",
+    "selectUser": "Select user",
+    "systemIds": "Accessible systems",
+    "saved": "Authorization saved",
+    "placeholderUser": "Search by username"
   }
 }

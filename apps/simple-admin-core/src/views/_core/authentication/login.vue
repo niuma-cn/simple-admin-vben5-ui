@@ -10,10 +10,12 @@ import { $t } from '@vben/locales';
 import { usePreferences } from '@vben/preferences';
 import { Image } from 'ant-design-vue';
 import { computed, h, nextTick, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 
 defineOptions({ name: 'Login' });
 
 const authStore = useAuthStore();
+const route = useRoute();
 
 const { isDark } = usePreferences();
 
@@ -217,6 +219,9 @@ const formSchema = computed((): VbenFormSchema[] => {
 async function handleLogin(values: any) {
   switch (values.selectLoginType) {
     case 'captcha': {
+      // 多系统独立入口（P6-a，D-P6-2）：/login?system=main 透传 systemCode；
+      // 不带 query 时与旧版行为一致（默认系统）。
+      const systemCode = route.query.system as string | undefined;
       authStore
         .authLogin(
           {
@@ -224,6 +229,7 @@ async function handleLogin(values: any) {
             username: values.username,
             captcha: values.captcha,
             captchaId: captchaId.value,
+            ...(systemCode ? { systemCode } : {}),
           },
           'captcha',
         )

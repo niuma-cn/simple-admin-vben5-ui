@@ -19,6 +19,7 @@ import {
   type RegisterReq,
   type ResetByEmailInfo,
   type ResetBySmsInfo,
+  type SwitchSystemReq,
   type UserInfo,
   type UserListResp,
   type UserProfile,
@@ -42,6 +43,7 @@ enum Api {
   RegisterBySms = '/sys-api/user/register_by_sms',
   ResetPasswordByEmail = '/sys-api/user/reset_password_by_email',
   ResetPasswordBySms = '/sys-api/user/reset_password_by_sms',
+  SwitchSystem = '/sys-api/user/switch_system',
   UpdateUser = '/sys-api/user/update',
 }
 
@@ -136,6 +138,13 @@ export function getUserInfo() {
 
 export function getPermCode() {
   return requestClient.get<BaseDataResp<string[]>>(Api.GetPermCode);
+}
+
+/**
+ * @description: Switch current session system（多系统方案：换签新 token，旧 token 并存）
+ */
+export function switchSystem(params: SwitchSystemReq) {
+  return requestClient.post<BaseDataResp<LoginResp>>(Api.SwitchSystem, params);
 }
 
 export function doLogout() {

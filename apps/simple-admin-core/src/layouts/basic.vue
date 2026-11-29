@@ -21,6 +21,7 @@ import { openWindow } from '@vben/utils';
 import { $t } from '#/locales';
 import { useAuthStore } from '#/store';
 import LoginForm from '#/views/_core/authentication/login.vue';
+import SystemSwitcher from './system-switcher.vue';
 
 const router = useRouter();
 
@@ -230,6 +231,8 @@ watch(
       />
     </template>
     <template #extra>
+      <!-- 多系统切换器（P6-a）：可进系统多于一个时显示 -->
+      <SystemSwitcher />
       <AuthenticationLoginExpiredModal
         v-model:open="accessStore.loginExpired"
         :avatar
