@@ -7,7 +7,7 @@ import { h } from 'vue';
 import { Page, useVbenModal, type VbenFormProps } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { message } from 'ant-design-vue';
+import { Button, message } from 'ant-design-vue';
 import { isPlainObject } from 'remeda';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -128,7 +128,9 @@ async function deleteRow(id: number) {
     <FormModal />
     <Grid>
       <template #toolbar-tools>
-        <span></span>
+        <Button type="primary" @click="openFormModal">
+          {{ $t('sys.system.create') }}
+        </Button>
       </template>
     </Grid>
   </Page>

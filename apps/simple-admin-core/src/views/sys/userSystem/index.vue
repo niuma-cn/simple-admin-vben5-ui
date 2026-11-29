@@ -119,7 +119,7 @@ loadSystems();
             :loading="searchingUser"
             class="max-w-md"
             @search="handleUserSearch"
-            @change="(v) => handleUserChange(Number(v))"
+            @change="(v) => { selectedUserId = Number(v); handleUserChange(Number(v)); }"
           />
         </div>
 
