@@ -150,6 +150,8 @@ export interface GetUserInfoModel {
   roleName: string[];
   // 部门名称
   departmentName?: string;
+  // 可进系统（多系统方案：api 层聚合 ListUserSystems；F5 后刷新切换器数据）
+  systems?: SystemBrief[];
   // 真实名称
   realName?: string;
 }

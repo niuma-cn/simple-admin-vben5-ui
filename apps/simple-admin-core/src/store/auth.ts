@@ -195,10 +195,19 @@ export const useAuthStore = defineStore('auth', () => {
       ]);
       accessStore.setAccessCodes(accessCodes.data);
 
-      // 重置已生成的菜单/路由，重导航后由 guard 按新语境重新生成
+      // 重置已生成的菜单/路由，重导航后由 guard 按新语境重新生成。
+      // 注意：目标路径与当前路径相同时 vue-router 会忽略重复导航、guard 不重跑，
+      // 菜单/权限不会刷新（P7 验收抓到的 bug）——此时强制真实重载页面。
       accessStore.setIsAccessChecked(false);
       accessStore.setAccessMenus([]);
       accessStore.setAccessRoutes([]);
+
+      const targetPath =
+        fetchUserInfoResult?.homePath || preferences.app.defaultHomePath;
+      if (router.currentRoute.value.fullPath === targetPath) {
+        window.location.href = targetPath;
+        return;
+      }
 
       notification.success({
         description: $t('sys.system.switchedTo', {
@@ -210,9 +219,7 @@ export const useAuthStore = defineStore('auth', () => {
         message: $t('sys.system.switchSuccess'),
       });
 
-      await router.replace(
-        fetchUserInfoResult?.homePath || preferences.app.defaultHomePath,
-      );
+      await router.replace(targetPath);
     } finally {
       switching.value = false;
     }
@@ -263,6 +270,13 @@ export const useAuthStore = defineStore('auth', () => {
     }
     userInfo.realName = userInfo.nickname;
     userStore.setUserInfo(userInfo as any);
+
+    // 多系统（P7 验收修复）：/user/info 聚合了 systems，任意会话阶段（含 F5 后
+    // guard 触发的 fetchUserInfo）都同步切换器数据，不再依赖 localStorage 旧值。
+    if (userInfo.systems?.length) {
+      saveSystemContext(currentSystemId.value ?? 1, userInfo.systems);
+    }
+
     return userInfo;
   }
 
