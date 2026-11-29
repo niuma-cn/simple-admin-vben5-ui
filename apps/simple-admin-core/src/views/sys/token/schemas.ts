@@ -30,6 +30,11 @@ export const tableColumns: VxeGridProps = {
       field: 'source',
     },
     {
+      title: $t('sys.system.name'),
+      field: 'systemId',
+      width: 90,
+    },
+    {
       title: $t('common.status'),
       field: 'status',
       slots: {

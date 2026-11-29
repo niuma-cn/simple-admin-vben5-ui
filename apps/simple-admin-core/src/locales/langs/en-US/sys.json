@@ -356,6 +356,7 @@
     "selectUser": "Select user",
     "systemIds": "Accessible systems",
     "saved": "Authorization saved",
-    "placeholderUser": "Search by username"
+    "placeholderUser": "Search by username",
+    "name": "System"
   }
 }
