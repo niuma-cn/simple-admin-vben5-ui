@@ -6,7 +6,7 @@ import path, { relative } from 'node:path';
 
 import { findMonorepoRoot } from '@vben/node-utils';
 
-import { NodePackageImporter } from 'sass-embedded';
+import { NodePackageImporter } from 'sass';
 import { defineConfig, loadEnv, mergeConfig } from 'vite';
 
 import { defaultImportmapOptions, getDefaultPwaOptions } from '../options';
@@ -112,7 +112,10 @@ function createCssOptions(injectGlobalScss = true): CSSOptions {
               }
               return content;
             },
-            // api: 'modern',
+            // darwin-x64 + Node24 下 sass-embedded 反复 "closed dispatcher" 崩溃；
+            // Vite 8 无条件优先 sass-embedded（api 选项也无效），故移除该依赖改用 JS 版 sass
+            // （用户 2026-11-29 授权；NodePackageImporter 两版 API 一致）。
+            api: 'modern',
             importers: [new NodePackageImporter()],
           },
         }

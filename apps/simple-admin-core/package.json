@@ -67,6 +67,7 @@
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
-    "@types/json-bigint": "catalog:"
+    "@types/json-bigint": "catalog:",
+    "sass-embedded": "npm:sass@^1.102.0"
   }
 }
