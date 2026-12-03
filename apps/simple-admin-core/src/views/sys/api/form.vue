@@ -1,12 +1,15 @@
 <script lang="ts" setup>
 import type { ApiInfo } from '#/api/sys/model/apiModel';
 
-import { useVbenForm } from '#/adapter/form';
-import { createApi, updateApi } from '#/api/sys/api';
+import { ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
+
 import { message } from 'ant-design-vue';
-import { ref } from 'vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { createPlatformApi, updatePlatformApi } from '#/api/sys/api';
 
 import { dataFormSchemas } from './schemas';
 
@@ -17,11 +20,16 @@ defineOptions({
 const record = ref();
 const isUpdate = ref(false);
 const gridApi = ref();
+const targetSystemId = ref<number>(1);
 
 async function onSubmit(values: Record<string, any>) {
+  const payload = {
+    ...values,
+    systemId: targetSystemId.value,
+  } as ApiInfo;
   const result = isUpdate.value
-    ? await updateApi(values as ApiInfo)
-    : await createApi(values as ApiInfo);
+    ? await updatePlatformApi(payload)
+    : await createPlatformApi(payload);
   if (result.code === 0) {
     message.success(result.msg);
     gridApi.value.reload();
@@ -51,6 +59,7 @@ const [Modal, modalApi] = useVbenModal({
     isUpdate.value = modalApi.getData()?.isUpdate;
     record.value = isOpen ? modalApi.getData()?.record || {} : {};
     gridApi.value = isOpen ? modalApi.getData()?.gridApi : null;
+    targetSystemId.value = isOpen ? modalApi.getData()?.systemId ?? 1 : 1;
     if (isOpen) {
       formApi.setValues(record.value);
     }

@@ -1,12 +1,15 @@
 <script lang="ts" setup>
 import type { RoleInfo } from '#/api/sys/model/roleModel';
 
-import { useVbenForm } from '#/adapter/form';
-import { createRole, updateRole } from '#/api/sys/role';
+import { ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
+
 import { message } from 'ant-design-vue';
-import { ref } from 'vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { createPlatformRole, updatePlatformRole } from '#/api/sys/role';
 
 import { dataFormSchemas } from './schemas';
 
@@ -17,11 +20,16 @@ defineOptions({
 const record = ref();
 const isUpdate = ref(false);
 const gridApi = ref();
+const targetSystemId = ref<number>(1);
 
 async function onSubmit(values: Record<string, any>) {
+  const payload = {
+    ...values,
+    systemId: targetSystemId.value,
+  } as RoleInfo;
   const result = isUpdate.value
-    ? await updateRole(values as RoleInfo)
-    : await createRole(values as RoleInfo);
+    ? await updatePlatformRole(payload)
+    : await createPlatformRole(payload);
   if (result.code === 0) {
     message.success(result.msg);
     gridApi.value.reload();
@@ -51,6 +59,7 @@ const [Modal, modalApi] = useVbenModal({
     isUpdate.value = modalApi.getData()?.isUpdate;
     record.value = isOpen ? modalApi.getData()?.record || {} : {};
     gridApi.value = isOpen ? modalApi.getData()?.gridApi : null;
+    targetSystemId.value = isOpen ? modalApi.getData()?.systemId ?? 1 : 1;
     if (isOpen) {
       formApi.setValues(record.value);
     }

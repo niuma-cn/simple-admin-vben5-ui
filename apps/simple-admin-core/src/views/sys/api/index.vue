@@ -2,17 +2,19 @@
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 import type { ApiInfo } from '#/api/sys/model/apiModel';
 
-import { h, ref } from 'vue';
+import { h, onMounted, ref } from 'vue';
 
 import { Page, useVbenModal, type VbenFormProps } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { Button, Modal } from 'ant-design-vue';
+import { Button, Modal, Select } from 'ant-design-vue';
 import { isPlainObject } from 'remeda';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteApi, getApiList } from '#/api/sys/api';
+import { deletePlatformApi, getPlatformApiList } from '#/api/sys/api';
+import { getSystemList } from '#/api/sys/system';
 import { type ActionItem, TableAction } from '#/components/table/table-action';
+import { useAuthStore } from '#/store';
 
 import ApiForm from './form.vue';
 import { searchFormSchemas, tableColumns } from './schemas';
@@ -20,6 +22,26 @@ import { searchFormSchemas, tableColumns } from './schemas';
 defineOptions({
   name: 'ApiManagement',
 });
+
+// ---------------- 平台跨系统管理 ----------------
+// 主系统管理员可在这里选择目标系统维护其接口；/platform/% 仅授予主系统超管。
+
+const authStore = useAuthStore();
+const currentSystemId = ref<number>(authStore.currentSystemId ?? 1);
+const systemOptions = ref<{ label: string; value: number }[]>([]);
+
+onMounted(async () => {
+  const resp = await getSystemList({ page: 1, pageSize: 100 });
+  const list = resp.data?.data ?? [];
+  systemOptions.value = list.map((s) => ({
+    label: s.name ?? String(s.id),
+    value: s.id as number,
+  }));
+});
+
+async function onSystemChange() {
+  await gridApi.reload();
+}
 
 // ---------------- form -----------------
 
@@ -97,7 +119,8 @@ const gridOptions: VxeGridProps<ApiInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const res = await getApiList({
+        const res = await getPlatformApiList({
+          systemId: currentSystemId.value,
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
@@ -120,12 +143,14 @@ function openFormModal(record: any) {
       record,
       isUpdate: true,
       gridApi,
+      systemId: currentSystemId.value,
     });
   } else {
     formModalApi.setData({
       record: null,
       isUpdate: false,
       gridApi,
+      systemId: currentSystemId.value,
     });
   }
   formModalApi.open();
@@ -143,7 +168,8 @@ function handleBatchDelete() {
 }
 
 async function batchDelete(ids: any[]) {
-  const result = await deleteApi({
+  const result = await deletePlatformApi({
+    systemId: currentSystemId.value,
     ids,
   });
   if (result.code === 0) {
@@ -169,6 +195,13 @@ async function batchDelete(ids: any[]) {
       </template>
 
       <template #toolbar-tools>
+        <Select
+          v-model:value="currentSystemId"
+          :options="systemOptions"
+          :placeholder="$t('sys.apis.belongSystem')"
+          style="width: 180px; margin-right: 8px"
+          @change="onSystemChange"
+        />
         <Button type="primary" @click="openFormModal">
           {{ $t('sys.apis.addApi') }}
         </Button>

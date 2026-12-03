@@ -15,7 +15,23 @@ enum Api {
   GetTokenById = '/sys-api/token',
   GetTokenList = '/sys-api/token/list',
   Logout = '/sys-api/token/logout',
+  PlatformTokenDelete = '/sys-api/platform/token/delete',
+  PlatformTokenList = '/sys-api/platform/token/list',
+  PlatformTokenUpdate = '/sys-api/platform/token/update',
   UpdateToken = '/sys-api/token/update',
+}
+
+export interface PlatformTokenListReq extends BaseListReq {
+  systemId: number;
+}
+
+export interface PlatformTokenDeleteReq {
+  systemId: number;
+  ids: string[];
+}
+
+export interface PlatformTokenUpdateReq extends TokenInfo {
+  systemId: number;
 }
 
 /**
@@ -62,3 +78,20 @@ export const getTokenById = (params: BaseUUIDReq) => {
  */
 
 export const logout = (id: string) => requestClient.post(Api.Logout, { id });
+
+// ============ 平台令牌管理（跨系统，仅主系统超管可用）============
+
+export const getPlatformTokenList = (params: PlatformTokenListReq) => {
+  return requestClient.post<BaseDataResp<TokenListResp>>(
+    Api.PlatformTokenList,
+    params,
+  );
+};
+
+export const updatePlatformToken = (params: PlatformTokenUpdateReq) => {
+  return requestClient.post<BaseResp>(Api.PlatformTokenUpdate, params);
+};
+
+export const deletePlatformToken = (params: PlatformTokenDeleteReq) => {
+  return requestClient.post<BaseResp>(Api.PlatformTokenDelete, params);
+};

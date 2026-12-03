@@ -14,7 +14,19 @@ enum Api {
   DeleteRole = '/sys-api/role/delete',
   GetRoleById = '/sys-api/role',
   GetRoleList = '/sys-api/role/list',
+  PlatformCreateRole = '/sys-api/platform/role/create',
+  PlatformDeleteRole = '/sys-api/platform/role/delete',
+  PlatformRoleList = '/sys-api/platform/role/list',
+  PlatformUpdateRole = '/sys-api/platform/role/update',
   UpdateRole = '/sys-api/role/update',
+}
+
+export interface PlatformRoleListReq extends BaseListReq {
+  systemId: number;
+}
+
+export interface PlatformRoleDeleteReq extends BaseIDsReq {
+  systemId: number;
 }
 
 /**
@@ -54,4 +66,27 @@ export const deleteRole = (params: BaseIDsReq) => {
  */
 export const getRoleById = (params: BaseIDReq) => {
   return requestClient.post<BaseDataResp<RoleInfo>>(Api.GetRoleById, params);
+};
+
+// ============ 平台角色管理（跨系统，仅主系统超管可用）============
+// 后端仅把 /platform/% 的 casbin 策略授予主系统超管角色（seed §6.1.1 拆分授予），
+// 子系统超管调用 → 109904。语境路由 /role/* 语义不变。
+
+export const getPlatformRoleList = (params: PlatformRoleListReq) => {
+  return requestClient.post<BaseDataResp<RoleListResp>>(
+    Api.PlatformRoleList,
+    params,
+  );
+};
+
+export const createPlatformRole = (params: RoleInfo) => {
+  return requestClient.post<BaseResp>(Api.PlatformCreateRole, params);
+};
+
+export const updatePlatformRole = (params: RoleInfo) => {
+  return requestClient.post<BaseResp>(Api.PlatformUpdateRole, params);
+};
+
+export const deletePlatformRole = (params: PlatformRoleDeleteReq) => {
+  return requestClient.post<BaseResp>(Api.PlatformDeleteRole, params);
 };

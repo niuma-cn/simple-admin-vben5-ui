@@ -2,17 +2,19 @@
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 import type { RoleInfo } from '#/api/sys/model/roleModel';
 
-import { h, ref } from 'vue';
+import { h, onMounted, ref } from 'vue';
 
 import { Page, useVbenModal, type VbenFormProps } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { Button, Modal } from 'ant-design-vue';
+import { Button, message, Modal, Select } from 'ant-design-vue';
 import { isPlainObject } from 'remeda';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteRole, getRoleList } from '#/api/sys/role';
+import { deletePlatformRole, getPlatformRoleList } from '#/api/sys/role';
+import { getSystemList } from '#/api/sys/system';
 import { type ActionItem, TableAction } from '#/components/table/table-action';
+import { useAuthStore } from '#/store';
 import ApiAuthorityModal from '#/views/sys/role/api-authority.vue';
 import MenuAuthorityModal from '#/views/sys/role/menu-authority.vue';
 
@@ -22,6 +24,31 @@ import { searchFormSchemas, tableColumns } from './schemas';
 defineOptions({
   name: 'RoleManagement',
 });
+
+// ---------------- 平台跨系统管理 ----------------
+// 角色授权（菜单/接口）仍走语境路由，故仅当所选系统 = 当前语境系统时才允许操作；
+// 其它系统请先用顶栏切换器切过去。/platform/% 仅授予主系统超管（seed §6.1.1）。
+
+const authStore = useAuthStore();
+const currentSystemId = ref<number>(authStore.currentSystemId ?? 1);
+const systemOptions = ref<{ label: string; value: number }[]>([]);
+
+onMounted(async () => {
+  const resp = await getSystemList({ page: 1, pageSize: 100 });
+  const list = resp.data?.data ?? [];
+  systemOptions.value = list.map((s) => ({
+    label: s.name ?? String(s.id),
+    value: s.id as number,
+  }));
+});
+
+async function onSystemChange() {
+  await gridApi.reload();
+}
+
+function isCurrentSystem() {
+  return currentSystemId.value === (authStore.currentSystemId ?? 1);
+}
 
 // ------------ api authority --------------
 const [ApiModal, apiModalApi] = useVbenModal({
@@ -93,6 +120,7 @@ const gridOptions: VxeGridProps<RoleInfo> = {
                 size: 'small',
                 icon: 'ep:menu',
                 tooltip: $t('sys.authority.menuAuthority'),
+                disabled: !isCurrentSystem(),
                 onClick: openMenuModal.bind(null, row),
               },
               {
@@ -100,6 +128,7 @@ const gridOptions: VxeGridProps<RoleInfo> = {
                 size: 'small',
                 icon: 'carbon:network-interface',
                 tooltip: $t('sys.authority.apiAuthority'),
+                disabled: !isCurrentSystem(),
                 onClick: openApiModal.bind(null, row),
               },
               {
@@ -124,7 +153,8 @@ const gridOptions: VxeGridProps<RoleInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const res = await getRoleList({
+        const res = await getPlatformRoleList({
+          systemId: currentSystemId.value,
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
@@ -147,18 +177,24 @@ function openFormModal(record: any) {
       record,
       isUpdate: true,
       gridApi,
+      systemId: currentSystemId.value,
     });
   } else {
     formModalApi.setData({
       record: null,
       isUpdate: false,
       gridApi,
+      systemId: currentSystemId.value,
     });
   }
   formModalApi.open();
 }
 
 function openMenuModal(record: any) {
+  if (!isCurrentSystem()) {
+    message.warning($t('sys.role.switchSystemForAuthority'));
+    return;
+  }
   if (isPlainObject(record)) {
     menuModalApi.setData({ roleId: record.id });
   }
@@ -166,6 +202,10 @@ function openMenuModal(record: any) {
 }
 
 function openApiModal(record: any) {
+  if (!isCurrentSystem()) {
+    message.warning($t('sys.role.switchSystemForAuthority'));
+    return;
+  }
   if (isPlainObject(record)) {
     apiModalApi.setData({ roleId: record.id });
   }
@@ -184,7 +224,8 @@ function handleBatchDelete() {
 }
 
 async function batchDelete(ids: any[]) {
-  const result = await deleteRole({
+  const result = await deletePlatformRole({
+    systemId: currentSystemId.value,
     ids,
   });
   if (result.code === 0) {
@@ -212,6 +253,13 @@ async function batchDelete(ids: any[]) {
       </template>
 
       <template #toolbar-tools>
+        <Select
+          v-model:value="currentSystemId"
+          :options="systemOptions"
+          :placeholder="$t('sys.role.belongSystem')"
+          style="width: 180px; margin-right: 8px"
+          @change="onSystemChange"
+        />
         <Button type="primary" @click="openFormModal">
           {{ $t('sys.role.addRole') }}
         </Button>

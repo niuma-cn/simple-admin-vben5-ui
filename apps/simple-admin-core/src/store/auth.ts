@@ -20,11 +20,16 @@ import {
 import { $t } from '#/locales';
 import { LOGIN_PATH } from '@vben/constants';
 import { preferences } from '@vben/preferences';
-import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
+import {
+  resetAllStores,
+  useAccessStore,
+  useTabbarStore,
+  useUserStore,
+} from '@vben/stores';
 import { notification } from 'ant-design-vue';
 import { defineStore } from 'pinia';
 import { isArray } from 'remeda';
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -198,13 +203,30 @@ export const useAuthStore = defineStore('auth', () => {
       // 重置已生成的菜单/路由，重导航后由 guard 按新语境重新生成。
       // 注意：目标路径与当前路径相同时 vue-router 会忽略重复导航、guard 不重跑，
       // 菜单/权限不会刷新（P7 验收抓到的 bug）——此时强制真实重载页面。
+      // 2026-12-02 补充：P7 修复只覆盖 fullPath 完全相等的情形；homePath='/dashboard'
+      // 会重定向到 /dashboard/workbench，当用户正停留在目标记录自身或其子路由上
+      // （登录落地页即如此）时，replace 的重定向终点与当前路由相同，导航被判冗余、
+      // guard 不重跑，侧栏停留在已清空的空菜单（无头浏览器实测复现）。故除 fullPath
+      // 相等外，目标路由记录命中当前 matched 链时也强制真实重载。
       accessStore.setIsAccessChecked(false);
       accessStore.setAccessMenus([]);
       accessStore.setAccessRoutes([]);
 
+      // 标签页属于旧系统语境，必须一并清空：tabs 持久化在 sessionStorage，
+      // 不清会让切换后的标签栏残留上一个系统的页面。等一次 nextTick 让清空结果
+      // 落盘，避免下面的整页重载分支把旧标签再带回来。
+      useTabbarStore().$reset();
+      await nextTick();
+
       const targetPath =
         fetchUserInfoResult?.homePath || preferences.app.defaultHomePath;
-      if (router.currentRoute.value.fullPath === targetPath) {
+      const resolved = router.resolve(targetPath);
+      const current = router.currentRoute.value;
+      const landsOnCurrent =
+        current.fullPath === resolved.fullPath ||
+        (resolved.name != null &&
+          current.matched.some((r) => r.name === resolved.name));
+      if (landsOnCurrent) {
         window.location.href = targetPath;
         return;
       }

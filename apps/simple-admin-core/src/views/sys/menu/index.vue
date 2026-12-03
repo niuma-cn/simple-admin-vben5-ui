@@ -1,16 +1,20 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h } from 'vue';
+import { h, onMounted, ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { Button } from 'ant-design-vue';
+import { Button, Select } from 'ant-design-vue';
 import { isPlainObject } from 'remeda';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteMenu, getMenuList } from '#/api/sys/menu';
+import {
+  deletePlatformMenu,
+  getPlatformMenuList,
+} from '#/api/sys/menu';
+import { getSystemList } from '#/api/sys/system';
 import { type ActionItem, TableAction } from '#/components/table/table-action';
 
 import MenuForm from './form.vue';
@@ -19,6 +23,26 @@ import { tableColumns } from './schemas';
 defineOptions({
   name: 'MenuManagement',
 });
+
+// ---------------- 平台跨系统管理 ----------------
+// 菜单即代码（deploy/seed.sql 为权威）：本页编辑属热修，落库后需回写 seed。
+// 所属系统下拉默认当前语境系统；后端 /platform/% 仅授予主系统超管角色（seed §6.1.1）。
+
+const currentSystemId = ref<number>(1);
+const systemOptions = ref<{ label: string; value: number }[]>([]);
+
+onMounted(async () => {
+  const resp = await getSystemList({ page: 1, pageSize: 100 });
+  const list = resp.data?.data ?? [];
+  systemOptions.value = list.map((s) => ({
+    label: s.name ?? String(s.id),
+    value: s.id as number,
+  }));
+});
+
+async function onSystemChange() {
+  await gridApi.reload();
+}
 
 // ---------------- form -----------------
 
@@ -70,7 +94,9 @@ const gridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async (_formValues) => {
-        const res = await getMenuList();
+        const res = await getPlatformMenuList({
+          systemId: currentSystemId.value,
+        });
         return res.data;
       },
     },
@@ -92,19 +118,22 @@ function openFormModal(record: any) {
       record,
       isUpdate: true,
       gridApi,
+      systemId: currentSystemId.value,
     });
   } else {
     formModalApi.setData({
       record: null,
       isUpdate: false,
       gridApi,
+      systemId: currentSystemId.value,
     });
   }
   formModalApi.open();
 }
 
 async function batchDelete(ids: any) {
-  const result = await deleteMenu({
+  const result = await deletePlatformMenu({
+    systemId: currentSystemId.value,
     id: ids[0],
   });
   if (result.code === 0) {
@@ -118,6 +147,12 @@ async function batchDelete(ids: any) {
     <FormModal />
     <Grid>
       <template #toolbar-tools>
+        <Select
+          v-model:value="currentSystemId"
+          :options="systemOptions"
+          style="width: 180px; margin-right: 8px"
+          @change="onSystemChange"
+        />
         <Button type="primary" @click="openFormModal">
           {{ $t('sys.menu.addMenu') }}
         </Button>

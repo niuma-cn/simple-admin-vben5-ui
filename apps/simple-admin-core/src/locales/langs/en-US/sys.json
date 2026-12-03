@@ -160,7 +160,9 @@
     "editRole": "Edit Role",
     "adminStatusChangeForbidden": "Disallow modification of admin status",
     "defaultRouterHelpMessage": "The default route address to jump to after login",
-    "roleValueHelpMessage": "The string code of the role, used for authentication"
+    "roleValueHelpMessage": "The string code of the role, used for authentication",
+    "belongSystem": "System",
+    "switchSystemForAuthority": "Switch to this system before configuring authorization"
   },
   "apis": {
     "apiList": "API List",
@@ -172,7 +174,8 @@
     "addApi": "Add API",
     "editApi": "Edit API",
     "isRequiredHelpMessage": "Whether it is a necessary API, if it is a necessary API, it must be selected during authorization management, and cancellation is not allowed",
-    "serviceNameHelpMessage": "The default is Other, fill in the service name such as Core, Fms"
+    "serviceNameHelpMessage": "The default is Other, fill in the service name such as Core, Fms",
+    "belongSystem": "System"
   },
   "authority": {
     "authorityManagement": "Authorization Management",

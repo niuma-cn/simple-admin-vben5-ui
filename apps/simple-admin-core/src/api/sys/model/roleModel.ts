@@ -13,6 +13,8 @@ export interface RoleInfo {
   defaultRouter?: string;
   remark?: string;
   sort?: number;
+  /** 角色归属系统（平台跨系统管理用） */
+  systemId?: number;
 }
 
 /**

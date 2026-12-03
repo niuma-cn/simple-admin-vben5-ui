@@ -1,11 +1,15 @@
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
 
-import { z } from '#/adapter/form';
-import { updateRole } from '#/api/sys/role';
-import { $t } from '@vben/locales';
-import { Switch } from 'ant-design-vue';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
 import { h } from 'vue';
+
+import { $t } from '@vben/locales';
+
+import { Switch } from 'ant-design-vue';
+
+import { z } from '#/adapter/form';
+import { updatePlatformRole } from '#/api/sys/role';
 
 export const tableColumns: VxeGridProps = {
   columns: [
@@ -31,7 +35,11 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateRole({ id: e.row.id, status: newStatus }).then(() => {
+              updatePlatformRole({
+                id: e.row.id,
+                status: newStatus,
+                systemId: e.row.systemId,
+              }).then(() => {
                 e.row.status = newStatus;
               });
             },

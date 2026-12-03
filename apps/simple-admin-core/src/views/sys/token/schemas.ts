@@ -8,7 +8,7 @@ import { $t } from '@vben/locales';
 import { Switch } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { updateToken } from '#/api/sys/token';
+import { updatePlatformToken } from '#/api/sys/token';
 
 export const tableColumns: VxeGridProps = {
   columns: [
@@ -43,7 +43,11 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateToken({ id: e.row.id, status: newStatus }).then(() => {
+              updatePlatformToken({
+                systemId: e.row.systemId,
+                id: e.row.id,
+                status: newStatus,
+              }).then(() => {
                 e.row.status = newStatus;
               });
             },

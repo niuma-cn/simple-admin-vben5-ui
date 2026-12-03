@@ -160,7 +160,9 @@
     "editRole": "编辑角色",
     "adminStatusChangeForbidden": "禁止修改管理员状态",
     "defaultRouterHelpMessage": "登录后默认跳转的路由地址",
-    "roleValueHelpMessage": "角色的字符串代码，用于鉴权"
+    "roleValueHelpMessage": "角色的字符串代码，用于鉴权",
+    "belongSystem": "所属系统",
+    "switchSystemForAuthority": "请先切换到该系统后再配置授权"
   },
   "apis": {
     "apiList": "接口列表",
@@ -172,7 +174,8 @@
     "addApi": "添加接口",
     "editApi": "编辑接口",
     "isRequiredHelpMessage": "是否为必要接口,如果是必要接口,则在权限管理时为必选,不允许取消",
-    "serviceNameHelpMessage": "默认是 Other, 填入服务名称如 Core, Fms"
+    "serviceNameHelpMessage": "默认是 Other, 填入服务名称如 Core, Fms",
+    "belongSystem": "所属系统"
   },
   "authority": {
     "authorityManagement": "权限管理",

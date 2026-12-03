@@ -28,6 +28,8 @@ export interface MenuPageResp {
 
 export interface MenuInfoPlain {
   id?: number;
+  // 归属系统（平台菜单管理 /platform/menu/* 消费；列表响应回带）
+  systemId?: number;
   type?: number;
   trans?: string;
   parentId?: number;

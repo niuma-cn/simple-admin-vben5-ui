@@ -2,22 +2,48 @@
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 import type { TokenInfo } from '#/api/sys/model/tokenModel';
 
-import { h, ref } from 'vue';
+import { h, onMounted, ref } from 'vue';
 
 import { Page, type VbenFormProps } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { Button, Modal } from 'ant-design-vue';
+import { Button, Modal, Select } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteToken, getTokenList } from '#/api/sys/token';
+import { getSystemList } from '#/api/sys/system';
+import {
+  deletePlatformToken,
+  getPlatformTokenList,
+} from '#/api/sys/token';
 import { type ActionItem, TableAction } from '#/components/table/table-action';
+import { useAuthStore } from '#/store';
 
 import { searchFormSchemas, tableColumns } from './schemas';
 
 defineOptions({
   name: 'TokenManagement',
 });
+
+// ---------------- 平台跨系统管理 ----------------
+// 主系统管理员可在这里选择目标系统查看/管理其令牌；/platform/% 仅授予主系统超管。
+// 强制下线（/token/logout）保持跨系统全下线，不在此页。
+
+const authStore = useAuthStore();
+const currentSystemId = ref<number>(authStore.currentSystemId ?? 1);
+const systemOptions = ref<{ label: string; value: number }[]>([]);
+
+onMounted(async () => {
+  const resp = await getSystemList({ page: 1, pageSize: 100 });
+  const list = resp.data?.data ?? [];
+  systemOptions.value = list.map((s) => ({
+    label: s.name ?? String(s.id),
+    value: s.id as number,
+  }));
+});
+
+async function onSystemChange() {
+  await gridApi.reload();
+}
 
 const showDeleteButton = ref<boolean>(false);
 
@@ -83,7 +109,8 @@ const gridOptions: VxeGridProps<TokenInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const res = await getTokenList({
+        const res = await getPlatformTokenList({
+          systemId: currentSystemId.value,
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
@@ -112,7 +139,8 @@ function handleBatchDelete() {
 }
 
 async function batchDelete(ids: any[]) {
-  const result = await deleteToken({
+  const result = await deletePlatformToken({
+    systemId: currentSystemId.value,
     ids,
   });
   if (result.code === 0) {
@@ -134,6 +162,15 @@ async function batchDelete(ids: any[]) {
         >
           {{ $t('common.delete') }}
         </Button>
+      </template>
+      <template #toolbar-tools>
+        <Select
+          v-model:value="currentSystemId"
+          :options="systemOptions"
+          :placeholder="$t('sys.system.name')"
+          style="width: 180px; margin-right: 8px"
+          @change="onSystemChange"
+        />
       </template>
     </Grid>
   </Page>

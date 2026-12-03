@@ -14,6 +14,8 @@ export interface ApiInfo {
   method: string;
   isRequired: boolean;
   serviceName: string;
+  /** 接口归属系统（平台跨系统管理用） */
+  systemId?: number;
 }
 
 /**

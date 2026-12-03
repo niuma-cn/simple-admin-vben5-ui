@@ -17,6 +17,10 @@ enum Api {
   GetMenuById = '/sys-api/menu',
   GetMenuList = '/sys-api/menu/list',
   GetMenuListByRole = '/sys-api/menu/role/list',
+  PlatformCreateMenu = '/sys-api/platform/menu/create',
+  PlatformDeleteMenu = '/sys-api/platform/menu/delete',
+  PlatformMenuList = '/sys-api/platform/menu/list',
+  PlatformUpdateMenu = '/sys-api/platform/menu/update',
   UpdateMenu = '/sys-api/menu/update',
 }
 
@@ -65,4 +69,38 @@ export const getMenuById = (params: BaseIDReq) => {
     Api.GetMenuById,
     params,
   );
+};
+
+// ============ 平台菜单管理（跨系统，仅主系统超管可用）============
+// 后端仅把 /platform/% 的 casbin 策略授予主系统超管角色（seed §6.1.1 拆分授予），
+// 子系统超管调用 → 109904。菜单即代码（deploy/seed.sql 为权威）：平台编辑属热修，
+// 落库后需回写 seed。
+
+export interface PlatformMenuListReq {
+  systemId: number;
+}
+
+export interface PlatformMenuDeleteReq {
+  systemId: number;
+  id: number;
+  force?: boolean;
+}
+
+export const getPlatformMenuList = (params: PlatformMenuListReq) => {
+  return requestClient.post<BaseDataResp<MenuPlainListResp>>(
+    Api.PlatformMenuList,
+    params,
+  );
+};
+
+export const createPlatformMenu = (params: MenuInfoPlain) => {
+  return requestClient.post<BaseResp>(Api.PlatformCreateMenu, params);
+};
+
+export const updatePlatformMenu = (params: MenuInfoPlain) => {
+  return requestClient.post<BaseResp>(Api.PlatformUpdateMenu, params);
+};
+
+export const deletePlatformMenu = (params: PlatformMenuDeleteReq) => {
+  return requestClient.post<BaseResp>(Api.PlatformDeleteMenu, params);
 };
