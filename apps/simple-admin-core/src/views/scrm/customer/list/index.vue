@@ -7,18 +7,52 @@ import type {
   ScrmCustomerFollowUser,
 } from '#/api/scrm/customer';
 
-import { h } from 'vue';
+import { h, onMounted, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
 import { Avatar, Button, message, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { z } from '#/adapter/form';
+import { GetDictionaryDetailByDictionaryName } from '#/api/sys/dictionaryDetail';
+import { getUserList } from '#/api/sys/user';
 import { getCustomerList } from '#/api/scrm/customer';
 
 defineOptions({
   name: 'ScrmCustomerList',
+});
+
+/** 客户阶段下拉选项（字典 customer_stage，对齐参考系统客户阶段配置）。 */
+const stageOptions = ref<{ label: string; value: number }[]>([]);
+
+/** 跟进人/协助人下拉选项（sys 用户列表，对齐参考系统的跟进人选择）。 */
+const followUserOptions = ref<{ label: string; value: number }[]>([]);
+
+async function loadFilterOptions() {
+  try {
+    const res = await GetDictionaryDetailByDictionaryName({
+      name: 'customer_stage',
+    });
+    stageOptions.value = (res.data.data ?? []).map((item) => ({
+      label: item.title ?? '',
+      value: Number(item.value ?? 0),
+    }));
+  } catch {
+    stageOptions.value = [];
+  }
+  try {
+    const res = await getUserList({ page: 1, pageSize: 200 });
+    followUserOptions.value = (res.data.data ?? []).map((item) => ({
+      label: item.nickname || item.username || '',
+      value: Number(item.id ?? 0),
+    }));
+  } catch {
+    followUserOptions.value = [];
+  }
+}
+
+onMounted(() => {
+  loadFilterOptions();
 });
 
 const formOptions: VbenFormProps = {
@@ -26,20 +60,71 @@ const formOptions: VbenFormProps = {
   schema: [
     {
       component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '支持昵称/备注/手机号',
-      },
-      fieldName: 'keyword',
-      label: '客户昵称/备注/手机号',
-      rules: z.string().max(50).optional(),
+      componentProps: { allowClear: true, placeholder: '请输入' },
+      fieldName: 'name',
+      label: '客户昵称',
     },
     {
-      component: 'InputNumber',
-      componentProps: { allowClear: true, min: 0 },
+      component: 'Input',
+      componentProps: { allowClear: true, placeholder: '请输入' },
+      fieldName: 'remark',
+      label: '客户备注',
+    },
+    {
+      component: 'Input',
+      componentProps: { allowClear: true, placeholder: '请输入' },
+      fieldName: 'phone',
+      label: '手机号',
+    },
+    {
+      component: 'Select',
+      componentProps: {
+        allowClear: true,
+        options: stageOptions.value,
+        placeholder: '请选择',
+      },
       fieldName: 'stage_id',
       label: '客户阶段',
-      rules: z.number().min(0).optional(),
+    },
+    {
+      component: 'RangePicker',
+      componentProps: { valueFormat: 'YYYY-MM-DD' },
+      fieldName: 'createTimeRange',
+      label: '创建时间',
+    },
+    {
+      component: 'Select',
+      componentProps: {
+        allowClear: true,
+        mode: 'multiple',
+        options: followUserOptions.value,
+        placeholder: '请选择',
+      },
+      fieldName: 'followUserIds',
+      label: '跟进人',
+    },
+    {
+      component: 'Input',
+      componentProps: { allowClear: true, placeholder: '请输入' },
+      fieldName: 'wxworkAddUser',
+      label: '添加人',
+    },
+    {
+      component: 'Select',
+      componentProps: {
+        allowClear: true,
+        mode: 'multiple',
+        options: followUserOptions.value,
+        placeholder: '请选择',
+      },
+      fieldName: 'assistantUserIds',
+      label: '协助人',
+    },
+    {
+      component: 'RangePicker',
+      componentProps: { valueFormat: 'YYYY-MM-DD' },
+      fieldName: 'nextFollowTimeRange',
+      label: '下次跟进时间',
     },
     {
       component: 'Select',
@@ -226,10 +311,36 @@ const gridOptions: VxeGridProps<ScrmCustomer> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        const {
+          createTimeRange,
+          name,
+          nextFollowTimeRange,
+          phone,
+          remark,
+          wxworkAddUser,
+          ...rest
+        } = formValues as Record<string, unknown>;
+        const [createTimeStart, createTimeEnd] = Array.isArray(createTimeRange)
+          ? (createTimeRange as string[])
+          : ['', ''];
+        const [nextFollowStart, nextFollowEnd] = Array.isArray(
+          nextFollowTimeRange,
+        )
+          ? (nextFollowTimeRange as string[])
+          : ['', ''];
+
         const res = await getCustomerList({
           limit: page.pageSize,
           page: page.currentPage,
-          ...formValues,
+          nickname: trim(name),
+          remark: trim(remark),
+          phone: trim(phone),
+          create_time_start: createTimeStart || undefined,
+          create_time_end: createTimeEnd || undefined,
+          wxwork_add_user: trim(wxworkAddUser),
+          next_follow_start: nextFollowStart || undefined,
+          next_follow_end: nextFollowEnd || undefined,
+          ...rest,
         });
 
         // SCRM 载荷是 {items,tabs,total}，归一成适配器约定的 {data,total}。
@@ -238,6 +349,10 @@ const gridOptions: VxeGridProps<ScrmCustomer> = {
     },
   },
 };
+
+function trim(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
 
 const [Grid] = useVbenVxeGrid({
   formOptions,

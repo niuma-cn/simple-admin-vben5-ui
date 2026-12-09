@@ -6,10 +6,13 @@ export interface OaLeave {
   applicantName: string;
   approverName: string;
   createdAt: string;
+  deptName: string;
   durationMinutes: number;
   endTime: string;
   id: number;
+  jobTitle: string;
   leaveType: string;
+  reason: string;
   requestNo: string;
   startTime: string;
   status: number;
