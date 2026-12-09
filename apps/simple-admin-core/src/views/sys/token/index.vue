@@ -36,7 +36,11 @@ onMounted(async () => {
   const resp = await getSystemList({ page: 1, pageSize: 100 });
   const list = resp.data?.data ?? [];
   systemOptions.value = list.map((s) => ({
-    label: s.name ?? String(s.id),
+    // 保留停用系统以便清理其角色/菜单/接口后再删除系统，仅用后缀提示不可用。
+    label:
+      s.status === 1
+        ? (s.name ?? String(s.id))
+        : `${s.name ?? String(s.id)}（已停用）`,
     value: s.id as number,
   }));
 });

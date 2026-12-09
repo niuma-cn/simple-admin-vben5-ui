@@ -5,10 +5,31 @@ import { preferences } from '@vben/preferences';
 import { useAccessStore, useUserStore } from '@vben/stores';
 import { startProgress, stopProgress } from '@vben/utils';
 
+import { message } from 'ant-design-vue';
+
+import { $t } from '#/locales';
 import { accessRoutes, coreRouteNames } from '#/router/routes';
 import { useAuthStore, useDynamicConfigStore } from '#/store';
 
 import { generateAccess } from './access';
+
+// 仅在集团主系统提供的平台管理页。子系统语境下直接输 URL 访问时，
+// 这些路由不会被生成（菜单已剔除），会落到 404；守卫在这里统一提示先切系统。
+const PLATFORM_ONLY_PATHS = [
+  '/system/api',
+  '/system/manage',
+  '/system/menu',
+  '/system/role',
+  '/system/token',
+  '/system/user',
+  '/system/userSystem',
+];
+
+function isPlatformOnlyPath(path: string): boolean {
+  return PLATFORM_ONLY_PATHS.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+  );
+}
 
 /**
  * 通用守卫配置
@@ -83,6 +104,26 @@ function setupAccessGuard(router: Router) {
         };
       }
       return to;
+    }
+
+    // 语境守卫：平台管理页只属于集团主系统。
+    // systemList 为空（首次登录尚未拉到用户信息）时跳过，等路由生成后的二次导航再判定。
+    const mainSystemId = authStore.systemList.find(
+      (system) => system.code === 'main',
+    )?.id;
+    const isMainContext =
+      mainSystemId === undefined ||
+      (authStore.currentSystemId ?? mainSystemId) === mainSystemId;
+    if (
+      !isMainContext &&
+      authStore.systemList.length > 0 &&
+      isPlatformOnlyPath(to.path)
+    ) {
+      message.warning($t('sys.system.contextGuardTip'));
+      return {
+        path: userStore.userInfo?.homePath || preferences.app.defaultHomePath,
+        replace: true,
+      };
     }
 
     // 是否已经生成过动态路由

@@ -16,6 +16,7 @@ import {
 } from '#/api/sys/menu';
 import { getSystemList } from '#/api/sys/system';
 import { type ActionItem, TableAction } from '#/components/table/table-action';
+import { useAuthStore } from '#/store';
 
 import MenuForm from './form.vue';
 import { tableColumns } from './schemas';
@@ -28,14 +29,20 @@ defineOptions({
 // 菜单即代码（deploy/seed.sql 为权威）：本页编辑属热修，落库后需回写 seed。
 // 所属系统下拉默认当前语境系统；后端 /platform/% 仅授予主系统超管角色（seed §6.1.1）。
 
-const currentSystemId = ref<number>(1);
+const authStore = useAuthStore();
+// 所属系统下拉默认当前语境系统（与角色/接口/令牌页一致），避免切到子系统后仍读写系统 1。
+const currentSystemId = ref<number>(authStore.currentSystemId ?? 1);
 const systemOptions = ref<{ label: string; value: number }[]>([]);
 
 onMounted(async () => {
   const resp = await getSystemList({ page: 1, pageSize: 100 });
   const list = resp.data?.data ?? [];
   systemOptions.value = list.map((s) => ({
-    label: s.name ?? String(s.id),
+    // 保留停用系统以便清理其菜单后再删除系统，仅用后缀提示不可用。
+    label:
+      s.status === 1
+        ? (s.name ?? String(s.id))
+        : `${s.name ?? String(s.id)}（已停用）`,
     value: s.id as number,
   }));
 });

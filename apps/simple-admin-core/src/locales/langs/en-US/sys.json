@@ -180,7 +180,8 @@
   "authority": {
     "authorityManagement": "Authorization Management",
     "menuAuthority": "Menu Authorization",
-    "apiAuthority": "API Authorization"
+    "apiAuthority": "API Authorization",
+    "emptyApiTip": "No APIs registered for this system. Register them in API Management first."
   },
   "user": {
     "userList": "User List",
@@ -357,7 +358,10 @@
     "inUse": "System is still referenced by roles or user grants; clear them first",
     "userSystemTitle": "User System Authorization",
     "selectUser": "Select user",
-    "systemIds": "Accessible systems",
+    "systemIds": "Accessible systems / roles",
+    "selectRole": "Select roles in this system",
+    "contextGuardTip": "This page is only available in the main system. Please switch to the main system first.",
+    "notFoundHint": "This page does not exist in the current system. If it belongs to another system, switch systems from the top bar and try again.",
     "saved": "Authorization saved",
     "placeholderUser": "Search by username",
     "name": "System"

@@ -12,6 +12,7 @@ import {
   type ApiAuthorityResp,
   type ApiListReq,
   type MenuAuthorityInfo,
+  type UserSystemRolesInfo,
   type UserSystemsInfo,
 } from './model/authorityModel';
 
@@ -22,7 +23,9 @@ enum Api {
   GetApiList = '/sys-api/api/list',
   GetRoleApiList = '/sys-api/authority/api/role',
   GetRoleMenuList = '/sys-api/authority/menu/role',
+  GetUserSystemRoles = '/sys-api/user/system/role/list',
   GetUserSystems = '/sys-api/user/system/list',
+  UpdateUserSystemRoles = '/sys-api/user/system/role/create_or_update',
 }
 
 /**
@@ -76,8 +79,9 @@ export const getMenuAuthority = (params: BaseIDReq) => {
 
 /**
  * 用户系统授权回显（多系统方案 P6-c）：返回该用户可进的启用系统摘要。
+ * id 为用户雪花主键字符串（禁止转 number，避免精度丢失）。
  */
-export const getUserSystems = (params: BaseIDReq) => {
+export const getUserSystems = (params: { id: string }) => {
   return requestClient.post<BaseDataResp<UserSystemsInfo>>(
     Api.GetUserSystems,
     params,
@@ -90,6 +94,28 @@ export const getUserSystems = (params: BaseIDReq) => {
 export const createOrUpdateUserSystems = (params: UserSystemsInfo) => {
   return requestClient.post<BaseDataResp<UserSystemsInfo>>(
     Api.CreateOrUpdateUserSystems,
+    params,
+  );
+};
+
+/**
+ * 用户系统角色回显（集中代管 P0）：返回用户在各启用系统内的角色。
+ */
+export const getUserSystemRoles = (params: { id: string }) => {
+  return requestClient.post<BaseDataResp<UserSystemRolesInfo>>(
+    Api.GetUserSystemRoles,
+    params,
+  );
+};
+
+/**
+ * 覆盖式保存用户「系统 + 角色」授权。
+ */
+export const createOrUpdateUserSystemRoles = (
+  params: UserSystemRolesInfo,
+) => {
+  return requestClient.post<BaseDataResp<UserSystemRolesInfo>>(
+    Api.UpdateUserSystemRoles,
     params,
   );
 };

@@ -180,7 +180,8 @@
   "authority": {
     "authorityManagement": "权限管理",
     "menuAuthority": "菜单权限",
-    "apiAuthority": "接口权限"
+    "apiAuthority": "接口权限",
+    "emptyApiTip": "该系统尚未注册接口，请先在「接口管理」中登记后再授权"
   },
   "user": {
     "userList": "用户列表",
@@ -356,7 +357,10 @@
     "inUse": "系统仍被角色或用户授权引用，请先清空",
     "userSystemTitle": "用户系统授权",
     "selectUser": "选择用户",
-    "systemIds": "可进系统",
+    "systemIds": "可进系统 / 系统角色",
+    "selectRole": "选择该系统内的角色",
+    "contextGuardTip": "该页面仅在集团主系统可用，请先切换到集团主系统",
+    "notFoundHint": "当前系统中不存在该页面。若它属于其他业务系统，请使用右上角的系统切换器切换后再访问。",
     "saved": "授权已保存",
     "placeholderUser": "请输入用户名搜索",
     "name": "系统"

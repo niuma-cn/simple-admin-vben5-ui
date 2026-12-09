@@ -13,10 +13,10 @@ import { $t } from '@vben/locales';
 import { message, Tree } from 'ant-design-vue';
 import { concat, isNumber, unique } from 'remeda';
 
+import { getPlatformApiList } from '#/api/sys/api';
 import {
   createOrUpdateApiAuthority,
   getApiAuthority,
-  getApiList,
 } from '#/api/sys/authority';
 
 defineOptions({
@@ -27,6 +27,7 @@ const treeApiData = ref<DataNode[]>([]);
 
 const checkedKeys = ref();
 const roleId = ref<number>();
+const systemId = ref<number>();
 let tempApiList: BaseDataResp<ApiListResp> = {
   code: 0,
   msg: '',
@@ -39,6 +40,10 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.close();
   },
   onConfirm: async () => {
+    if (treeApiData.value.length === 0) {
+      message.warning($t('sys.authority.emptyApiTip'));
+      return;
+    }
     const apiReqData: ApiAuthorityInfo[] = convertApiCheckedKeysToReq(
       checkedKeys.value,
       tempApiList.data.data,
@@ -53,7 +58,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.close();
   },
   onOpenChange(isOpen: boolean) {
-    roleId.value = isOpen ? modalApi.getData()?.roleId || {} : {};
+    const data = isOpen ? modalApi.getData() : {};
+    roleId.value = data?.roleId;
+    systemId.value = data?.systemId;
     if (isOpen) {
       getApiData();
     }
@@ -64,9 +71,10 @@ const [Modal, modalApi] = useVbenModal({
 async function getApiData() {
   try {
     treeApiData.value = [];
-    const apiData = await getApiList({
+    const apiData = await getPlatformApiList({
       page: 1,
       pageSize: 10_000,
+      systemId: systemId.value as number,
     });
     tempApiList = apiData;
     const dataConv = convertApiTreeData(apiData.data.data);

@@ -12,7 +12,7 @@ import {
   createOrUpdateMenuAuthority,
   getMenuAuthority,
 } from '#/api/sys/authority';
-import { getMenuList } from '#/api/sys/menu';
+import { getPlatformMenuList } from '#/api/sys/menu';
 import { buildDataNode } from '#/utils/tree';
 
 defineOptions({
@@ -24,6 +24,7 @@ const treeMenuData = ref<DataNode[]>([]);
 const checkedKeys = ref();
 const expandedKeys = ref();
 const roleId = ref<number>();
+const systemId = ref<number>();
 
 const [Modal, modalApi] = useVbenModal({
   fullscreenButton: false,
@@ -43,7 +44,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.close();
   },
   onOpenChange(isOpen: boolean) {
-    roleId.value = isOpen ? modalApi.getData()?.roleId || {} : {};
+    const data = isOpen ? modalApi.getData() : {};
+    roleId.value = data?.roleId;
+    systemId.value = data?.systemId;
     if (isOpen) {
       getMenuData(roleId.value as number);
     }
@@ -54,7 +57,9 @@ const [Modal, modalApi] = useVbenModal({
 async function getMenuData(roleId: number) {
   try {
     treeMenuData.value = [];
-    const data = await getMenuList();
+    const data = await getPlatformMenuList({
+      systemId: systemId.value as number,
+    });
     treeMenuData.value = buildDataNode(data.data.data, {
       idKeyField: 'id',
       parentKeyField: 'parentId',

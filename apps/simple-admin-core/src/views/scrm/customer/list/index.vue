@@ -1,7 +1,252 @@
 <script lang="ts" setup>
-import PlaceholderPage from '#/views/_core/placeholder/index.vue';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import type {
+  ScrmCustomer,
+  ScrmCustomerFollowUser,
+} from '#/api/scrm/customer';
+
+import { h } from 'vue';
+
+import { Page } from '@vben/common-ui';
+
+import { Avatar, Button, message, Tag } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { z } from '#/adapter/form';
+import { getCustomerList } from '#/api/scrm/customer';
+
+defineOptions({
+  name: 'ScrmCustomerList',
+});
+
+const formOptions: VbenFormProps = {
+  collapsed: false,
+  schema: [
+    {
+      component: 'Input',
+      componentProps: {
+        allowClear: true,
+        placeholder: '支持昵称/备注/手机号',
+      },
+      fieldName: 'keyword',
+      label: '客户昵称/备注/手机号',
+      rules: z.string().max(50).optional(),
+    },
+    {
+      component: 'InputNumber',
+      componentProps: { allowClear: true, min: 0 },
+      fieldName: 'stage_id',
+      label: '客户阶段',
+      rules: z.number().min(0).optional(),
+    },
+    {
+      component: 'Select',
+      componentProps: {
+        allowClear: true,
+        options: [
+          { label: '全部', value: 'all' },
+          { label: '我的', value: 'mine' },
+          { label: '协助', value: 'assist' },
+        ],
+      },
+      fieldName: 'tab',
+      label: '分栏',
+    },
+  ],
+  showCollapseButton: true,
+  submitOnEnter: true,
+};
+
+/** 跟进人/协助人多值展示；空值统一显示 "-"。 */
+function followUserName(users?: ScrmCustomerFollowUser[]) {
+  return (users ?? []).map((user) => user.name).filter(Boolean).join('、') || '-';
+}
+
+/** 空字符串/空值统一显示 "-"，与参考系统列表一致。 */
+function dash(value?: number | string) {
+  if (value === undefined || value === null) {
+    return '-';
+  }
+  const text = String(value).trim();
+  return text === '' ? '-' : text;
+}
+
+/** 标签数组展示。 */
+function tagText(tags?: string[]) {
+  return tags?.length ? tags.join('、') : '-';
+}
+
+const gridOptions: VxeGridProps<ScrmCustomer> = {
+  columns: [
+    { type: 'checkbox', width: 44 },
+    {
+      field: 'name',
+      minWidth: 170,
+      title: '客户',
+      slots: {
+        default: ({ row }) =>
+          h('div', { class: 'flex items-center gap-2' }, [
+            h(
+              Avatar,
+              { size: 24, src: row.avatar },
+              () => (row.name || row.nickname || '客').slice(0, 1),
+            ),
+            h('span', {}, row.name || row.nickname || '-'),
+            row.customer_type === 'wechat'
+              ? h(Tag, { color: 'green' }, () => '微信')
+              : null,
+          ]),
+      },
+    },
+    {
+      field: 'wechat_remark',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 120,
+      title: '客户备注',
+    },
+    {
+      field: 'username',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 140,
+      title: '客户账号',
+    },
+    {
+      field: 'stage_name',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 100,
+      title: '客户阶段',
+    },
+    {
+      field: 'salesperson_name',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 110,
+      title: '企微添加人',
+    },
+    {
+      field: 'follow_users',
+      formatter: ({ cellValue }: { cellValue?: ScrmCustomerFollowUser[] }) =>
+        followUserName(cellValue),
+      minWidth: 120,
+      title: '跟进人',
+    },
+    {
+      field: 'last_follow_content',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 140,
+      title: '跟进记录',
+    },
+    { field: 'phone', minWidth: 130, title: '客户手机号' },
+    {
+      field: 'grade',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      width: 100,
+      title: '客户等级',
+    },
+    {
+      field: 'assistant',
+      formatter: ({ cellValue }: { cellValue?: ScrmCustomerFollowUser }) =>
+        dash(cellValue?.name),
+      minWidth: 100,
+      title: '协助人',
+    },
+    {
+      field: 'next_follow_time',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 170,
+      title: '下次跟进时间',
+    },
+    {
+      field: 'channel',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 110,
+      title: '来源渠道',
+    },
+    {
+      field: 'unionid',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 180,
+      title: 'unionID',
+    },
+    {
+      // 当前 SCRM 契约暂无企微群聊字段，后续接入真实数据源时直接回填。
+      field: 'wecom_group_chat',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 130,
+      title: '所属企微群聊',
+    },
+    {
+      field: 'tags',
+      formatter: ({ cellValue }: { cellValue?: string[] }) => tagText(cellValue),
+      minWidth: 130,
+      title: '客户标签',
+    },
+    {
+      // 当前 SCRM 契约暂无最近接待客服字段，后续接入真实数据源时直接回填。
+      field: 'last_service_user_name',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 120,
+      title: '最近接待客服',
+    },
+    { field: 'create_time', minWidth: 170, title: '创建时间' },
+    {
+      field: 'allocate_time',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 170,
+      title: '分配时间',
+    },
+    {
+      field: 'remark',
+      formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
+      minWidth: 140,
+      title: '备注',
+    },
+    {
+      fixed: 'right',
+      slots: {
+        default: ({ row }) =>
+          h(
+            Button,
+            {
+              size: 'small',
+              type: 'link',
+              onClick: () => message.info(`客户「${row.name || row.nickname}」详情待实现`),
+            },
+            () => '详情',
+          ),
+      },
+      title: '操作',
+      width: 90,
+    },
+  ],
+  height: 'auto',
+  keepSource: true,
+  pagerConfig: { pageSize: 20 },
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }, formValues) => {
+        const res = await getCustomerList({
+          limit: page.pageSize,
+          page: page.currentPage,
+          ...formValues,
+        });
+
+        // SCRM 载荷是 {items,tabs,total}，归一成适配器约定的 {data,total}。
+        return { data: res.data?.items ?? [], total: res.data?.total ?? 0 };
+      },
+    },
+  },
+};
+
+const [Grid] = useVbenVxeGrid({
+  formOptions,
+  gridOptions,
+});
 </script>
 
 <template>
-  <PlaceholderPage />
+  <Page auto-content-height>
+    <Grid />
+  </Page>
 </template>
