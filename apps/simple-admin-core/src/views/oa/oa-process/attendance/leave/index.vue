@@ -1,39 +1,27 @@
 <script lang="ts" setup>
 import type { VbenFormProps } from '@vben/common-ui';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { OaLeave } from '#/api/oa/leave';
+import type { ActionItem } from '#/components/table/table-action';
 
 import { h, ref } from 'vue';
 
-import { Page } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import {
-  Button,
-  Descriptions,
-  Drawer,
-  message,
-  Modal,
-  Radio,
-  Space,
-  Tag,
-} from 'ant-design-vue';
+import { Button, message, Radio, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getLeaveList } from '#/api/oa/leave';
+import { getLeaveList, revokeLeave } from '#/api/oa/leave';
+import { TableAction } from '#/components/table/table-action';
+
+import { formatLeaveHours, leaveStatusMap } from './constants';
+import LeaveDetail from './detail.vue';
+import LeaveForm from './form.vue';
 
 defineOptions({
   name: 'OaLeaveList',
 });
-
-/** 审批状态：0 草稿 / 1 审批中 / 2 已通过 / 3 已驳回 / 4 已撤销。 */
-const statusMap: Record<number, { color: string; label: string }> = {
-  0: { color: 'default', label: '草稿' },
-  1: { color: 'blue', label: '审批中' },
-  2: { color: 'green', label: '已通过' },
-  3: { color: 'red', label: '已驳回' },
-  4: { color: 'orange', label: '已撤销' },
-};
 
 /** 状态切换与参考页面保持一致：全部 / 审批中 / 已通过 / 已驳回 / 已撤销。 */
 const statusTabs = [
@@ -86,103 +74,81 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-/** 请假合计：分钟换算为小时，空值显示 -。 */
-const formatLeaveHours = (minutes?: number) => {
-  if (!minutes) {
-    return '-';
-  }
-
-  return `${Math.round((minutes / 60) * 10) / 10}小时`;
-};
-
 /** 业务主题：对齐参考系统的「申请姓名 + 流程名」拼接口径。 */
 const buildInstanceName = (row: OaLeave) =>
   row.applicantName ? `${row.applicantName}请假申请单` : '-';
 
-/** 详情抽屉：仅渲染当前行数据，详情接口接入后替换为按单号拉取。 */
-const detailOpen = ref(false);
-const detailRow = ref<null | OaLeave>(null);
+/** 新增/编辑表单弹窗；查看使用独立的详情弹窗（Descriptions 只读展示）。 */
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: LeaveForm,
+});
+
+const [DetailModal, detailModalApi] = useVbenModal({
+  connectedComponent: LeaveDetail,
+});
+
+function openFormModal(row?: OaLeave) {
+  formModalApi.setData({
+    gridApi,
+    isUpdate: !!row,
+    record: row ?? {},
+  });
+  formModalApi.open();
+}
 
 function openDetail(row: OaLeave) {
-  detailRow.value = row;
-  detailOpen.value = true;
+  detailModalApi.setData({ record: row });
+  detailModalApi.open();
 }
 
-/**
- * 催办/撤回/删除目前只有参考系统的交互形态，本地 OA 尚无对应接口，
- * 待 `/leave/urge`、`/leave/revoke`、`/leave/delete` 落地后替换为真实调用。
- */
-function pendingAction(action: string, row: OaLeave) {
-  message.warning(`${action}「${row.requestNo}」的接口尚未接入`);
-}
-
-function handleUrge(row: OaLeave) {
-  pendingAction('催办', row);
-}
-
-function handleRevoke(row: OaLeave) {
-  Modal.confirm({
-    cancelText: '取消',
-    content: `确认撤回申请「${row.requestNo}」吗？`,
-    okText: '确认撤回',
-    onOk: () => pendingAction('撤回', row),
-    title: '撤回确认',
-  });
-}
-
-function handleDelete(row: OaLeave) {
-  Modal.confirm({
-    cancelText: '取消',
-    content: `确认删除申请「${row.requestNo}」吗？删除后不可恢复。`,
-    okText: '确认删除',
-    okType: 'danger',
-    onOk: () => pendingAction('删除', row),
-    title: '删除确认',
-  });
-}
-
-/** 操作列：查看常显，催办/撤回仅审批中，删除仅已驳回/已撤销。 */
-const renderActions = ({ row }: { row: OaLeave }) => {
-  const actions = [
-    h(
-      Button,
-      { onClick: () => openDetail(row), size: 'small', type: 'link' },
-      () => '查看',
-    ),
-  ];
-
-  if (row.status === 1) {
-    actions.push(
-      h(
-        Button,
-        { onClick: () => handleUrge(row), size: 'small', type: 'link' },
-        () => '催办',
-      ),
-      h(
-        Button,
-        { onClick: () => handleRevoke(row), size: 'small', type: 'link' },
-        () => '撤回',
-      ),
-    );
+/** 撤回即软删；已通过的单据由服务端拒绝，这里只对可操作状态展示入口。 */
+async function handleRevoke(row: OaLeave) {
+  const result = await revokeLeave(String(row.id));
+  if (result.code === 0) {
+    message.success(result.msg);
+    await gridApi.reload();
   }
+}
 
-  if (row.status === 3 || row.status === 4) {
-    actions.push(
-      h(
-        Button,
-        {
-          danger: true,
-          onClick: () => handleDelete(row),
-          size: 'small',
-          type: 'link',
+/** 草稿 / 审批中 / 已驳回允许编辑与撤回；已通过的单据只读。 */
+const canOperate = (row: OaLeave) =>
+  row.status === 0 || row.status === 1 || row.status === 3;
+
+/** 操作列：图标按钮与 /system/user 页面保持一致的样式与位置。 */
+const renderActions = ({ row }: { row: OaLeave }) =>
+  h(TableAction, {
+    actions: [
+      {
+        label: '',
+        type: 'link',
+        size: 'small',
+        tooltip: '查看',
+        icon: 'ant-design:eye-outlined',
+        onClick: () => openDetail(row),
+      },
+      {
+        label: '',
+        type: 'link',
+        size: 'small',
+        tooltip: '编辑',
+        icon: 'clarity:note-edit-line',
+        ifShow: () => canOperate(row),
+        onClick: () => openFormModal(row),
+      },
+      {
+        icon: 'ep:refresh-left',
+        type: 'link',
+        color: 'error',
+        tooltip: '撤回',
+        ifShow: () => canOperate(row),
+        popConfirm: {
+          title: `确认撤回申请「${row.requestNo}」吗？撤回后记录将从列表移除。`,
+          placement: 'left',
+          confirm: () => handleRevoke(row),
         },
-        () => '删除',
-      ),
-    );
-  }
-
-  return h(Space, { size: 0 }, () => actions);
-};
+      },
+    ] as ActionItem[],
+  });
 
 const status = ref<'all' | number>('all');
 
@@ -217,7 +183,7 @@ const gridOptions: VxeGridProps<OaLeave> = {
       fixed: 'right',
       slots: {
         default: ({ row }) => {
-          const item = statusMap[row.status];
+          const item = leaveStatusMap[row.status];
           return item ? h(Tag, { color: item.color }, () => item.label) : '';
         },
       },
@@ -271,6 +237,8 @@ function handleStatusChange() {
 
 <template>
   <Page auto-content-height>
+    <FormModal />
+    <DetailModal />
     <Grid>
       <template #toolbar-actions>
         <Radio.Group
@@ -281,51 +249,9 @@ function handleStatusChange() {
           @change="handleStatusChange"
         />
       </template>
+      <template #toolbar-tools>
+        <Button type="primary" @click="openFormModal()">新增请假</Button>
+      </template>
     </Grid>
-
-    <Drawer
-      v-model:open="detailOpen"
-      :title="detailRow ? buildInstanceName(detailRow) : '请假详情'"
-      width="560"
-    >
-      <Descriptions v-if="detailRow" bordered :column="1" size="small">
-        <Descriptions.Item label="申请单号">
-          {{ detailRow.requestNo }}
-        </Descriptions.Item>
-        <Descriptions.Item label="申请部门">
-          {{ detailRow.deptName || '-' }}
-        </Descriptions.Item>
-        <Descriptions.Item label="申请人">
-          {{ detailRow.applicantName || '-' }}
-        </Descriptions.Item>
-        <Descriptions.Item label="职务名称">
-          {{ detailRow.jobTitle || '-' }}
-        </Descriptions.Item>
-        <Descriptions.Item label="请假类别">
-          {{ detailRow.leaveType || '-' }}
-        </Descriptions.Item>
-        <Descriptions.Item label="请假开始时间">
-          {{ detailRow.startTime || '-' }}
-        </Descriptions.Item>
-        <Descriptions.Item label="请假结束时间">
-          {{ detailRow.endTime || '-' }}
-        </Descriptions.Item>
-        <Descriptions.Item label="请假合计">
-          {{ formatLeaveHours(detailRow.durationMinutes) }}
-        </Descriptions.Item>
-        <Descriptions.Item label="请假原因">
-          {{ detailRow.reason || '-' }}
-        </Descriptions.Item>
-        <Descriptions.Item label="审核状态">
-          {{ statusMap[detailRow.status]?.label ?? '-' }}
-        </Descriptions.Item>
-        <Descriptions.Item label="审批人">
-          {{ detailRow.approverName || '-' }}
-        </Descriptions.Item>
-        <Descriptions.Item label="申请时间">
-          {{ detailRow.createdAt || '-' }}
-        </Descriptions.Item>
-      </Descriptions>
-    </Drawer>
   </Page>
 </template>

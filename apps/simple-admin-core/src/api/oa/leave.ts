@@ -9,7 +9,8 @@ export interface OaLeave {
   deptName: string;
   durationMinutes: number;
   endTime: string;
-  id: number;
+  /** 雪花 ID：大数由 json-bigint 以字符串返回，种子数据为 number。 */
+  id: number | string;
   jobTitle: string;
   leaveType: string;
   reason: string;
@@ -33,6 +34,15 @@ export interface OaLeaveListResp {
   total: number;
 }
 
+/** 新增/编辑请假申请的表单载荷；id 仅编辑时提交。 */
+export interface OaLeaveSaveReq {
+  endTime: string;
+  id?: string;
+  leaveType: string;
+  reason: string;
+  startTime: string;
+}
+
 interface OaBaseResp<T> {
   code: number;
   data: T;
@@ -45,4 +55,21 @@ export const getLeaveList = (params: OaLeaveListReq) => {
     '/oa-api/leave/list',
     params,
   );
+};
+
+/** 新增请假申请（AIP-133）：申请人取当前登录用户，状态由服务端置为审批中。 */
+export const createLeave = (data: Omit<OaLeaveSaveReq, 'id'>) => {
+  return requestClient.post<OaBaseResp<OaLeave>>('/oa-api/leave/create', data);
+};
+
+/** 编辑请假申请（AIP-134）：表单全量提交。 */
+export const updateLeave = (data: OaLeaveSaveReq & { id: string }) => {
+  return requestClient.post<OaBaseResp<OaLeave>>('/oa-api/leave/update', data);
+};
+
+/** 撤回请假申请（AIP-136）：服务端软删，撤回后列表不可见。 */
+export const revokeLeave = (id: string) => {
+  return requestClient.post<OaBaseResp<OaLeave>>('/oa-api/leave/revoke', {
+    id,
+  });
 };
