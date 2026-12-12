@@ -10,7 +10,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { createMcn, updateMcn } from '#/api/traffic/mcn';
+import { createMcn, mcnId, updateMcn } from '#/api/traffic/mcn';
 
 import {
   businessUnitOptions,
@@ -32,7 +32,7 @@ const dataFormSchemas: VbenFormProps = {
     {
       component: 'Input',
       componentProps: { allowClear: true, placeholder: '请输入MCN名称' },
-      fieldName: 'name',
+      fieldName: 'mcnName',
       label: 'MCN名称',
       rules: 'required',
     },
@@ -123,13 +123,13 @@ async function onSubmit(values: Record<string, any>) {
     mcnType: values.mcnType,
     mediaAccount: values.mediaAccount,
     monthlyValidLeads: Number(values.monthlyValidLeads ?? 0),
-    name: values.name,
+    mcnName: values.mcnName,
     settlementAmount: yuanToCents(values.settlementAmountYuan),
-    status: values.cooperationStatus,
+    cooperationStatus: values.cooperationStatus,
   };
 
   const result = isUpdate.value
-    ? await updateMcn({ ...payload, id: String(record.value.id) })
+    ? await updateMcn(mcnId(record.value.name), payload)
     : await createMcn(payload);
   if (result.code === 0) {
     message.success(result.msg);

@@ -1,50 +1,66 @@
 import { requestClient } from '#/api/request';
 
-/** 客户承接列表项（字段顺序与页面列顺序一致）。 */
+/** 客户承接资源（AIP-122，资源名形如 undertakes/123）。 */
 export interface UndertakeInfo {
-  contact_qr: string;
-  customer_account: string;
-  customer_name: string;
-  customer_nickname: string;
-  /** 雪花 ID 字符串（json-bigint 以字符串返回，避免 JS 精度丢失） */
-  id?: string;
-  order_no: string;
-  pay_time: string;
-  product_id: number;
-  product_name: string;
+  contactQr: string;
+  createTime: string;
+  customerAccount: string;
+  customerId: number;
+  customerName: string;
+  customerNickname: string;
+  id: number;
+  name: string;
+  orderNo: string;
+  payTime: string;
+  productId: number;
+  productName: string;
   remark: string;
   sales: string;
   /** 客户状态：1 待承接，2 已承接，3 已失效 */
   status: number;
   teacher: string;
-  undertake_employee: string;
+  undertakeEmployee: string;
+  undertakeUserId: number;
+  updateTime: string;
 }
 
-/** 列表查询条件，键名与后端 /undertake/list 契约一致。 */
+/** AIP-158/160/132 列表参数。 */
 export interface UndertakeListReq {
-  customer_account?: string;
-  customer_name?: string;
-  customer_nickname?: string;
-  limit?: number;
-  order_no?: string;
-  page?: number;
-  pay_time_end?: string;
-  pay_time_start?: string;
-  product_ids?: string;
-  sales?: string;
-  status?: number;
-  undertake_employee?: string;
+  filter?: string;
+  order_by?: string;
+  page_size?: number;
+  page_token?: string;
 }
 
 export interface UndertakeListResp {
-  items: UndertakeInfo[];
-  total: number;
+  nextPageToken: string;
+  totalSize: number;
+  undertakes: UndertakeInfo[];
 }
 
-/** 商品名称筛选下拉选项。 */
+/** 创建/编辑载荷（AIP-133/134）。 */
+export interface UndertakeSaveReq {
+  contactQr?: string;
+  customerAccount: string;
+  customerId?: number;
+  customerName?: string;
+  customerNickname?: string;
+  orderNo?: string;
+  payTime: string;
+  productId?: number;
+  productName: string;
+  remark?: string;
+  sales?: string;
+  status: number;
+  teacher?: string;
+  undertakeEmployee?: string;
+  undertakeUserId?: number;
+}
+
+/** 商品下拉选项。 */
 export interface UndertakeProductOption {
-  product_id: number;
-  product_name: string;
+  productId: number;
+  productName: string;
 }
 
 interface ScrmBaseResp<T> {
@@ -53,49 +69,55 @@ interface ScrmBaseResp<T> {
   msg: string;
 }
 
-/** 客户承接列表（AIP-158 分页 + 页面九项筛选）。 */
+const UNDERTAKES_URL = '/scrm-api/v1/undertakes';
+
+/** 承接列表（AIP-158/160/132）。 */
 export const getUndertakeList = (params: UndertakeListReq) => {
-  return requestClient.post<ScrmBaseResp<UndertakeListResp>>(
-    '/scrm-api/undertake/list',
+  return requestClient.get<ScrmBaseResp<UndertakeListResp>>(UNDERTAKES_URL, {
     params,
-  );
-};
-
-/** 商品名称下拉选项（取承接记录里已使用的商品）。 */
-export const getUndertakeProducts = () => {
-  return requestClient.post<ScrmBaseResp<{ items: UndertakeProductOption[] }>>(
-    '/scrm-api/undertake/product_options',
-    {},
-  );
-};
-
-/** AIP-131：按主键读取单条承接记录。 */
-export const getUndertake = (id: string) => {
-  return requestClient.post<ScrmBaseResp<UndertakeInfo>>(
-    '/scrm-api/undertake/get',
-    { id },
-  );
-};
-
-/** AIP-133：新增承接记录（id 由服务端分配）。 */
-export const createUndertake = (data: UndertakeInfo) => {
-  return requestClient.post<ScrmBaseResp<UndertakeInfo>>(
-    '/scrm-api/undertake/create',
-    data,
-  );
-};
-
-/** AIP-134：更新承接记录（表单全量提交）。 */
-export const updateUndertake = (data: UndertakeInfo) => {
-  return requestClient.post<ScrmBaseResp<UndertakeInfo>>(
-    '/scrm-api/undertake/update',
-    data,
-  );
-};
-
-/** AIP-135：软删除单条承接记录。 */
-export const deleteUndertake = (id: string) => {
-  return requestClient.post<ScrmBaseResp<null>>('/scrm-api/undertake/delete', {
-    id,
   });
 };
+
+/** 读单条（AIP-131）。 */
+export const getUndertake = (id: string) => {
+  return requestClient.get<ScrmBaseResp<UndertakeInfo>>(
+    `${UNDERTAKES_URL}/${id}`,
+  );
+};
+
+/** 创建（AIP-133）。 */
+export const createUndertake = (data: UndertakeSaveReq) => {
+  return requestClient.post<ScrmBaseResp<UndertakeInfo>>(UNDERTAKES_URL, data);
+};
+
+/** 局部更新（AIP-134）。 */
+export const updateUndertake = (
+  id: string,
+  data: UndertakeSaveReq,
+  updateMask?: string,
+) => {
+  return requestClient.request<ScrmBaseResp<UndertakeInfo>>(
+    `${UNDERTAKES_URL}/${id}`,
+    {
+      data,
+      method: 'PATCH',
+      params: updateMask ? { update_mask: updateMask } : undefined,
+    },
+  );
+};
+
+/** 删除（AIP-135，软删）。 */
+export const deleteUndertake = (id: string) => {
+  return requestClient.delete<ScrmBaseResp<null>>(`${UNDERTAKES_URL}/${id}`);
+};
+
+/** 商品名称下拉选项（独立只读集合）。 */
+export const getUndertakeProducts = () => {
+  return requestClient.get<
+    ScrmBaseResp<{ products: UndertakeProductOption[] }>
+  >('/scrm-api/v1/undertakeProductOptions');
+};
+
+/** 从资源名里取末段 id（undertakes/123 → 123）。 */
+export const undertakeId = (name?: string) =>
+  (name ?? '').split('/').pop() ?? '';

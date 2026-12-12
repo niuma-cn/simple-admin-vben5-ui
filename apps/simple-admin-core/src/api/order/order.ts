@@ -3,6 +3,7 @@ import { requestClient } from '#/api/request';
 /** 订单列表项（对齐参考系统 oms order/page 响应，金额为元字符串）。 */
 export interface OrderPayment {
   auditResult: string;
+  name: string;
   blackListRemark: string;
   buyDays: number;
   contractEndTime: string;
@@ -64,44 +65,19 @@ export interface OrderPayment {
   updaterName: string;
 }
 
+/** AIP-158/160/132 列表参数；scene 是视图范围（1 缴费列表 / 2 全部订单）。 */
 export interface OrderPaymentListReq {
-  ageOver70?: boolean;
-  isNewOrder?: number;
-  orderNo?: string;
-  orderPayDateEnd?: string;
-  orderPayDateStart?: string;
-  orderStatus?: number;
-  orderTurnover?: string;
-  page?: number;
-  pageSize?: number;
-  payDateEnd?: string;
-  payDateStart?: string;
-  productBmid?: number[];
-  productDept?: string;
-  refundFinishTimeEnd?: string;
-  refundFinishTimeStart?: string;
+  filter?: string;
+  order_by?: string;
+  page_size?: number;
+  page_token?: string;
   scene?: number;
-  serviceStatus?: number;
-  signDateEnd?: string;
-  signDateStart?: string;
-  signStatus?: string;
-  skuId?: number[];
-  skuName?: string;
-  ytPassTimeEnd?: string;
-  ytPassTimeStart?: string;
-  salesman?: string;
-  sortField?: string;
-  sortOrder?: string;
-  spuId?: number[];
-  status?: number;
-  teacher?: string[];
-  userKeyword?: string;
-  customerServiceTeacher?: string[];
 }
 
 export interface OrderPaymentListResp {
-  data: OrderPayment[];
-  total: number;
+  nextPageToken: string;
+  orders: OrderPayment[];
+  totalSize: number;
 }
 
 interface OrderBaseResp<T> {
@@ -112,8 +88,8 @@ interface OrderBaseResp<T> {
 
 /** 订单列表：对齐参考系统缴费列表 /order/list 的搜索条件。 */
 export const getOrderList = (params: OrderPaymentListReq) => {
-  return requestClient.post<OrderBaseResp<OrderPaymentListResp>>(
-    '/order-api/order/list',
-    params,
+  return requestClient.get<OrderBaseResp<OrderPaymentListResp>>(
+    '/order-api/v1/orders',
+    { params },
   );
 };

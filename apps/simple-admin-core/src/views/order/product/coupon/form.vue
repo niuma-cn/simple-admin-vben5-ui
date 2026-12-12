@@ -10,7 +10,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { createCoupon, updateCoupon } from '#/api/order/coupon';
+import { couponId, createCoupon, updateCoupon } from '#/api/order/coupon';
 
 import {
   couponDeptOptions,
@@ -32,7 +32,7 @@ const dataFormSchemas: VbenFormProps = {
     {
       component: 'Input',
       componentProps: { allowClear: true, placeholder: '请输入优惠券名称' },
-      fieldName: 'name',
+      fieldName: 'couponName',
       label: '券名称',
       rules: 'required',
     },
@@ -116,7 +116,7 @@ async function onSubmit(values: Record<string, any>) {
     : [];
   const payload = {
     amount: values.amount,
-    name: values.name,
+    couponName: values.couponName,
     orderPath: values.orderPath,
     status: values.status,
     usableDepts: values.usableDepts ?? [],
@@ -127,7 +127,7 @@ async function onSubmit(values: Record<string, any>) {
   };
 
   const result = isUpdate.value
-    ? await updateCoupon({ ...payload, id: String(record.value.id) })
+    ? await updateCoupon(couponId(record.value.name), payload)
     : await createCoupon(payload);
   if (result.code === 0) {
     message.success(result.msg);

@@ -75,7 +75,7 @@ defineExpose(modalApi);
         {{ record.approverName || '-' }}
       </Descriptions.Item>
       <Descriptions.Item label="申请时间">
-        {{ record.createdAt || '-' }}
+        {{ record.createTime || '-' }}
       </Descriptions.Item>
     </Descriptions>
   </Modal>

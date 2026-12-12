@@ -12,7 +12,8 @@ import { Page, useVbenModal } from '@vben/common-ui';
 import { Button, message, Radio, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getLeaveList, revokeLeave } from '#/api/oa/leave';
+import { quote, toRfc3339 } from '#/utils/aip';
+import { deleteLeave, getLeaveList, leaveId } from '#/api/oa/leave';
 import { TableAction } from '#/components/table/table-action';
 
 import { formatLeaveHours, leaveStatusMap } from './constants';
@@ -101,9 +102,9 @@ function openDetail(row: OaLeave) {
   detailModalApi.open();
 }
 
-/** 撤回即软删；已通过的单据由服务端拒绝，这里只对可操作状态展示入口。 */
+/** 删除即软删撤回；已通过的单据由服务端拒绝，这里只对可操作状态展示入口。 */
 async function handleRevoke(row: OaLeave) {
-  const result = await revokeLeave(String(row.id));
+  const result = await deleteLeave(leaveId(row.name));
   if (result.code === 0) {
     message.success(result.msg);
     await gridApi.reload();
@@ -152,6 +153,35 @@ const renderActions = ({ row }: { row: OaLeave }) =>
 
 const status = ref<'all' | number>('all');
 
+/**
+ * 游标分页：pageTokens[n] 是第 n+1 页的 page_token。
+ * AIP-158 的 token 不透明，只能顺序翻页，因此分页器只保留上一页/下一页。
+ */
+const pageTokens = ref<string[]>([]);
+
+/** 表单筛选 → AIP-160 filter 表达式。 */
+function buildFilter(values: Record<string, any>) {
+  const parts: string[] = [];
+  const [startDate, endDate] = Array.isArray(values.applyTimeRange)
+    ? values.applyTimeRange
+    : [];
+
+  if (values.leaveType) {
+    parts.push(`leave_type = ${quote(values.leaveType)}`);
+  }
+  if (status.value !== 'all') {
+    parts.push(`status = ${status.value}`);
+  }
+  if (startDate) {
+    parts.push(`create_time >= ${quote(toRfc3339(startDate, false))}`);
+  }
+  if (endDate) {
+    parts.push(`create_time <= ${quote(toRfc3339(endDate, true))}`);
+  }
+
+  return parts.join(' AND ');
+}
+
 const gridOptions: VxeGridProps<OaLeave> = {
   columns: [
     { fixed: 'left', title: '序号', type: 'seq', width: 80 },
@@ -162,7 +192,7 @@ const gridOptions: VxeGridProps<OaLeave> = {
       minWidth: 200,
       title: '业务主题',
     },
-    { field: 'createdAt', minWidth: 170, title: '申请时间' },
+    { field: 'createTime', minWidth: 170, title: '申请时间' },
     { field: 'requestNo', minWidth: 200, title: '申请单号' },
     { field: 'deptName', minWidth: 120, title: '申请部门' },
     { field: 'applicantName', minWidth: 100, title: '申请人' },
@@ -200,25 +230,29 @@ const gridOptions: VxeGridProps<OaLeave> = {
   ],
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 20 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const { applyTimeRange, ...rest } = formValues ?? {};
-        const [startDate, endDate] = Array.isArray(applyTimeRange)
-          ? applyTimeRange
-          : [];
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
+        }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
 
         const res = await getLeaveList({
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          ...rest,
-          ...(status.value === 'all' ? {} : { status: status.value }),
-          ...(startDate ? { startTime: `${startDate} 00:00:00` } : {}),
-          ...(endDate ? { endTime: `${endDate} 23:59:59` } : {}),
+          filter: buildFilter(formValues ?? {}) || undefined,
+          order_by: 'create_time desc',
+          page_size: page.pageSize,
+          page_token: token || undefined,
         });
 
-        return res.data;
+        const payload = res.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
+
+        return { data: payload.leaves, total: payload.totalSize };
       },
     },
   },
@@ -231,6 +265,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 /** 切换状态页签后回到第一页重新查询。 */
 function handleStatusChange() {
+  pageTokens.value = [];
   gridApi.reload();
 }
 </script>

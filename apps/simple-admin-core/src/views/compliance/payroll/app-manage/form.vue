@@ -12,6 +12,7 @@ import { Modal as AntModal, message } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import {
   createPayrollApp,
+  payrollAppId,
   updatePayrollApp,
 } from '#/api/compliance/payrollApp';
 
@@ -33,7 +34,7 @@ const dataFormSchemas: VbenFormProps = {
         allowClear: true,
         placeholder: '请输入应用名称',
       },
-      fieldName: 'name',
+      fieldName: 'appName',
       label: '应用名称',
       rules: 'required',
     },
@@ -96,14 +97,14 @@ async function onSubmit(values: Record<string, any>) {
     contactName: values.contactName,
     deptName: values.deptName,
     enabled: values.enabled ?? true,
-    name: values.name,
+    appName: values.appName,
   };
 
   if (isUpdate.value) {
-    const result = await updatePayrollApp({
-      ...payload,
-      id: String(record.value.id),
-    });
+    const result = await updatePayrollApp(
+      payrollAppId(record.value.name),
+      payload,
+    );
     if (result.code === 0) {
       message.success(result.msg);
     }
@@ -111,7 +112,7 @@ async function onSubmit(values: Record<string, any>) {
     const result = await createPayrollApp(payload);
     if (result.code === 0) {
       message.success(result.msg);
-      showCreatedSecret(result.data.app, result.data.secret);
+      showCreatedSecret(result.data.payrollApp, result.data.appSecret);
     }
   }
 

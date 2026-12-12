@@ -5,13 +5,14 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { Certificate } from '#/api/hr/certificate';
 import type { ActionItem } from '#/components/table/table-action';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { quote } from '#/utils/aip';
 import { getCertificateList } from '#/api/hr/certificate';
 import { TableAction } from '#/components/table/table-action';
 
@@ -121,11 +122,57 @@ const renderActions = ({ row }: { row: Certificate }) =>
     ] as ActionItem[],
   });
 
+/** 排序字段 → AIP order_by 字段路径。 */
+const sortFieldMap: Record<string, string> = {
+  acquiredDate: 'acquired_date',
+  certificateNo: 'certificate_no',
+  certificateType: 'certificate_type',
+  code: 'code',
+  deptName: 'dept_name',
+  employeeNo: 'employee_no',
+  employeeName: 'employee_name',
+  passedSubjects: 'passed_subjects',
+  positionName: 'position_name',
+  transferDate: 'transfer_date',
+  updateTime: 'update_time',
+  updaterName: 'updater_name',
+};
+
+/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
+const pageTokens = ref<string[]>([]);
+
+/** 表单筛选 → AIP-160 filter 表达式。 */
+function buildFilter(values: Record<string, any>) {
+  const parts: string[] = [];
+  const text = (value: unknown) =>
+    typeof value === 'string' ? value.trim() : '';
+
+  const name = text(values.name);
+  if (name) parts.push(`employee_name:${quote(name)}`);
+  const userAccount = text(values.userAccount);
+  if (userAccount) parts.push(`user_account:${quote(userAccount)}`);
+  const deptName = text(values.deptName);
+  if (deptName) parts.push(`dept_name = ${quote(deptName)}`);
+  const certificateNo = text(values.certificateNo);
+  if (certificateNo) parts.push(`certificate_no:${quote(certificateNo)}`);
+  if (typeof values.status === 'number') {
+    parts.push(`status = ${values.status}`);
+  }
+
+  return parts.join(' AND ');
+}
+
 const gridOptions: VxeGridProps<Certificate> = {
   align: 'left',
   columns: [
     { fixed: 'left', title: '序号', type: 'seq', width: 60 },
-    { field: 'name', fixed: 'left', minWidth: 100, sortable: true, title: '姓名' },
+    {
+      field: 'employeeName',
+      fixed: 'left',
+      minWidth: 100,
+      sortable: true,
+      title: '姓名',
+    },
     { field: 'employeeNo', minWidth: 110, sortable: true, title: '工号' },
     { field: 'deptName', minWidth: 130, sortable: true, title: '部门' },
     { field: 'positionName', minWidth: 130, sortable: true, title: '岗位' },
@@ -188,34 +235,37 @@ const gridOptions: VxeGridProps<Certificate> = {
   ],
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 20 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     sort: true,
     ajax: {
       query: async ({ page, sort }, formValues) => {
-        const { certificateNo, deptName, name, status, userAccount } =
-          (formValues ?? {}) as Record<string, any>;
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
+        }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
 
-        let sortOrder: 'asc' | 'desc' | undefined;
-        if (sort?.order) {
-          sortOrder = sort.order === 'asc' ? 'asc' : 'desc';
+        let orderBy = 'update_time desc';
+        if (sort?.field) {
+          const field = sortFieldMap[sort.field] ?? sort.field;
+          orderBy = `${field} ${sort.order === 'asc' ? 'asc' : 'desc'}`;
         }
 
         const result = await getCertificateList({
-          certificateNo:
-            typeof certificateNo === 'string' ? certificateNo.trim() : undefined,
-          deptName: typeof deptName === 'string' ? deptName : undefined,
-          name: typeof name === 'string' ? name.trim() : undefined,
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          sortField: sort?.field || undefined,
-          sortOrder,
-          status: typeof status === 'number' ? status : undefined,
-          userAccount:
-            typeof userAccount === 'string' ? userAccount.trim() : undefined,
+          filter:
+            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
+          order_by: orderBy,
+          page_size: page.pageSize,
+          page_token: token || undefined,
         });
 
-        return result.data;
+        const payload = result.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
+
+        return { data: payload.certificates, total: payload.totalSize };
       },
     },
   },

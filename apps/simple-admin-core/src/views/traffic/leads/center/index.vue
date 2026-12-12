@@ -19,6 +19,7 @@ import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getLeadList } from '#/api/traffic/lead';
+import { andFilter, quote, toRfc3339 } from '#/utils/aip';
 
 defineOptions({
   name: 'TrafficLeadCenter',
@@ -49,7 +50,9 @@ function maskUnionId(value: string) {
 
 /** 手机号 / UnionID：两者都存在时以 " / " 连接（手机号已在接口层脱敏）。 */
 function phoneOrUnionId(row: TrafficLead) {
-  return [row.mobileMasked, maskUnionId(row.unionId)].filter(Boolean).join(' / ');
+  return [row.mobileMasked, maskUnionId(row.unionId)]
+    .filter(Boolean)
+    .join(' / ');
 }
 
 const detailOpen = ref(false);
@@ -141,6 +144,45 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
+/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
+const pageTokens = ref<string[]>([]);
+
+/** 表单筛选 → AIP-160 filter 表达式。 */
+function buildFilter(values: Record<string, any>) {
+  const text = (value: unknown) =>
+    typeof value === 'string' ? value.trim() : '';
+  const parts: string[] = [];
+
+  const keyword = text(values.keyword);
+  if (keyword) {
+    parts.push(
+      `(lead_no:${quote(keyword)} OR name:${quote(keyword)} OR mobile:${quote(keyword)} OR union_id:${quote(keyword)})`,
+    );
+  }
+
+  const contains = (field: string, key: string) => {
+    const value = text(values[key]);
+    if (value) parts.push(`${field}:${quote(value)}`);
+  };
+  contains('business_unit', 'businessUnit');
+  contains('platform', 'platform');
+  contains('account', 'account');
+  contains('ad_page', 'adPage');
+  contains('stage', 'stage');
+  contains('quality', 'quality');
+  contains('follow_status', 'followStatus');
+  contains('teacher', 'teacher');
+  contains('touch_method', 'touchMethod');
+
+  const [start, end] = Array.isArray(values.dateRange)
+    ? (values.dateRange as string[])
+    : [];
+  if (start) parts.push(`create_time >= ${quote(toRfc3339(start))}`);
+  if (end) parts.push(`create_time <= ${quote(toRfc3339(end, true))}`);
+
+  return andFilter(parts);
+}
+
 const gridOptions: VxeGridProps<TrafficLead> = {
   columns: [
     { title: '序号', type: 'seq', width: 60 },
@@ -154,7 +196,7 @@ const gridOptions: VxeGridProps<TrafficLead> = {
           h(Avatar, { size: 36, src: row.avatar }, () => row.name?.[0] ?? ''),
       },
     },
-    { field: 'name', title: '学员昵称', minWidth: 110 },
+    { field: 'leadName', title: '学员昵称', minWidth: 110 },
     {
       field: 'mobileMasked',
       title: '手机号 / UnionID',
@@ -212,32 +254,36 @@ const gridOptions: VxeGridProps<TrafficLead> = {
       fixed: 'right',
       slots: {
         default: ({ row }) =>
-          h(
-            'a',
-            { onClick: () => openDetail(row) },
-            '详情',
-          ),
+          h('a', { onClick: () => openDetail(row) }, '详情'),
       },
     },
   ],
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 50 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const { dateRange, ...rest } = formValues ?? {};
-        const [createTimeStart, createTimeEnd] =
-          (dateRange as string[] | undefined) ?? [];
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
+        }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
+
         const res = await getLeadList({
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          ...rest,
-          createTimeEnd,
-          createTimeStart,
+          filter:
+            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
+          order_by: 'create_time desc',
+          page_size: page.pageSize,
+          page_token: token || undefined,
         });
 
-        return res.data;
+        const payload = res.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
+
+        return { data: payload.leads, total: payload.totalSize };
       },
     },
   },

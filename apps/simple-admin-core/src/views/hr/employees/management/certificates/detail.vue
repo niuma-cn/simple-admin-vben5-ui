@@ -36,7 +36,7 @@ defineExpose(modalApi);
   <Modal>
     <Descriptions v-if="record" :column="1" bordered size="small">
       <Descriptions.Item label="姓名">
-        {{ record.name || '-' }}
+        {{ record.employeeName || '-' }}
       </Descriptions.Item>
       <Descriptions.Item label="员工账号">
         {{ record.userAccount || '-' }}
@@ -60,7 +60,10 @@ defineExpose(modalApi);
         {{ record.passedSubjects || '-' }}
       </Descriptions.Item>
       <Descriptions.Item label="状态">
-        <Tag v-if="certificateStatusMap[record.status]" :color="certificateStatusMap[record.status]?.color">
+        <Tag
+          v-if="certificateStatusMap[record.status]"
+          :color="certificateStatusMap[record.status]?.color"
+        >
           {{ certificateStatusMap[record.status]?.label }}
         </Tag>
         <span v-else>-</span>

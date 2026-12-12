@@ -43,7 +43,7 @@ defineExpose(modalApi);
         {{ record.couponNo || '-' }}
       </Descriptions.Item>
       <Descriptions.Item label="券名称">
-        {{ record.name || '-' }}
+        {{ record.couponName || '-' }}
       </Descriptions.Item>
       <Descriptions.Item label="金额">
         {{ formatCouponAmount(record.amount) }}
@@ -64,7 +64,10 @@ defineExpose(modalApi);
         {{ record.usedCount }} / {{ record.claimedCount }}
       </Descriptions.Item>
       <Descriptions.Item label="状态">
-        <Tag v-if="couponStatusMap[record.status]" :color="couponStatusMap[record.status]?.color">
+        <Tag
+          v-if="couponStatusMap[record.status]"
+          :color="couponStatusMap[record.status]?.color"
+        >
           {{ couponStatusMap[record.status]?.label }}
         </Tag>
         <span v-else>-</span>

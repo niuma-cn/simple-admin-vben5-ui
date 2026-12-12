@@ -12,6 +12,7 @@ import { Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { quote, toRfc3339 } from '#/utils/aip';
 import { GetDictionaryDetailByDictionaryName } from '#/api/sys/dictionaryDetail';
 import { getEmployeeList } from '#/api/hr/employee';
 
@@ -38,6 +39,13 @@ const genderMap: Record<number, string> = {
   0: '未知',
   1: '男',
   2: '女',
+};
+
+/** 时间类型 → AIP filter 字段路径。 */
+const dateFieldMap: Record<string, string> = {
+  entry: 'hire_date',
+  leave: 'leave_date',
+  regular: 'regular_date',
 };
 
 const defaultEndDate = dayjs().endOf('month').format('YYYY-MM-DD');
@@ -159,13 +167,78 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
+/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
+const pageTokens = ref<string[]>([]);
+
+/** 表单筛选 → AIP-160 filter 表达式。 */
+function buildFilter(values: Record<string, any>) {
+  const parts: string[] = [];
+  const text = (value: unknown) =>
+    typeof value === 'string' ? value.trim() : '';
+
+  const dateField = dateFieldMap[values.dateType as string];
+  const [dateStart, dateEnd] = Array.isArray(values.dateRange)
+    ? values.dateRange
+    : [];
+  if (dateField && dateStart) {
+    parts.push(`${dateField} >= ${quote(toRfc3339(dateStart, false))}`);
+  }
+  if (dateField && dateEnd) {
+    parts.push(`${dateField} <= ${quote(toRfc3339(dateEnd, true))}`);
+  }
+
+  const name = text(values.name);
+  if (name) parts.push(`employee_name = ${quote(name)}`);
+  const phone = text(values.phone);
+  if (phone) parts.push(`mobile = ${quote(phone)}`);
+  const idCard = text(values.idCard);
+  if (idCard) parts.push(`id_card = ${quote(idCard)}`);
+  const department = text(values.departmentName);
+  if (department) parts.push(`dept_name:${quote(department)}`);
+  const position = text(values.positionName);
+  if (position) parts.push(`position_name:${quote(position)}`);
+  if (values.employmentStatus) {
+    parts.push(`employment_status = ${values.employmentStatus}`);
+  }
+  if (values.employmentType) {
+    parts.push(`employment_type = ${values.employmentType}`);
+  }
+
+  const addresses: string[] = Array.isArray(values.officeAddresses)
+    ? values.officeAddresses
+    : [];
+  if (addresses.length > 0) {
+    const group = addresses
+      .map((item) => `office_address = ${quote(item)}`)
+      .join(' OR ');
+    parts.push(`(${group})`);
+  }
+
+  const positionTypes: number[] = Array.isArray(values.positionTypes)
+    ? values.positionTypes
+    : [];
+  if (positionTypes.length > 0) {
+    const group = positionTypes
+      .map((item) => `position_type = ${item}`)
+      .join(' OR ');
+    parts.push(`(${group})`);
+  }
+
+  const userAccount = text(values.userAccount);
+  if (userAccount) parts.push(`user_account:${quote(userAccount)}`);
+  const wecomAccount = text(values.wecomAccount);
+  if (wecomAccount) parts.push(`wecom_account:${quote(wecomAccount)}`);
+
+  return parts.join(' AND ');
+}
+
 const gridOptions: VxeGridProps<HrEmployee> = {
   columns: [
     { fixed: 'left', title: '序号', type: 'seq', width: 60 },
-    { field: 'name', fixed: 'left', minWidth: 110, title: '姓名' },
+    { field: 'employeeName', fixed: 'left', minWidth: 110, title: '姓名' },
     { align: 'center', field: 'employeeNo', minWidth: 116, title: '工号' },
     { field: 'deptName', minWidth: 150, title: '部门' },
-    { align: 'center', field: 'mobile', minWidth: 132, title: '手机号' },
+    { align: 'center', field: 'mobileMasked', minWidth: 132, title: '手机号' },
     { align: 'center', field: 'idCard', minWidth: 200, title: '身份证号码' },
     { field: 'positionName', minWidth: 140, title: '岗位' },
     {
@@ -230,50 +303,35 @@ const gridOptions: VxeGridProps<HrEmployee> = {
   ],
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 20 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const {
-          dateRange,
-          departmentName,
-          idCard,
-          name,
-          phone,
-          positionName,
-          userAccount,
-          wecomAccount,
-          ...rest
-        } = formValues as Record<string, unknown>;
-        const [dateStart, dateEnd] = Array.isArray(dateRange)
-          ? (dateRange as string[])
-          : ['', ''];
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
+        }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
 
         const res = await getEmployeeList({
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          departmentName: trim(departmentName),
-          dateEnd: dateEnd || undefined,
-          dateStart: dateStart || undefined,
-          idCard: trim(idCard),
-          name: trim(name),
-          phone: trim(phone),
-          positionName: trim(positionName),
-          userAccount: trim(userAccount),
-          wecomAccount: trim(wecomAccount),
-          ...rest,
+          filter:
+            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
+          order_by: 'create_time desc',
+          page_size: page.pageSize,
+          page_token: token || undefined,
         });
 
-        return res.data;
+        const payload = res.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
+
+        return { data: payload.employees, total: payload.totalSize };
       },
     },
   },
   toolbarConfig: { custom: true },
 };
-
-function trim(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
 
 const [Grid] = useVbenVxeGrid({
   formOptions,

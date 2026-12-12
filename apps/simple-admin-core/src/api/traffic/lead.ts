@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** 流量线索中心列表项（列顺序对齐参考页面）。 */
+/** 流量线索资源（AIP-122，资源名形如 leads/123）。 */
 export interface TrafficLead {
   account: string;
   adPage: string;
@@ -10,6 +10,7 @@ export interface TrafficLead {
   campaignId: string;
   followStatus: string;
   id: number;
+  leadName: string;
   leadNo: string;
   mobileMasked: string;
   name: string;
@@ -29,34 +30,18 @@ export interface TrafficLead {
   wecom: string;
 }
 
-/** 搜索条件顺序对齐参考页面。 */
+/** AIP-158/160/132 列表参数。 */
 export interface LeadListReq {
-  account?: string;
-  adPage?: string;
-  businessUnit?: string;
-  createTimeEnd?: string;
-  createTimeStart?: string;
-  followStatus?: string;
-  keyword?: string;
-  page?: number;
-  pageSize?: number;
-  platform?: string;
-  quality?: string;
-  sales?: string;
-  stage?: string;
-  teacher?: string;
-  touchMethod?: string;
-  /** 旧筛选，保留兼容。 */
-  ownerUserId?: number;
-  receivedAtEnd?: string;
-  receivedAtStart?: string;
-  sourceChannel?: string;
-  status?: number;
+  filter?: string;
+  order_by?: string;
+  page_size?: number;
+  page_token?: string;
 }
 
 export interface LeadListResp {
-  data: TrafficLead[];
-  total: number;
+  leads: TrafficLead[];
+  nextPageToken: string;
+  totalSize: number;
 }
 
 interface TrafficBaseResp<T> {
@@ -65,10 +50,10 @@ interface TrafficBaseResp<T> {
   msg: string;
 }
 
-/** 线索中心：日期/事业部/平台/媒体账号/广告页/阶段/质量/加粉/线索信息/主播/触发。 */
+/** 线索列表（AIP-158/160/132）。 */
 export const getLeadList = (params: LeadListReq) => {
-  return requestClient.post<TrafficBaseResp<LeadListResp>>(
-    '/traffic-api/lead/list',
-    params,
+  return requestClient.get<TrafficBaseResp<LeadListResp>>(
+    '/traffic-api/v1/leads',
+    { params },
   );
 };

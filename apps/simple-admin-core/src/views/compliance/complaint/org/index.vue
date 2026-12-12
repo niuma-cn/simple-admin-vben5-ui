@@ -4,7 +4,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import type { ComplianceComplaint } from '#/api/compliance/complaint';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
@@ -14,6 +14,7 @@ import { Button, message, Tooltip } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { z } from '#/adapter/form';
 import { getComplaintList } from '#/api/compliance/complaint';
+import { andFilter, quote } from '#/utils/aip';
 
 defineOptions({
   name: 'ComplianceComplaintList',
@@ -183,6 +184,9 @@ const formOptions: VbenFormProps = {
   showCollapseButton: true,
   submitOnEnter: true,
 };
+
+/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
+const pageTokens = ref<string[]>([]);
 
 const gridOptions: VxeGridProps<ComplianceComplaint> = {
   columns: [
@@ -362,27 +366,57 @@ const gridOptions: VxeGridProps<ComplianceComplaint> = {
   ],
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 20 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const { requestDateRange, ...rest } = formValues ?? {};
-        // Select 清空后可能传空串，后端是 *int64，这里统一剔除。
-        for (const key of ['processResult', 'submitChannel', 'employeeId']) {
-          if (rest[key] === '' || rest[key] === null) {
-            delete rest[key];
-          }
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
+        }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
+        const values = (formValues ?? {}) as Record<string, any>;
+        const text = (value: unknown) =>
+          typeof value === 'string' ? value.trim() : '';
+
+        const parts: string[] = [
+          text(values.clientName) &&
+            `client_name:${quote(text(values.clientName))}`,
+          text(values.clientAccount) &&
+            `client_account:${quote(text(values.clientAccount))}`,
+          text(values.orderNo) && `order_no = ${quote(text(values.orderNo))}`,
+          text(values.deptName) && `dept_name:${quote(text(values.deptName))}`,
+        ].filter(Boolean) as string[];
+
+        if (typeof values.processResult === 'number') {
+          parts.push(`process_result = ${values.processResult}`);
+        }
+        if (typeof values.submitChannel === 'number') {
+          parts.push(`submit_channel = ${values.submitChannel}`);
+        }
+        if (values.employeeId) {
+          parts.push(`employee_id = ${Number(values.employeeId)}`);
         }
 
+        const [start, end] = Array.isArray(values.requestDateRange)
+          ? (values.requestDateRange as string[])
+          : [];
+        if (start) parts.push(`complaint_date >= ${quote(start)}`);
+        if (end) parts.push(`complaint_date <= ${quote(end)}`);
+
         const res = await getComplaintList({
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          ...rest,
-          requestDateEnd: requestDateRange?.[1],
-          requestDateStart: requestDateRange?.[0],
+          filter: andFilter(parts) || undefined,
+          order_by: 'complaint_date desc',
+          page_size: page.pageSize,
+          page_token: token || undefined,
         });
 
-        return res.data;
+        const payload = res.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
+
+        return { data: payload.complaints, total: payload.totalSize };
       },
     },
   },

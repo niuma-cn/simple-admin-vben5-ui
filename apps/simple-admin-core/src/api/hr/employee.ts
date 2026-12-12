@@ -1,55 +1,45 @@
 import { requestClient } from '#/api/request';
 
-/** HR 员工花名册列表项（与 service/hr/api 契约一致）。 */
+/** HR 员工资源（AIP-122，资源名形如 employees/123）。 */
 export interface HrEmployee {
-  age: number;
-  birthday: string;
+  name: string;
+  employeeNo: string;
+  employeeName: string;
+  mobileMasked: string;
+  email: string;
   deptId: number;
   deptName: string;
-  email: string;
-  employeeNo: string;
-  employmentStatus: number;
-  employmentType: number;
-  gender: number;
-  hireDate: string;
-  id: number;
-  idCard: string;
-  leaveDate: string;
-  mobile: string;
-  name: string;
-  officeAddress: string;
   positionId: number;
   positionName: string;
-  positionType: number;
+  employmentStatus: number;
+  idCard: string;
+  gender: number;
+  birthday: string;
+  age: number;
+  employmentType: number;
   regularDate: string;
+  hireDate: string;
+  leaveDate: string;
+  officeAddress: string;
+  positionType: number;
   userAccount: string;
   wecomAccount: string;
+  createTime: string;
+  updateTime: string;
 }
 
-/** 员工花名册查询条件（顺序与参考系统花名册页一致）。 */
+/** AIP-158/160/132 列表参数。 */
 export interface HrEmployeeListReq {
-  dateEnd?: string;
-  dateStart?: string;
-  dateType?: '' | 'entry' | 'leave' | 'regular';
-  departmentName?: string;
-  employmentStatus?: number;
-  employmentType?: number;
-  idCard?: string;
-  keyword?: string;
-  name?: string;
-  officeAddresses?: string[];
-  page?: number;
-  pageSize?: number;
-  phone?: string;
-  positionName?: string;
-  positionTypes?: number[];
-  userAccount?: string;
-  wecomAccount?: string;
+  page_size?: number;
+  page_token?: string;
+  filter?: string;
+  order_by?: string;
 }
 
 export interface HrEmployeeListResp {
-  data: HrEmployee[];
-  total: number;
+  employees: HrEmployee[];
+  nextPageToken: string;
+  totalSize: number;
 }
 
 interface HrBaseResp<T> {
@@ -58,10 +48,14 @@ interface HrBaseResp<T> {
   msg: string;
 }
 
-/** 员工花名册：参考页面筛选（姓名/手机号/状态/部门/岗位/办公地址/岗位类型/身份证号/员工账号/企微账号/时间区间）。 */
+/** 员工花名册（AIP-158/160/132）。 */
 export const getEmployeeList = (params: HrEmployeeListReq) => {
-  return requestClient.post<HrBaseResp<HrEmployeeListResp>>(
-    '/hr-api/employee/list',
-    params,
+  return requestClient.get<HrBaseResp<HrEmployeeListResp>>(
+    '/hr-api/v1/employees',
+    { params },
   );
 };
+
+/** 从资源名里取末段 id（employees/123 → 123）。 */
+export const employeeId = (name?: string) =>
+  (name ?? '').split('/').pop() ?? '';

@@ -4,6 +4,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type {
   UndertakeInfo,
   UndertakeProductOption,
+  UndertakeSaveReq,
 } from '#/api/scrm/undertake';
 
 import { onMounted, ref } from 'vue';
@@ -15,6 +16,7 @@ import { message } from 'ant-design-vue';
 import {
   createUndertake,
   getUndertakeProducts,
+  undertakeId,
   updateUndertake,
 } from '#/api/scrm/undertake';
 
@@ -36,7 +38,7 @@ const statusOptions = [
 onMounted(async () => {
   try {
     const res = await getUndertakeProducts();
-    productOptions.value = res.data?.items ?? [];
+    productOptions.value = res.data?.products ?? [];
   } catch {
     productOptions.value = [];
   }
@@ -45,21 +47,29 @@ onMounted(async () => {
 async function onSubmit(values: Record<string, any>) {
   const productName =
     productOptions.value.find(
-      (item) => Number(item.product_id) === Number(values.product_id),
-    )?.product_name ??
-    record.value.product_name ??
+      (item) => Number(item.productId) === Number(values.productId),
+    )?.productName ??
+    record.value.productName ??
     '';
 
-  const payload = {
-    ...values,
-    id: isUpdate.value ? String(values.id) : undefined,
-    product_id: Number(values.product_id),
-    product_name: productName,
+  const payload: UndertakeSaveReq = {
+    contactQr: values.contactQr,
+    customerAccount: values.customerAccount,
+    customerName: values.customerName,
+    customerNickname: values.customerNickname,
+    orderNo: values.orderNo,
+    payTime: values.payTime,
+    productId: Number(values.productId),
+    productName,
+    remark: values.remark,
+    sales: values.sales,
     status: Number(values.status),
-  } as UndertakeInfo;
+    teacher: values.teacher,
+    undertakeEmployee: values.undertakeEmployee,
+  };
 
   const result = isUpdate.value
-    ? await updateUndertake(payload)
+    ? await updateUndertake(undertakeId(record.value.name), payload)
     : await createUndertake(payload);
   if (result.code === 0) {
     message.success(result.msg);
@@ -71,9 +81,9 @@ const dataFormSchemas: VbenFormProps = {
   schema: [
     {
       component: 'Input',
-      dependencies: { show: false, triggerFields: ['id'] },
-      fieldName: 'id',
-      label: 'ID',
+      dependencies: { show: false, triggerFields: ['name'] },
+      fieldName: 'name',
+      label: '资源名',
     },
     {
       component: 'DatePicker',
@@ -83,7 +93,7 @@ const dataFormSchemas: VbenFormProps = {
         showTime: true,
         valueFormat: 'YYYY-MM-DD HH:mm:ss',
       },
-      fieldName: 'pay_time',
+      fieldName: 'payTime',
       label: '缴费时间',
       rules: 'required',
     },
@@ -93,32 +103,32 @@ const dataFormSchemas: VbenFormProps = {
         api: getUndertakeProducts,
         class: 'w-full',
         filterable: true,
-        labelField: 'product_name',
+        labelField: 'productName',
         placeholder: '请选择商品名称',
-        resultField: 'data.items',
-        valueField: 'product_id',
+        resultField: 'data.products',
+        valueField: 'productId',
       },
-      fieldName: 'product_id',
+      fieldName: 'productId',
       label: '缴费商品',
       rules: 'required',
     },
     {
       component: 'Input',
       componentProps: { class: 'w-full', placeholder: '请输入客户账号' },
-      fieldName: 'customer_account',
+      fieldName: 'customerAccount',
       label: '客户账号',
       rules: 'required',
     },
     {
       component: 'Input',
       componentProps: { class: 'w-full', placeholder: '请输入客户姓名' },
-      fieldName: 'customer_name',
+      fieldName: 'customerName',
       label: '客户姓名',
     },
     {
       component: 'Input',
       componentProps: { class: 'w-full', placeholder: '请输入客户昵称' },
-      fieldName: 'customer_nickname',
+      fieldName: 'customerNickname',
       label: '客户昵称',
     },
     {
@@ -130,7 +140,7 @@ const dataFormSchemas: VbenFormProps = {
     {
       component: 'Input',
       componentProps: { class: 'w-full', placeholder: '请输入关联订单号' },
-      fieldName: 'order_no',
+      fieldName: 'orderNo',
       label: '关联订单',
     },
     {
@@ -142,7 +152,7 @@ const dataFormSchemas: VbenFormProps = {
     {
       component: 'Input',
       componentProps: { class: 'w-full', placeholder: '请输入承接员工' },
-      fieldName: 'undertake_employee',
+      fieldName: 'undertakeEmployee',
       label: '承接员工',
     },
     {
@@ -151,7 +161,7 @@ const dataFormSchemas: VbenFormProps = {
         class: 'w-full',
         placeholder: '请输入企微二维码图片 URL',
       },
-      fieldName: 'contact_qr',
+      fieldName: 'contactQr',
       label: '联系方式',
     },
     {
@@ -213,10 +223,10 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init: Partial<UndertakeInfo> = { ...record.value };
       // 兼容历史数据只有商品名称、没有 product_id 的情况：按名称反查选项 ID。
-      if (!init.product_id && init.product_name) {
-        init.product_id = productOptions.value.find(
-          (item) => item.product_name === init.product_name,
-        )?.product_id;
+      if (!init.productId && init.productName) {
+        init.productId = productOptions.value.find(
+          (item) => item.productName === init.productName,
+        )?.productId;
       }
       formApi.setValues(init);
     }

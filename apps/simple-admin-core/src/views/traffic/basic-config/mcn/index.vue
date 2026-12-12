@@ -5,7 +5,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { Mcn } from '#/api/traffic/mcn';
 import type { ActionItem } from '#/components/table/table-action';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -13,7 +13,8 @@ import { PlusOutlined } from '@ant-design/icons-vue';
 import { Button, message, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { cancelMcn, getMcnList } from '#/api/traffic/mcn';
+import { cancelMcn, getMcnList, mcnId } from '#/api/traffic/mcn';
+import { andFilter, quote } from '#/utils/aip';
 import { TableAction } from '#/components/table/table-action';
 
 import {
@@ -89,7 +90,7 @@ function openDetail(row: Mcn) {
 
 /** 取消合作：二次确认后状态置为已取消。 */
 async function handleCancel(row: Mcn) {
-  const result = await cancelMcn(String(row.id));
+  const result = await cancelMcn(mcnId(row.name));
   if (result.code === 0) {
     message.success('已取消合作');
     await gridApi.reload();
@@ -122,13 +123,49 @@ const renderActions = ({ row }: { row: Mcn }) =>
         type: 'link',
         ifShow: () => row.cooperationStatus === 1,
         popConfirm: {
-          title: `确认取消与「${row.name}」的合作吗？`,
+          title: `确认取消与「${row.mcnName}」的合作吗？`,
           placement: 'left',
           confirm: () => handleCancel(row),
         },
       },
     ] as ActionItem[],
   });
+
+/** 排序字段 → AIP order_by 字段路径。 */
+const SORT_FIELDS: Record<string, string> = {
+  businessUnit: 'business_unit',
+  code: 'code',
+  cooperationStatus: 'cooperation_status',
+  dealAmount: 'deal_amount',
+  efficiencyRate: 'efficiency_rate',
+  mcnName: 'mcn_name',
+  mcnType: 'mcn_type',
+  mediaAccount: 'media_account',
+  monthlyValidLeads: 'monthly_valid_leads',
+  settlementAmount: 'settlement_amount',
+  updateTime: 'update_time',
+  updaterName: 'updater_name',
+};
+
+/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
+const pageTokens = ref<string[]>([]);
+
+/** 表单筛选 → AIP-160 filter 表达式。 */
+function buildFilter(values: Record<string, any>) {
+  const text = (value: unknown) =>
+    typeof value === 'string' ? value.trim() : '';
+  const parts: string[] = [];
+
+  const name = text(values.name);
+  if (name) parts.push(`mcn_name:${quote(name)}`);
+  if (typeof values.status === 'number') {
+    parts.push(`cooperation_status = ${values.status}`);
+  }
+  const businessUnit = text(values.businessUnit);
+  if (businessUnit) parts.push(`business_unit = ${quote(businessUnit)}`);
+
+  return andFilter(parts);
+}
 
 const gridOptions: VxeGridProps<Mcn> = {
   align: 'left',
@@ -228,32 +265,34 @@ const gridOptions: VxeGridProps<Mcn> = {
   ],
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 20 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     sort: true,
     ajax: {
       query: async ({ page, sort }, formValues) => {
-        const values = (formValues ?? {}) as Record<string, any>;
-        let sortOrder: 'asc' | 'desc' | undefined;
-        if (sort?.order) {
-          sortOrder = sort.order === 'asc' ? 'asc' : 'desc';
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
         }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
+        const orderField = sort?.field
+          ? (SORT_FIELDS[sort.field] ?? 'update_time')
+          : 'update_time';
 
         const result = await getMcnList({
-          businessUnit:
-            typeof values.businessUnit === 'string'
-              ? values.businessUnit
-              : undefined,
-          name: typeof values.name === 'string' ? values.name.trim() : undefined,
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          sortField: sort?.field || undefined,
-          sortOrder,
-          status:
-            typeof values.status === 'number' ? values.status : undefined,
+          filter:
+            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
+          order_by: `${orderField} ${sort?.order === 'asc' ? 'asc' : 'desc'}`,
+          page_size: page.pageSize,
+          page_token: token || undefined,
         });
 
-        return result.data;
+        const payload = result.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
+
+        return { data: payload.mcns, total: payload.totalSize };
       },
     },
   },
@@ -273,12 +312,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     <div class="mcn-grid-wrap">
       <Grid>
         <template #toolbar-tools>
-        <Button type="primary" @click="openFormModal()">
-          <template #icon>
-            <PlusOutlined />
-          </template>
-          新增 MCN
-        </Button>
+          <Button type="primary" @click="openFormModal()">
+            <template #icon>
+              <PlusOutlined />
+            </template>
+            新增 MCN
+          </Button>
         </template>
       </Grid>
     </div>

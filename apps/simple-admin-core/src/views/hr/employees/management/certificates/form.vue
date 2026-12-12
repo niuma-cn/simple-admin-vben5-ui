@@ -11,6 +11,7 @@ import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
+  certificateId,
   createCertificate,
   updateCertificate,
 } from '#/api/hr/certificate';
@@ -34,7 +35,7 @@ const dataFormSchemas: VbenFormProps = {
     {
       component: 'Input',
       componentProps: { allowClear: true, placeholder: '请输入姓名' },
-      fieldName: 'name',
+      fieldName: 'employeeName',
       label: '姓名',
       rules: 'required',
     },
@@ -138,7 +139,7 @@ async function onSubmit(values: Record<string, any>) {
     code: values.code ? Number(values.code) : undefined,
     deptName: values.deptName,
     employeeNo: values.employeeNo,
-    name: values.name,
+    employeeName: values.employeeName,
     passedSubjects: values.passedSubjects,
     positionName: values.positionName,
     status: values.status,
@@ -147,7 +148,7 @@ async function onSubmit(values: Record<string, any>) {
   };
 
   const result = isUpdate.value
-    ? await updateCertificate({ ...payload, id: String(record.value.id) })
+    ? await updateCertificate(certificateId(record.value.name), payload)
     : await createCertificate(payload);
   if (result.code === 0) {
     message.success(result.msg);

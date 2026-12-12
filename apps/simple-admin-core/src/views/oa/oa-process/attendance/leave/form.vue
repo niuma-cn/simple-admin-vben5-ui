@@ -10,7 +10,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { createLeave, updateLeave } from '#/api/oa/leave';
+import { createLeave, leaveId, updateLeave } from '#/api/oa/leave';
 
 defineOptions({
   name: 'OaLeaveForm',
@@ -38,9 +38,9 @@ const dataFormSchemas: VbenFormProps = {
   schema: [
     {
       component: 'Input',
-      dependencies: { show: false, triggerFields: ['id'] },
-      fieldName: 'id',
-      label: 'ID',
+      dependencies: { show: false, triggerFields: ['name'] },
+      fieldName: 'name',
+      label: '资源名',
     },
     {
       component: 'Select',
@@ -104,7 +104,7 @@ async function onSubmit(values: Record<string, any>) {
   };
 
   const result = isUpdate.value
-    ? await updateLeave({ ...payload, id: String(record.value.id) })
+    ? await updateLeave(leaveId(record.value.name), payload)
     : await createLeave(payload);
   if (result.code === 0) {
     message.success(result.msg);

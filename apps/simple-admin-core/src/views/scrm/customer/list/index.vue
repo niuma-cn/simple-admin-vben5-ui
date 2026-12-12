@@ -2,10 +2,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import type {
-  ScrmCustomer,
-  ScrmCustomerFollowUser,
-} from '#/api/scrm/customer';
+import type { ScrmCustomer, ScrmCustomerFollowUser } from '#/api/scrm/customer';
 
 import { h, onMounted, ref } from 'vue';
 
@@ -17,6 +14,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { GetDictionaryDetailByDictionaryName } from '#/api/sys/dictionaryDetail';
 import { getUserList } from '#/api/sys/user';
 import { getCustomerList } from '#/api/scrm/customer';
+import { andFilter, orEquals, quote, toRfc3339 } from '#/utils/aip';
 
 defineOptions({
   name: 'ScrmCustomerList',
@@ -83,7 +81,7 @@ const formOptions: VbenFormProps = {
         options: stageOptions.value,
         placeholder: '请选择',
       },
-      fieldName: 'stage_id',
+      fieldName: 'stageId',
       label: '客户阶段',
     },
     {
@@ -146,7 +144,12 @@ const formOptions: VbenFormProps = {
 
 /** 跟进人/协助人多值展示；空值统一显示 "-"。 */
 function followUserName(users?: ScrmCustomerFollowUser[]) {
-  return (users ?? []).map((user) => user.name).filter(Boolean).join('、') || '-';
+  return (
+    (users ?? [])
+      .map((user) => user.name)
+      .filter(Boolean)
+      .join('、') || '-'
+  );
 }
 
 /** 空字符串/空值统一显示 "-"，与参考系统列表一致。 */
@@ -163,30 +166,84 @@ function tagText(tags?: string[]) {
   return tags?.length ? tags.join('、') : '-';
 }
 
+/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
+const pageTokens = ref<string[]>([]);
+
+function range(value: unknown): string[] {
+  return Array.isArray(value) ? (value as string[]) : [];
+}
+
+/** 表单筛选 → AIP-160 filter 表达式。 */
+function buildFilter(values: Record<string, any>) {
+  const parts: string[] = [];
+  const text = (value: unknown) =>
+    typeof value === 'string' ? value.trim() : '';
+
+  const name = text(values.name);
+  if (name) {
+    parts.push(
+      `(nickname:${quote(name)} OR name:${quote(name)} OR realname:${quote(name)})`,
+    );
+  }
+  const remark = text(values.remark);
+  if (remark) {
+    parts.push(`(wechat_remark:${quote(remark)} OR remark:${quote(remark)})`);
+  }
+  const phone = text(values.phone);
+  if (phone) parts.push(`phone = ${quote(phone)}`);
+  if (typeof values.stageId === 'number') {
+    parts.push(`stage_id = ${values.stageId}`);
+  }
+
+  const [createStart, createEnd] = range(values.createTimeRange);
+  if (createStart) {
+    parts.push(`create_time >= ${quote(toRfc3339(createStart))}`);
+  }
+  if (createEnd) {
+    parts.push(`create_time <= ${quote(toRfc3339(createEnd, true))}`);
+  }
+
+  parts.push(
+    orEquals('follow_user_id', values.followUserIds ?? []),
+    orEquals('assistant_user_id', values.assistantUserIds ?? []),
+  );
+
+  const addUser = text(values.wxworkAddUser);
+  if (addUser) parts.push(`salesperson_name:${quote(addUser)}`);
+
+  const [nextStart, nextEnd] = range(values.nextFollowTimeRange);
+  if (nextStart) {
+    parts.push(`next_follow_time >= ${quote(toRfc3339(nextStart))}`);
+  }
+  if (nextEnd) {
+    parts.push(`next_follow_time <= ${quote(toRfc3339(nextEnd, true))}`);
+  }
+
+  return andFilter(parts);
+}
+
 const gridOptions: VxeGridProps<ScrmCustomer> = {
   columns: [
     { type: 'checkbox', width: 44 },
     {
-      field: 'name',
+      field: 'customerName',
       minWidth: 170,
       title: '客户',
       slots: {
         default: ({ row }) =>
           h('div', { class: 'flex items-center gap-2' }, [
-            h(
-              Avatar,
-              { size: 24, src: row.avatar },
-              () => (row.name || row.nickname || '客').slice(0, 1),
+            h(Avatar, { size: 24, src: row.avatar }, () =>
+              (row.customerName || row.nickname || '客').slice(0, 1),
             ),
-            h('span', {}, row.name || row.nickname || '-'),
-            row.customer_type === 'wechat'
+            h('span', {}, row.customerName || row.nickname || '-'),
+            row.customerType === 'wechat'
               ? h(Tag, { color: 'green' }, () => '微信')
               : null,
           ]),
       },
     },
     {
-      field: 'wechat_remark',
+      field: 'wechatRemark',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 120,
       title: '客户备注',
@@ -198,26 +255,26 @@ const gridOptions: VxeGridProps<ScrmCustomer> = {
       title: '客户账号',
     },
     {
-      field: 'stage_name',
+      field: 'stageName',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 100,
       title: '客户阶段',
     },
     {
-      field: 'salesperson_name',
+      field: 'salespersonName',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 110,
       title: '企微添加人',
     },
     {
-      field: 'follow_users',
+      field: 'followUsers',
       formatter: ({ cellValue }: { cellValue?: ScrmCustomerFollowUser[] }) =>
         followUserName(cellValue),
       minWidth: 120,
       title: '跟进人',
     },
     {
-      field: 'last_follow_content',
+      field: 'lastFollowContent',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 140,
       title: '跟进记录',
@@ -237,7 +294,7 @@ const gridOptions: VxeGridProps<ScrmCustomer> = {
       title: '协助人',
     },
     {
-      field: 'next_follow_time',
+      field: 'nextFollowTime',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 170,
       title: '下次跟进时间',
@@ -256,27 +313,28 @@ const gridOptions: VxeGridProps<ScrmCustomer> = {
     },
     {
       // 当前 SCRM 契约暂无企微群聊字段，后续接入真实数据源时直接回填。
-      field: 'wecom_group_chat',
+      field: 'wecomGroupChat',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 130,
       title: '所属企微群聊',
     },
     {
       field: 'tags',
-      formatter: ({ cellValue }: { cellValue?: string[] }) => tagText(cellValue),
+      formatter: ({ cellValue }: { cellValue?: string[] }) =>
+        tagText(cellValue),
       minWidth: 130,
       title: '客户标签',
     },
     {
       // 当前 SCRM 契约暂无最近接待客服字段，后续接入真实数据源时直接回填。
-      field: 'last_service_user_name',
+      field: 'lastServiceUserName',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 120,
       title: '最近接待客服',
     },
-    { field: 'create_time', minWidth: 170, title: '创建时间' },
+    { field: 'createTime', minWidth: 170, title: '创建时间' },
     {
-      field: 'allocate_time',
+      field: 'allocateTime',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 170,
       title: '分配时间',
@@ -296,7 +354,10 @@ const gridOptions: VxeGridProps<ScrmCustomer> = {
             {
               size: 'small',
               type: 'link',
-              onClick: () => message.info(`客户「${row.name || row.nickname}」详情待实现`),
+              onClick: () =>
+                message.info(
+                  `客户「${row.customerName || row.nickname}」详情待实现`,
+                ),
             },
             () => '详情',
           ),
@@ -307,52 +368,36 @@ const gridOptions: VxeGridProps<ScrmCustomer> = {
   ],
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 20 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const {
-          createTimeRange,
-          name,
-          nextFollowTimeRange,
-          phone,
-          remark,
-          wxworkAddUser,
-          ...rest
-        } = formValues as Record<string, unknown>;
-        const [createTimeStart, createTimeEnd] = Array.isArray(createTimeRange)
-          ? (createTimeRange as string[])
-          : ['', ''];
-        const [nextFollowStart, nextFollowEnd] = Array.isArray(
-          nextFollowTimeRange,
-        )
-          ? (nextFollowTimeRange as string[])
-          : ['', ''];
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
+        }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
+        const tab = (formValues as Record<string, any>)?.tab;
 
         const res = await getCustomerList({
-          limit: page.pageSize,
-          page: page.currentPage,
-          nickname: trim(name),
-          remark: trim(remark),
-          phone: trim(phone),
-          create_time_start: createTimeStart || undefined,
-          create_time_end: createTimeEnd || undefined,
-          wxwork_add_user: trim(wxworkAddUser),
-          next_follow_start: nextFollowStart || undefined,
-          next_follow_end: nextFollowEnd || undefined,
-          ...rest,
+          filter:
+            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
+          order_by: 'create_time desc',
+          page_size: page.pageSize,
+          page_token: token || undefined,
+          tab: tab === 'all' ? undefined : tab,
         });
 
-        // SCRM 载荷是 {items,tabs,total}，归一成适配器约定的 {data,total}。
-        return { data: res.data?.items ?? [], total: res.data?.total ?? 0 };
+        const payload = res.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
+
+        return { data: payload.customers, total: payload.totalSize };
       },
     },
   },
 };
-
-function trim(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
 
 const [Grid] = useVbenVxeGrid({
   formOptions,

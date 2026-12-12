@@ -5,10 +5,7 @@ export const mcnStatusOptions = [
   { label: '待合作', value: 3 },
 ];
 
-export const mcnStatusMap: Record<
-  number,
-  { color: string; label: string }
-> = {
+export const mcnStatusMap: Record<number, { color: string; label: string }> = {
   1: { color: 'success', label: '合作中' },
   2: { color: 'default', label: '已取消' },
   3: { color: 'warning', label: '待合作' },

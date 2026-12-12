@@ -7,11 +7,7 @@ import { useVbenModal } from '@vben/common-ui';
 
 import { Descriptions, Tag } from 'ant-design-vue';
 
-import {
-  formatYuan,
-  mcnStatusMap,
-  mcnTypeColor,
-} from './constants';
+import { formatYuan, mcnStatusMap, mcnTypeColor } from './constants';
 
 defineOptions({
   name: 'TrafficMcnDetail',
@@ -40,7 +36,7 @@ defineExpose(modalApi);
   <Modal>
     <Descriptions v-if="record" :column="1" bordered size="small">
       <Descriptions.Item label="MCN名称">
-        {{ record.name || '-' }}
+        {{ record.mcnName || '-' }}
       </Descriptions.Item>
       <Descriptions.Item label="MCN类型">
         <Tag :color="mcnTypeColor[record.mcnType] ?? 'default'">

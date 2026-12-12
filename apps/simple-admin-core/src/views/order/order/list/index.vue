@@ -2,9 +2,9 @@
 import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import type { OrderPayment, OrderPaymentListReq } from '#/api/order/order';
+import type { OrderPayment } from '#/api/order/order';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
@@ -15,6 +15,7 @@ import { Button, message, Tag } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { z } from '#/adapter/form';
 import { getOrderList } from '#/api/order/order';
+import { andFilter, quote, toRfc3339 } from '#/utils/aip';
 
 defineOptions({
   name: 'OrderPaymentList',
@@ -55,9 +56,9 @@ const ORDER_STATUS_COLOR: Record<number, string> = {
 };
 
 /** 缴费列表页的订单状态筛选子集（与参考系统 paid Tab 一致）。 */
-const ORDER_STATUS_OPTIONS = [1030, 1040, 1041, 1050, 1070, 1071, 1080, 1081, 1777].map(
-  (value) => ({ label: ORDER_STATUS[value], value }),
-);
+const ORDER_STATUS_OPTIONS = [
+  1030, 1040, 1041, 1050, 1070, 1071, 1080, 1081, 1777,
+].map((value) => ({ label: ORDER_STATUS[value], value }));
 
 /** 订单来源字典。 */
 const ORDER_SOURCE: Record<number, string> = {
@@ -96,7 +97,10 @@ const SERVICE_STATUS_OPTIONS = Object.entries(SERVICE_STATUS).map(
 );
 
 /** 合同状态列展示字典。 */
-const CONTRACT_STATUS_DISPLAY: Record<number, { color: string; label: string }> = {
+const CONTRACT_STATUS_DISPLAY: Record<
+  number,
+  { color: string; label: string }
+> = {
   0: { color: 'gray', label: '未签约' },
   1: { color: 'green', label: '已签约' },
   5: { color: 'default', label: '审核未通过' },
@@ -111,13 +115,21 @@ const TIME_TYPE_OPTIONS = [
   { label: '一通通过时间', value: 'firstCallPassed' },
   { label: '退费时间', value: 'refundSucceeded' },
 ];
-type TimeParamKey = keyof OrderPaymentListReq;
-const TIME_TYPE_PARAMS: Record<string, [TimeParamKey, TimeParamKey]> = {
-  created: ['orderPayDateStart', 'orderPayDateEnd'],
-  payment: ['payDateStart', 'payDateEnd'],
-  signed: ['signDateStart', 'signDateEnd'],
-  firstCallPassed: ['ytPassTimeStart', 'ytPassTimeEnd'],
-  refundSucceeded: ['refundFinishTimeStart', 'refundFinishTimeEnd'],
+/** 时间类型 → AIP filter 字段路径。 */
+const TIME_TYPE_FIELDS: Record<string, string> = {
+  created: 'create_time',
+  firstCallPassed: 'yt_pass_time',
+  payment: 'pay_date',
+  refundSucceeded: 'refund_finish_time',
+  signed: 'sign_time',
+};
+
+/** 列字段 → AIP order_by 字段路径。 */
+const SORT_FIELDS: Record<string, string> = {
+  createTime: 'create_time',
+  payDate: 'pay_date',
+  payMoney: 'pay_money',
+  signTime: 'sign_time',
 };
 
 /** 默认时间范围：当月（与参考系统 current-month-range 一致）。 */
@@ -278,12 +290,80 @@ function statusTag(
 }
 
 /** 码值 Tag 渲染。 */
-function dictTag(value: number, dict: Record<number, string>, color: Record<number, string>) {
+function dictTag(
+  value: number,
+  dict: Record<number, string>,
+  color: Record<number, string>,
+) {
   const label = dict[value];
   if (!label) {
     return '';
   }
   return h(Tag, { color: color[value] ?? 'default' }, () => label);
+}
+
+/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
+const pageTokens = ref<string[]>([]);
+
+/** 表单筛选 → AIP-160 filter 表达式。 */
+function buildFilter(values: Record<string, any>) {
+  const text = (value: unknown) =>
+    typeof value === 'string' ? value.trim() : '';
+  const parts: string[] = [];
+
+  const keyword = text(values.keyword);
+  if (keyword) {
+    parts.push(
+      `(customer_account = ${quote(keyword)} OR customer_name = ${quote(keyword)})`,
+    );
+  }
+  const orderNo = text(values.orderNo);
+  if (orderNo) parts.push(`order_no = ${quote(orderNo)}`);
+  const turnover = text(values.orderTurnover);
+  if (turnover) parts.push(`order_turnover:${quote(turnover)}`);
+  if (typeof values.status === 'number') {
+    parts.push(`status = ${values.status}`);
+  }
+  if (
+    values.signStatus !== undefined &&
+    values.signStatus !== null &&
+    values.signStatus !== ''
+  ) {
+    parts.push(`sign_status = ${Number(values.signStatus)}`);
+  }
+  if (typeof values.serviceStatus === 'number') {
+    parts.push(`service_status = ${values.serviceStatus}`);
+  }
+  const skuName = text(values.skuName);
+  if (skuName) {
+    parts.push(
+      `(sku_name:${quote(skuName)} OR product_name:${quote(skuName)})`,
+    );
+  }
+  const productDept = text(values.productDept);
+  if (productDept) parts.push(`product_dept:${quote(productDept)}`);
+  const teacher = text(values.teacher);
+  if (teacher) parts.push(`teachers = ${quote(teacher)}`);
+  const serviceTeacher = text(values.customerServiceTeacher);
+  if (serviceTeacher) {
+    parts.push(`customer_service_teacher = ${quote(serviceTeacher)}`);
+  }
+  const salesman = text(values.salesman);
+  if (salesman) parts.push(`salesman:${quote(salesman)}`);
+
+  if (values.isNewOrder === 1) parts.push(`origin_order_no = ""`);
+  if (values.isNewOrder === 0) parts.push(`origin_order_no != ""`);
+  if (values.ageOver70 === true) parts.push(`customer_age > 70`);
+
+  const timeField =
+    TIME_TYPE_FIELDS[values.timeType as string] ?? 'create_time';
+  const [start, end] = Array.isArray(values.timeRange)
+    ? (values.timeRange as string[])
+    : [];
+  if (start) parts.push(`${timeField} >= ${quote(toRfc3339(start))}`);
+  if (end) parts.push(`${timeField} <= ${quote(toRfc3339(end))}`);
+
+  return andFilter(parts);
 }
 
 const gridOptions: VxeGridProps<OrderPayment> = {
@@ -317,7 +397,11 @@ const gridOptions: VxeGridProps<OrderPayment> = {
       title: '年龄',
       slots: {
         default: ({ row }) => {
-          if (row.customerAge == null || row.customerAge === 0) {
+          if (
+            row.customerAge === null ||
+            row.customerAge === undefined ||
+            row.customerAge === 0
+          ) {
             return '';
           }
           const red = row.customerAge > 73;
@@ -429,10 +513,18 @@ const gridOptions: VxeGridProps<OrderPayment> = {
     { field: 'orderDept', width: 100, title: '下单部门' },
     { field: 'salesman', width: 90, title: '下单销售' },
     { field: 'orderOwnerName', width: 120, title: '订单归属人' },
-    { field: 'orderOwnerBusinessCode', width: 160, title: '订单归属人业务编码' },
+    {
+      field: 'orderOwnerBusinessCode',
+      width: 160,
+      title: '订单归属人业务编码',
+    },
     { field: 'directorName', width: 100, title: '主任' },
     { field: 'salesPerformanceUser', width: 90, title: '业绩归属' },
-    { field: 'newOrderCustomerServiceTeacher', width: 130, title: '新单客服老师' },
+    {
+      field: 'newOrderCustomerServiceTeacher',
+      width: 130,
+      title: '新单客服老师',
+    },
     { field: 'newOrderDeptName', width: 140, title: '新单部门' },
     { field: 'newOrderSalesman', width: 120, title: '新单业务员' },
     {
@@ -533,60 +625,34 @@ const gridOptions: VxeGridProps<OrderPayment> = {
   ],
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 20 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     ajax: {
       query: async ({ page, sort }, formValues) => {
-        const {
-          timeType = 'created',
-          timeRange,
-          keyword,
-          teacher,
-          customerServiceTeacher,
-          ...rest
-        } = formValues ?? {};
-
-        // 空值剔除（Select 清空后可能是空串，后端 *int64 不能收）。
-        for (const key of ['isNewOrder', 'status', 'serviceStatus']) {
-          if (
-            rest[key as 'isNewOrder' | 'serviceStatus' | 'status'] === '' ||
-            rest[key as 'isNewOrder' | 'serviceStatus' | 'status'] === null
-          ) {
-            delete rest[key as 'isNewOrder' | 'serviceStatus' | 'status'];
-          }
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
         }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
+        const sortField = sort?.field
+          ? (SORT_FIELDS[sort.field] ?? sort.field)
+          : 'create_time';
 
-        // 时间类型 + 区间 → 对应的起止参数（与参考系统一致）。
-        const [startKey, endKey] = TIME_TYPE_PARAMS[timeType] ??
-          TIME_TYPE_PARAMS.created!;
-        const params: OrderPaymentListReq = {
-          page: page.currentPage,
-          pageSize: page.pageSize,
+        const res = await getOrderList({
+          filter:
+            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
+          order_by: `${sortField} ${sort?.order === 'asc' ? 'asc' : 'desc'}`,
+          page_size: page.pageSize,
+          page_token: token || undefined,
           scene: 1,
-          userKeyword: keyword?.trim() || undefined,
-          teacher: teacher?.trim() ? [teacher.trim()] : undefined,
-          customerServiceTeacher: customerServiceTeacher?.trim()
-            ? [customerServiceTeacher.trim()]
-            : undefined,
-          ...rest,
-        };
-        if (timeRange?.[0] && timeRange?.[1]) {
-          params[startKey] = timeRange[0];
-          params[endKey] = timeRange[1];
-        } else if (timeRange?.[0] || timeRange?.[1]) {
-          // 只有单端时也发送。
-          if (timeRange?.[0]) params[startKey] = timeRange[0];
-          if (timeRange?.[1]) params[endKey] = timeRange[1];
-        }
+        });
 
-        // 排序：仅白名单字段会下发。
-        if (sort?.field && sort?.order) {
-          params.sortField = sort.field === 'payMoney' ? 'payMoney' : sort.field;
-          params.sortOrder = sort.order === 'asc' ? 'asc' : 'desc';
-        }
+        const payload = res.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
 
-        const res = await getOrderList(params);
-        return res.data;
+        return { data: payload.orders, total: payload.totalSize };
       },
     },
   },

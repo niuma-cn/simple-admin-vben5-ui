@@ -4,7 +4,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { UndertakeInfo } from '#/api/scrm/undertake';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
@@ -19,6 +19,7 @@ import {
   getUndertakeProducts,
 } from '#/api/scrm/undertake';
 import { getUserList } from '#/api/sys/user';
+import { andFilter, orEquals, quote, toRfc3339 } from '#/utils/aip';
 import type { ActionItem } from '#/components/table/table-action';
 import { TableAction } from '#/components/table/table-action';
 
@@ -42,18 +43,6 @@ function dash(value?: null | number | string) {
   }
   const text = String(value).trim();
   return text === '' ? '-' : text;
-}
-
-function trim(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-/** 逗号串拼接：过滤空值后 join，空数组返回 undefined（不参筛选）。 */
-function joinIds(values?: Array<number | string>) {
-  const list = (values ?? [])
-    .map((value) => String(value ?? '').trim())
-    .filter(Boolean);
-  return list.length > 0 ? list.join(',') : undefined;
 }
 
 function statusText(row: UndertakeInfo) {
@@ -108,11 +97,11 @@ const formOptions: VbenFormProps = {
         allowClear: true,
         api: getUndertakeProducts,
         filterable: true,
-        labelField: 'product_name',
+        labelField: 'productName',
         mode: 'multiple',
         placeholder: '请选择商品名称',
-        resultField: 'data.items',
-        valueField: 'product_id',
+        resultField: 'data.products',
+        valueField: 'productId',
       },
       fieldName: 'productIds',
       label: '商品名称',
@@ -174,18 +163,52 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
+/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
+const pageTokens = ref<string[]>([]);
+
+/** 包含匹配片段；空值返回空串。 */
+function contains(field: string, value: unknown) {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text ? `${field}:${quote(text)}` : '';
+}
+
+/** 表单筛选 → AIP-160 filter 表达式。 */
+function buildFilter(values: Record<string, any>) {
+  const parts: string[] = [
+    contains('customer_account', values.customerAccount),
+    contains('customer_name', values.customerName),
+    contains('customer_nickname', values.customerNickname),
+    contains('order_no', values.orderNo),
+    contains('sales', values.sales),
+    contains('undertake_employee', values.undertakeEmployee),
+    orEquals('product_id', (values.productIds ?? []).map(Number)),
+  ];
+
+  if (typeof values.status === 'number') {
+    parts.push(`status = ${values.status}`);
+  }
+
+  const [payStart, payEnd] = Array.isArray(values.payTimeRange)
+    ? (values.payTimeRange as string[])
+    : [];
+  if (payStart) parts.push(`pay_time >= ${quote(toRfc3339(payStart))}`);
+  if (payEnd) parts.push(`pay_time <= ${quote(toRfc3339(payEnd))}`);
+
+  return andFilter(parts);
+}
+
 const gridOptions: VxeGridProps<UndertakeInfo> = {
   toolbarConfig: {},
   columns: [
     { fixed: 'left', title: '序号', type: 'seq', width: 60 },
     {
-      field: 'pay_time',
+      field: 'payTime',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 160,
       title: '缴费时间',
     },
     {
-      field: 'product_name',
+      field: 'productName',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 150,
       title: '缴费商品',
@@ -197,25 +220,25 @@ const gridOptions: VxeGridProps<UndertakeInfo> = {
       width: 110,
     },
     {
-      field: 'order_no',
+      field: 'orderNo',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 150,
       title: '关联订单',
     },
     {
-      field: 'customer_account',
+      field: 'customerAccount',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 130,
       title: '客户账号',
     },
     {
-      field: 'customer_name',
+      field: 'customerName',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       title: '客户姓名',
       width: 110,
     },
     {
-      field: 'customer_nickname',
+      field: 'customerNickname',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 120,
       title: '客户昵称',
@@ -227,20 +250,20 @@ const gridOptions: VxeGridProps<UndertakeInfo> = {
       width: 110,
     },
     {
-      field: 'undertake_employee',
+      field: 'undertakeEmployee',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       title: '承接员工',
       width: 120,
     },
     {
-      field: 'contact_qr',
+      field: 'contactQr',
       slots: {
         default: ({ row }) =>
-          row.contact_qr
+          row.contactQr
             ? h(Image, {
                 height: 36,
-                preview: { src: row.contact_qr },
-                src: row.contact_qr,
+                preview: { src: row.contactQr },
+                src: row.contactQr,
                 width: 36,
               })
             : h('span', {}, '-'),
@@ -298,45 +321,30 @@ const gridOptions: VxeGridProps<UndertakeInfo> = {
   ],
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 20 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const {
-          customerAccount,
-          customerName,
-          customerNickname,
-          orderNo,
-          payTimeRange,
-          productIds,
-          sales,
-          status,
-          undertakeEmployee,
-        } = formValues as Record<string, any>;
-
-        const [payStart, payEnd] = Array.isArray(payTimeRange)
-          ? (payTimeRange as string[])
-          : ['', ''];
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
+        }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
 
         const res = await getUndertakeList({
-          customer_account: trim(customerAccount) || undefined,
-          customer_name: trim(customerName) || undefined,
-          customer_nickname: trim(customerNickname) || undefined,
-          limit: page.pageSize,
-          order_no: trim(orderNo) || undefined,
-          page: page.currentPage,
-          pay_time_end: payEnd || undefined,
-          pay_time_start: payStart || undefined,
-          product_ids: joinIds(productIds as Array<number | string>),
-          sales: trim(sales) || undefined,
-          status: typeof status === 'number' ? status : undefined,
-          undertake_employee: trim(undertakeEmployee) || undefined,
+          filter:
+            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
+          order_by: 'pay_time desc',
+          page_size: page.pageSize,
+          page_token: token || undefined,
         });
 
-        return {
-          data: res.data?.items ?? [],
-          total: res.data?.total ?? 0,
-        };
+        const payload = res.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
+
+        return { data: payload.undertakes, total: payload.totalSize };
       },
     },
   },
@@ -364,11 +372,11 @@ function openFormModal(record?: UndertakeInfo) {
   formModalApi.open();
 }
 
-async function handleDelete(id?: string) {
-  if (!id) {
+async function handleDelete(id?: number | string) {
+  if (id === undefined || id === null || id === '') {
     return;
   }
-  const result = await deleteUndertake(id);
+  const result = await deleteUndertake(String(id));
   if (result.code === 0) {
     message.success(result.msg);
     await gridApi.reload();

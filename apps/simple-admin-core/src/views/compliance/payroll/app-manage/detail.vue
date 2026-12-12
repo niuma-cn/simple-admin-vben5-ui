@@ -34,7 +34,7 @@ defineExpose(modalApi);
   <Modal>
     <Descriptions v-if="record" :column="1" bordered size="small">
       <Descriptions.Item label="应用名称">
-        {{ record.name || '-' }}
+        {{ record.appName || '-' }}
       </Descriptions.Item>
       <Descriptions.Item label="APPID">
         {{ record.appId || '-' }}
@@ -57,7 +57,7 @@ defineExpose(modalApi);
         {{ record.callbackUrl || '-' }}
       </Descriptions.Item>
       <Descriptions.Item label="创建时间">
-        {{ record.createdAt || '-' }}
+        {{ record.createTime || '-' }}
       </Descriptions.Item>
     </Descriptions>
   </Modal>

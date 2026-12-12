@@ -5,7 +5,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { PayrollApp } from '#/api/compliance/payrollApp';
 import type { ActionItem } from '#/components/table/table-action';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -16,9 +16,11 @@ import { Button, message, Modal, Switch } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   getPayrollAppList,
+  payrollAppId,
   resetPayrollAppSecret,
   setPayrollAppEnabled,
 } from '#/api/compliance/payrollApp';
+import { andFilter, quote } from '#/utils/aip';
 import { TableAction } from '#/components/table/table-action';
 
 import {
@@ -106,7 +108,7 @@ function openDetail(row: PayrollApp) {
 /** 已对接的应用在列表内直接切换启停，状态列以开关呈现。 */
 async function handleStatusChange(row: PayrollApp, checked: boolean) {
   try {
-    const result = await setPayrollAppEnabled({ enabled: checked, id: String(row.id) });
+    const result = await setPayrollAppEnabled(payrollAppId(row.name), checked);
     if (result.code === 0) {
       message.success(checked ? '应用已启用' : '应用已停用');
     }
@@ -126,15 +128,15 @@ function handleCopyAppId(appId: string) {
 
 /** 重置密钥：确认后原密钥立即失效，新密钥只展示一次。 */
 async function handleResetSecret(row: PayrollApp) {
-  const result = await resetPayrollAppSecret(String(row.id));
+  const result = await resetPayrollAppSecret(payrollAppId(row.name));
   if (result.code !== 0) {
     return;
   }
 
   Modal.success({
-    content: `新密钥：${result.data.secret}（请立即保存，关闭后不再展示）`,
+    content: `新密钥：${result.data.appSecret}（请立即保存，关闭后不再展示）`,
     okText: '我知道了',
-    title: `应用「${row.name}」密钥已重置`,
+    title: `应用「${row.appName}」密钥已重置`,
   });
 }
 
@@ -163,7 +165,7 @@ const renderActions = ({ row }: { row: PayrollApp }) =>
         tooltip: '重置密钥',
         type: 'link',
         popConfirm: {
-          title: `确认重置「${row.name}」的密钥吗？重置后原密钥将立即失效。`,
+          title: `确认重置「${row.appName}」的密钥吗？重置后原密钥将立即失效。`,
           placement: 'left',
           confirm: () => handleResetSecret(row),
         },
@@ -171,11 +173,14 @@ const renderActions = ({ row }: { row: PayrollApp }) =>
     ] as ActionItem[],
   });
 
+/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
+const pageTokens = ref<string[]>([]);
+
 const gridOptions: VxeGridProps<PayrollApp> = {
   align: 'left',
   columns: [
     {
-      field: 'name',
+      field: 'appName',
       minWidth: 140,
       slots: {
         header: () =>
@@ -243,7 +248,7 @@ const gridOptions: VxeGridProps<PayrollApp> = {
       title: '全局回调地址',
     },
     {
-      field: 'createdAt',
+      field: 'createTime',
       minWidth: 150,
       sortable: true,
       title: '创建时间',
@@ -257,31 +262,52 @@ const gridOptions: VxeGridProps<PayrollApp> = {
   ],
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 20 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     sort: true,
     ajax: {
       query: async ({ page, sort }, formValues) => {
-        const { authGranularity, deptName, enabled, name } =
-          (formValues ?? {}) as Record<string, any>;
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
+        }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
+        const values = (formValues ?? {}) as Record<string, any>;
 
-        let sortOrder: 'asc' | 'desc' | undefined;
-        if (sort?.field === 'createdAt' && sort.order) {
-          sortOrder = sort.order === 'asc' ? 'asc' : 'desc';
+        const parts: string[] = [];
+        const keyword =
+          typeof values.name === 'string' ? values.name.trim() : '';
+        if (keyword) {
+          parts.push(
+            `(app_name:${quote(keyword)} OR app_id:${quote(keyword)})`,
+          );
+        }
+        if (typeof values.deptName === 'string' && values.deptName) {
+          parts.push(`dept_name = ${quote(values.deptName)}`);
+        }
+        if (
+          typeof values.authGranularity === 'string' &&
+          values.authGranularity
+        ) {
+          parts.push(`auth_granularity = ${quote(values.authGranularity)}`);
+        }
+        if (typeof values.enabled === 'boolean') {
+          parts.push(`enabled = ${values.enabled}`);
         }
 
         const result = await getPayrollAppList({
-          authGranularity:
-            typeof authGranularity === 'string' ? authGranularity : undefined,
-          deptName: typeof deptName === 'string' ? deptName : undefined,
-          enabled: typeof enabled === 'boolean' ? enabled : undefined,
-          name: typeof name === 'string' ? name.trim() : undefined,
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          sortOrder,
+          filter: andFilter(parts) || undefined,
+          order_by: `create_time ${sort?.order === 'asc' ? 'asc' : 'desc'}`,
+          page_size: page.pageSize,
+          page_token: token || undefined,
         });
 
-        return result.data;
+        const payload = result.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
+
+        return { data: payload.payrollApps, total: payload.totalSize };
       },
     },
   },

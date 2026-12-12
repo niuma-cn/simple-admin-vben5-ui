@@ -4,7 +4,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { UndertakeConfig } from '#/api/scrm/undertakeConfig';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
@@ -17,6 +17,7 @@ import {
 } from '#/api/scrm/undertakeConfig';
 import { getDepartmentList } from '#/api/sys/department';
 import { getUserList } from '#/api/sys/user';
+import { andFilter, orEquals, quote, toRfc3339 } from '#/utils/aip';
 
 defineOptions({
   name: 'ScrmUndertakeConfig',
@@ -39,11 +40,11 @@ function dash(value?: number | string) {
 
 /** 有效时间：长期有效 / 「开始 至 结束」，与参考页面一致。 */
 function effectiveText(row: UndertakeConfig) {
-  if (row.effective_type === 1) {
+  if (row.effectiveType === 1) {
     return '长期有效';
   }
-  if (row.effective_type === 2) {
-    return `${dash(row.effective_start)} 至 ${dash(row.effective_end)}`;
+  if (row.effectiveType === 2) {
+    return `${dash(row.effectiveStart)} 至 ${dash(row.effectiveEnd)}`;
   }
   return '-';
 }
@@ -82,10 +83,6 @@ function joinIds(values?: Array<number | string>) {
     .map((value) => String(value ?? '').trim())
     .filter(Boolean);
   return list.length > 0 ? list.join(',') : undefined;
-}
-
-function trim(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
 }
 
 const formOptions: VbenFormProps = {
@@ -136,11 +133,11 @@ const formOptions: VbenFormProps = {
         allowClear: true,
         api: getUndertakeProductOptions,
         filterable: true,
-        labelField: 'product_name',
+        labelField: 'productName',
         mode: 'multiple',
         placeholder: '请选择商品名称',
-        resultField: 'data.items',
-        valueField: 'product_id',
+        resultField: 'data.products',
+        valueField: 'productId',
       },
       fieldName: 'productIds',
       label: '商品名称',
@@ -166,40 +163,47 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
+/** 列字段 → AIP order_by 字段路径。 */
+const sortFieldMap: Record<string, string> = {
+  createTime: 'create_time',
+  updateTime: 'update_time',
+};
+
+/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
+const pageTokens = ref<string[]>([]);
+
 const gridOptions: VxeGridProps<UndertakeConfig> = {
   columns: [
     {
-      field: 'wecom_userid',
+      field: 'wecomUserid',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 110,
       title: '企微ID',
     },
     {
-      field: 'wecom_name',
+      field: 'wecomName',
       slots: {
-        default: ({ row }) =>
-          avatarCell(row.wecom_name, row.wecom_avatar),
+        default: ({ row }) => avatarCell(row.wecomName, row.wecomAvatar),
       },
       title: '员工企微',
       width: 120,
     },
     {
-      field: 'department_name',
+      field: 'departmentName',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       minWidth: 110,
       title: '所属部门',
     },
     {
-      field: 'employee_name',
+      field: 'employeeName',
       slots: {
-        default: ({ row }) =>
-          avatarCell(row.employee_name, row.employee_avatar),
+        default: ({ row }) => avatarCell(row.employeeName, row.employeeAvatar),
       },
       title: '员工姓名',
       width: 120,
     },
     {
-      field: 'effective_type',
+      field: 'effectiveType',
       minWidth: 180,
       slots: {
         default: ({ row }) => h('span', {}, effectiveText(row)),
@@ -215,11 +219,11 @@ const gridOptions: VxeGridProps<UndertakeConfig> = {
             'div',
             { class: 'flex flex-col items-start gap-1' },
             (row.products ?? []).map((product) =>
-              h('div', { key: product.product_id, class: 'flex items-start' }, [
-                h('span', {}, `${product.product_name} (`),
-                h('span', { class: 'text-green-600' }, product.assigned_count),
+              h('div', { key: product.productId, class: 'flex items-start' }, [
+                h('span', {}, `${product.productName} (`),
+                h('span', { class: 'text-green-600' }, product.assignedCount),
                 h('span', {}, '/'),
-                h('span', { class: 'text-red-600' }, product.limit_count),
+                h('span', { class: 'text-red-600' }, product.limitCount),
                 h('span', {}, ')'),
               ]),
             ),
@@ -237,7 +241,7 @@ const gridOptions: VxeGridProps<UndertakeConfig> = {
       width: 100,
     },
     {
-      field: 'update_time',
+      field: 'updateTime',
       formatter: ({ cellValue }: { cellValue?: string }) => dash(cellValue),
       sortable: true,
       title: '更新时间',
@@ -246,60 +250,66 @@ const gridOptions: VxeGridProps<UndertakeConfig> = {
   ],
   // 承接商品列按行展示多个商品，关闭全局单行省略让行高随内容撑开。
   showOverflow: false,
-  // 排序交回后端（参考接口的 sort_field/sort_order），不做本地排序。
+  // 排序交回后端（AIP-132 order_by），不做本地排序。
   sortConfig: { remote: true },
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 20 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     // 表头排序变化时重新请求后端（配合 sortConfig.remote）。
     sort: true,
     ajax: {
       query: async ({ page, sort }, formValues) => {
-        const {
-          departmentIds,
-          productIds,
-          status,
-          updateTimeRange,
-          wecomNames,
-          wecomUserid,
-        } = formValues as Record<string, unknown>;
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
+        }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
+        const values = (formValues ?? {}) as Record<string, any>;
 
-        // 参考页面把「员工企微」多选与「企微ID」输入合并成同一个逗号串参数。
-        const wecomList: string[] = (Array.isArray(wecomNames)
-          ? wecomNames
-          : []
-        ).map((name) => String(name ?? '').trim());
-        const inputUserid = trim(wecomUserid);
-        if (inputUserid && !wecomList.includes(inputUserid)) {
-          wecomList.push(inputUserid);
+        const parts: string[] = [];
+        const inputUserid =
+          typeof values.wecomUserid === 'string'
+            ? values.wecomUserid.trim()
+            : '';
+        if (inputUserid) parts.push(`wecom_userid:${quote(inputUserid)}`);
+        parts.push(
+          orEquals('wecom_userid', values.wecomNames ?? []),
+          orEquals('department_id', (values.departmentIds ?? []).map(Number)),
+        );
+        if (typeof values.status === 'number') {
+          parts.push(`status = ${values.status}`);
         }
 
-        const [updateStart, updateEnd] = Array.isArray(updateTimeRange)
-          ? (updateTimeRange as string[])
-          : ['', ''];
+        const [updateStart, updateEnd] = Array.isArray(values.updateTimeRange)
+          ? (values.updateTimeRange as string[])
+          : [];
+        if (updateStart) {
+          parts.push(`update_time >= ${quote(toRfc3339(updateStart))}`);
+        }
+        if (updateEnd) {
+          parts.push(`update_time <= ${quote(toRfc3339(updateEnd))}`);
+        }
+
+        const orderField = sort?.field
+          ? (sortFieldMap[sort.field] ?? sort.field)
+          : 'update_time';
+        const orderBy = `${orderField} ${sort?.order === 'asc' ? 'asc' : 'desc'}`;
 
         const res = await getUndertakeConfigList({
-          page: page.currentPage,
-          limit: page.pageSize,
-          wecom_userid: joinIds(wecomList),
-          department_id: joinIds(departmentIds as Array<number | string>),
-          product_ids: joinIds(productIds as Array<number | string>),
-          status: typeof status === 'number' ? status : undefined,
-          update_time_start: updateStart || undefined,
-          update_time_end: updateEnd || undefined,
-          sort_field: sort?.field || undefined,
-          sort_order: sort?.order
-            ? sort.order === 'asc'
-              ? 'asc'
-              : 'desc'
-            : undefined,
+          filter: andFilter(parts) || undefined,
+          order_by: orderBy,
+          page_size: page.pageSize,
+          page_token: token || undefined,
+          product_ids: joinIds(values.productIds as Array<number | string>),
         });
 
-        return {
-          data: res.data?.items ?? [],
-          total: res.data?.total ?? 0,
-        };
+        const payload = res.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
+
+        return { data: payload.undertakeConfigs, total: payload.totalSize };
       },
     },
   },

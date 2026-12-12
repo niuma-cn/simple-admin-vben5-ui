@@ -1,43 +1,41 @@
 import { requestClient } from '#/api/request';
 
-/** OA 请假申请列表项（与 service/oa/api 契约一致）。 */
+/** OA 请假资源（AIP-122，资源名形如 leaves/123）。 */
 export interface OaLeave {
+  name: string;
+  requestNo: string;
   applicantId: number;
   applicantName: string;
-  approverName: string;
-  createdAt: string;
   deptName: string;
-  durationMinutes: number;
-  endTime: string;
-  /** 雪花 ID：大数由 json-bigint 以字符串返回，种子数据为 number。 */
-  id: number | string;
   jobTitle: string;
   leaveType: string;
-  reason: string;
-  requestNo: string;
   startTime: string;
+  endTime: string;
+  durationMinutes: number;
+  reason: string;
   status: number;
+  approverName: string;
+  createTime: string;
+  updateTime: string;
 }
 
+/** AIP-158/160/132 列表参数。 */
 export interface OaLeaveListReq {
-  endTime?: string;
-  keyword?: string;
-  leaveType?: string;
-  page?: number;
-  pageSize?: number;
-  startTime?: string;
-  status?: number;
+  page_size?: number;
+  page_token?: string;
+  filter?: string;
+  order_by?: string;
 }
 
 export interface OaLeaveListResp {
-  data: OaLeave[];
-  total: number;
+  leaves: OaLeave[];
+  nextPageToken: string;
+  totalSize: number;
 }
 
-/** 新增/编辑请假申请的表单载荷；id 仅编辑时提交。 */
+/** 新增/编辑表单载荷；id 由资源名定位，不再随表单提交。 */
 export interface OaLeaveSaveReq {
   endTime: string;
-  id?: string;
   leaveType: string;
   reason: string;
   startTime: string;
@@ -49,27 +47,35 @@ interface OaBaseResp<T> {
   msg: string;
 }
 
-/** 请假申请：分页 + 关键词/类型/状态/开始时间区间筛选。 */
+const LEAVES_URL = '/oa-api/v1/leaves';
+
+/** 列表（AIP-158/160/132）：游标分页 + filter/order_by。 */
 export const getLeaveList = (params: OaLeaveListReq) => {
-  return requestClient.post<OaBaseResp<OaLeaveListResp>>(
-    '/oa-api/leave/list',
-    params,
-  );
+  return requestClient.get<OaBaseResp<OaLeaveListResp>>(LEAVES_URL, { params });
 };
 
-/** 新增请假申请（AIP-133）：申请人取当前登录用户，状态由服务端置为审批中。 */
-export const createLeave = (data: Omit<OaLeaveSaveReq, 'id'>) => {
-  return requestClient.post<OaBaseResp<OaLeave>>('/oa-api/leave/create', data);
+/** 创建（AIP-133）：申请人取当前登录用户，状态由服务端置为审批中。 */
+export const createLeave = (data: OaLeaveSaveReq) => {
+  return requestClient.post<OaBaseResp<OaLeave>>(LEAVES_URL, data);
 };
 
-/** 编辑请假申请（AIP-134）：表单全量提交。 */
-export const updateLeave = (data: OaLeaveSaveReq & { id: string }) => {
-  return requestClient.post<OaBaseResp<OaLeave>>('/oa-api/leave/update', data);
-};
-
-/** 撤回请假申请（AIP-136）：服务端软删，撤回后列表不可见。 */
-export const revokeLeave = (id: string) => {
-  return requestClient.post<OaBaseResp<OaLeave>>('/oa-api/leave/revoke', {
-    id,
+/** 更新（AIP-134）：默认全量可编辑字段，可传 update_mask 收窄。 */
+export const updateLeave = (
+  id: string,
+  data: OaLeaveSaveReq,
+  updateMask?: string,
+) => {
+  return requestClient.request<OaBaseResp<OaLeave>>(`${LEAVES_URL}/${id}`, {
+    data,
+    method: 'PATCH',
+    params: updateMask ? { update_mask: updateMask } : undefined,
   });
 };
+
+/** 删除（AIP-135/164）：服务端软删，撤回后列表不可见。 */
+export const deleteLeave = (id: string) => {
+  return requestClient.delete<OaBaseResp<OaLeave>>(`${LEAVES_URL}/${id}`);
+};
+
+/** 从资源名里取末段 id（leaves/123 → 123）。 */
+export const leaveId = (name?: string) => (name ?? '').split('/').pop() ?? '';

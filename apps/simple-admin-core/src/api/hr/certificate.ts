@@ -1,39 +1,37 @@
 import { requestClient } from '#/api/request';
 
-/** 证书列表项（与 service/hr/api 契约一致）。 */
+/** 证书资源（AIP-122，资源名形如 certificates/123）。 */
 export interface Certificate {
-  acquiredDate: string;
+  name: string;
+  employeeName: string;
+  userAccount: string;
+  employeeNo: string;
+  deptName: string;
+  positionName: string;
   certificateNo: string;
   certificateType: string;
-  code: number;
-  deptName: string;
-  employeeNo: string;
-  id: number | string;
-  name: string;
   passedSubjects: string;
-  positionName: string;
   status: number;
+  acquiredDate: string;
   transferDate: string;
-  updateTime: string;
   updaterName: string;
-  userAccount: string;
+  createTime: string;
+  updateTime: string;
+  code: number;
 }
 
+/** AIP-158/160/132 列表参数。 */
 export interface CertificateListReq {
-  certificateNo?: string;
-  deptName?: string;
-  name?: string;
-  page?: number;
-  pageSize?: number;
-  sortField?: string;
-  sortOrder?: 'asc' | 'desc';
-  status?: number;
-  userAccount?: string;
+  page_size?: number;
+  page_token?: string;
+  filter?: string;
+  order_by?: string;
 }
 
 export interface CertificateListResp {
-  data: Certificate[];
-  total: number;
+  certificates: Certificate[];
+  nextPageToken: string;
+  totalSize: number;
 }
 
 export interface CertificateSaveReq {
@@ -43,16 +41,12 @@ export interface CertificateSaveReq {
   code?: number;
   deptName?: string;
   employeeNo?: string;
-  name: string;
+  employeeName: string;
   passedSubjects?: string;
   positionName?: string;
   status?: number;
   transferDate?: string;
   userAccount?: string;
-}
-
-export interface CertificateUpdateReq extends CertificateSaveReq {
-  id: string;
 }
 
 interface HrBaseResp<T> {
@@ -61,26 +55,36 @@ interface HrBaseResp<T> {
   msg: string;
 }
 
-/** 证书列表：姓名/员工账号/部门/证书编号/状态筛选。 */
+const CERTIFICATES_URL = '/hr-api/v1/certificates';
+
+/** 证书列表（AIP-158/160/132）。 */
 export const getCertificateList = (params: CertificateListReq) => {
-  return requestClient.post<HrBaseResp<CertificateListResp>>(
-    '/hr-api/certificate/list',
+  return requestClient.get<HrBaseResp<CertificateListResp>>(CERTIFICATES_URL, {
     params,
+  });
+};
+
+/** 创建证书（AIP-133）。 */
+export const createCertificate = (data: CertificateSaveReq) => {
+  return requestClient.post<HrBaseResp<Certificate>>(CERTIFICATES_URL, data);
+};
+
+/** 局部更新证书（AIP-134）。 */
+export const updateCertificate = (
+  id: string,
+  data: CertificateSaveReq,
+  updateMask?: string,
+) => {
+  return requestClient.request<HrBaseResp<Certificate>>(
+    `${CERTIFICATES_URL}/${id}`,
+    {
+      data,
+      method: 'PATCH',
+      params: updateMask ? { update_mask: updateMask } : undefined,
+    },
   );
 };
 
-/** 新建证书。 */
-export const createCertificate = (params: CertificateSaveReq) => {
-  return requestClient.post<HrBaseResp<Certificate>>(
-    '/hr-api/certificate/create',
-    params,
-  );
-};
-
-/** 编辑证书。 */
-export const updateCertificate = (params: CertificateUpdateReq) => {
-  return requestClient.post<HrBaseResp<Certificate>>(
-    '/hr-api/certificate/update',
-    params,
-  );
-};
+/** 从资源名里取末段 id（certificates/123 → 123）。 */
+export const certificateId = (name?: string) =>
+  (name ?? '').split('/').pop() ?? '';

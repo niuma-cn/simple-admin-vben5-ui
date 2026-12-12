@@ -5,7 +5,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { Coupon } from '#/api/order/coupon';
 import type { ActionItem } from '#/components/table/table-action';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -14,8 +14,10 @@ import { Button, message, Modal, Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { andFilter, quote } from '#/utils/aip';
 import {
   getCouponList,
+  couponId,
   invalidateCoupon,
   setCouponStatus,
 } from '#/api/order/coupon';
@@ -115,7 +117,7 @@ function openDetail(row: Coupon) {
 /** 上架 / 下架。 */
 async function handleToggleStatus(row: Coupon) {
   const status = row.status === 1 ? 2 : 1;
-  const result = await setCouponStatus({ id: String(row.id), status });
+  const result = await setCouponStatus(couponId(row.name), status);
   if (result.code === 0) {
     message.success(status === 1 ? '上架成功' : '下架成功');
     await gridApi.reload();
@@ -124,7 +126,7 @@ async function handleToggleStatus(row: Coupon) {
 
 /** 作废优惠券（二次确认）。 */
 async function handleInvalidate(row: Coupon) {
-  const result = await invalidateCoupon(String(row.id));
+  const result = await invalidateCoupon(couponId(row.name));
   if (result.code === 0) {
     message.success('作废成功');
     await gridApi.reload();
@@ -140,7 +142,7 @@ function showAllDepts(row: Coupon) {
       row.usableDepts.map((dept) => h(Tag, { key: dept }, () => dept)),
     ),
     okText: '关闭',
-    title: `${row.name} · 可用事业部`,
+    title: `${row.couponName} · 可用事业部`,
     width: 560,
   });
 }
@@ -184,13 +186,16 @@ const renderActions = ({ row }: { row: Coupon }) =>
         type: 'link',
         ifShow: () => row.status !== 3,
         popConfirm: {
-          title: `确认作废优惠券「${row.name}」吗？作废后不可再上下架。`,
+          title: `确认作废优惠券「${row.couponName}」吗？作废后不可再上下架。`,
           placement: 'left',
           confirm: () => handleInvalidate(row),
         },
       },
     ] as ActionItem[],
   });
+
+/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
+const pageTokens = ref<string[]>([]);
 
 const gridOptions: VxeGridProps<Coupon> = {
   align: 'left',
@@ -220,7 +225,7 @@ const gridOptions: VxeGridProps<Coupon> = {
       title: '券ID',
     },
     {
-      field: 'name',
+      field: 'couponName',
       minWidth: 100,
       slots: {
         default: ({ row }) =>
@@ -230,7 +235,7 @@ const gridOptions: VxeGridProps<Coupon> = {
               class: 'text-blue-500',
               onClick: () => openDetail(row),
             },
-            row.name,
+            row.couponName,
           ),
       },
       title: '券名称',
@@ -341,27 +346,51 @@ const gridOptions: VxeGridProps<Coupon> = {
   ],
   height: 'auto',
   keepSource: true,
-  pagerConfig: { pageSize: 20 },
+  pagerConfig: {
+    layouts: ['PrevPage', 'NextPage', 'Total'],
+    pageSize: 20,
+  },
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const { name, status, validRange, validity } = (formValues ??
-          {}) as Record<string, any>;
-        const [validFrom, validTo] = Array.isArray(validRange)
-          ? validRange
+        if (page.currentPage === 1) {
+          pageTokens.value = [''];
+        }
+        const token = pageTokens.value[page.currentPage - 1] ?? '';
+        const values = (formValues ?? {}) as Record<string, any>;
+        const parts: string[] = [];
+
+        const name = typeof values.name === 'string' ? values.name.trim() : '';
+        if (name) {
+          parts.push(
+            `(coupon_name:${quote(name)} OR coupon_no:${quote(name)})`,
+          );
+        }
+        if (typeof values.status === 'number') {
+          parts.push(`status = ${values.status}`);
+        }
+        if (typeof values.validity === 'number') {
+          parts.push(`validity = ${values.validity}`);
+        }
+
+        // 有效期区间与券有效期重叠即命中：valid_from <= 查询结束 AND valid_to >= 查询开始。
+        const [validFrom, validTo] = Array.isArray(values.validRange)
+          ? (values.validRange as string[])
           : [];
+        if (validTo) parts.push(`valid_from <= ${quote(validTo)}`);
+        if (validFrom) parts.push(`valid_to >= ${quote(validFrom)}`);
 
         const result = await getCouponList({
-          name: typeof name === 'string' ? name.trim() : undefined,
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          status: typeof status === 'number' ? status : undefined,
-          validFrom: validFrom || undefined,
-          validTo: validTo || undefined,
-          validity: typeof validity === 'number' ? validity : undefined,
+          filter: andFilter(parts) || undefined,
+          order_by: 'create_time desc',
+          page_size: page.pageSize,
+          page_token: token || undefined,
         });
 
-        return result.data;
+        const payload = result.data;
+        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
+
+        return { data: payload.coupons, total: payload.totalSize };
       },
     },
   },

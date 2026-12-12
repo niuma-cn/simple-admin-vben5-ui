@@ -5,14 +5,12 @@ export const couponStatusOptions = [
   { label: '已作废', value: 3 },
 ];
 
-export const couponStatusMap: Record<
-  number,
-  { color: string; label: string }
-> = {
-  1: { color: 'success', label: '已上架' },
-  2: { color: 'warning', label: '已下架' },
-  3: { color: 'default', label: '已作废' },
-};
+export const couponStatusMap: Record<number, { color: string; label: string }> =
+  {
+    1: { color: 'success', label: '已上架' },
+    2: { color: 'warning', label: '已下架' },
+    3: { color: 'default', label: '已作废' },
+  };
 
 /** 有效性：1 有效，2 已过期。 */
 export const couponValidityOptions = [

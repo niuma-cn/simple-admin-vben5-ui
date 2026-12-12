@@ -2,74 +2,64 @@ import { requestClient } from '#/api/request';
 
 /** SCRM 客户列表的负责人/协助人。 */
 export interface ScrmCustomerFollowUser {
-  account_id: number;
+  accountId: number;
   avatar: string;
   name: string;
-  wxwork_userid: string;
+  wxworkUserid: string;
   yhid: number;
 }
 
-/** SCRM 客户列表项（与 service/scrm/api 契约一致）。 */
+/** SCRM 客户资源（AIP-122，资源名形如 customers/123）。 */
 export interface ScrmCustomer {
   age: number;
-  allocate_time: string;
+  allocateTime: string;
   assistant: ScrmCustomerFollowUser;
   avatar: string;
   birthday: string;
   channel: string;
-  create_time: string;
-  customer_type: string;
-  external_userid: string;
-  follow_count: number;
-  follow_users: ScrmCustomerFollowUser[];
+  createTime: string;
+  customerName: string;
+  customerType: string;
+  externalUserid: string;
+  followCount: number;
+  followUsers: ScrmCustomerFollowUser[];
   gender: number;
   grade: string;
   id: number;
-  id_card: string;
-  is_blacklist: number;
-  is_public: number;
-  last_follow_content: string;
-  last_follow_time: string;
+  idCard: string;
+  isBlacklist: number;
+  isPublic: number;
+  lastFollowContent: string;
+  lastFollowTime: string;
   location: string;
   name: string;
-  next_follow_time: string;
+  nextFollowTime: string;
   nickname: string;
   phone: string;
   profession: string;
   qq: string;
   realname: string;
   remark: string;
-  salesperson_leader_name: string;
-  salesperson_leader_yhid: number;
-  salesperson_name: string;
-  salesperson_yhid: number;
+  salespersonLeaderName: string;
+  salespersonLeaderYhid: number;
+  salespersonName: string;
+  salespersonYhid: number;
   school: string;
-  stage_id: number;
-  stage_name: string;
+  stageId: number;
+  stageName: string;
   tags: string[];
   unionid: string;
   username: string;
-  wechat_remark: string;
+  wechatRemark: string;
 }
 
-/** 客户列表查询条件（键名与顺序对齐参考系统 /customer/list）。 */
+/** AIP-158/160/132 列表参数；tab 是分栏（all/mine/assist），不是过滤条件。 */
 export interface ScrmCustomerListReq {
-  assistant_user_ids?: number[];
-  create_time_end?: string;
-  create_time_start?: string;
-  follow_user_id?: number;
-  follow_user_ids?: number[];
-  keyword?: string;
-  limit?: number;
-  next_follow_end?: string;
-  next_follow_start?: string;
-  nickname?: string;
-  page?: number;
-  phone?: string;
-  remark?: string;
-  stage_id?: number;
+  filter?: string;
+  order_by?: string;
+  page_size?: number;
+  page_token?: string;
   tab?: 'all' | 'assist' | 'mine';
-  wxwork_add_user?: string;
 }
 
 export interface ScrmCustomerTabs {
@@ -79,9 +69,10 @@ export interface ScrmCustomerTabs {
 }
 
 export interface ScrmCustomerListResp {
-  items: ScrmCustomer[];
+  customers: ScrmCustomer[];
+  nextPageToken: string;
   tabs: ScrmCustomerTabs;
-  total: number;
+  totalSize: number;
 }
 
 interface ScrmBaseResp<T> {
@@ -90,10 +81,10 @@ interface ScrmBaseResp<T> {
   msg: string;
 }
 
-/** 客户列表：对齐参考筛选（昵称/备注/手机号/阶段/创建时间区间/跟进人多选/添加人/协助人多选/下次跟进时间区间）+ 分栏。 */
+/** 客户列表（AIP-158/160/132）。 */
 export const getCustomerList = (params: ScrmCustomerListReq) => {
-  return requestClient.post<ScrmBaseResp<ScrmCustomerListResp>>(
-    '/scrm-api/customer/list',
-    params,
+  return requestClient.get<ScrmBaseResp<ScrmCustomerListResp>>(
+    '/scrm-api/v1/customers',
+    { params },
   );
 };

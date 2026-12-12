@@ -1,11 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/**
- * 合规机构投诉列表项（与 service/compliance/api 契约一致）。
- *
- * 状态码原值返回，中文标签由页面字典映射；金额单位为分；
- * thirdPartyFlag 为 null 表示未填。
- */
+/** 合规投诉资源（AIP-122，资源名形如 complaints/123）。 */
 export interface ComplianceComplaint {
   age: number;
   clientAccount: string;
@@ -17,6 +12,7 @@ export interface ComplianceComplaint {
   contractAmount: number;
   gender: number;
   id: number;
+  name: string;
   processResult: number;
   processTime: string;
   progress: number;
@@ -29,23 +25,18 @@ export interface ComplianceComplaint {
   violationStage: number;
 }
 
+/** AIP-158/160/132 列表参数。 */
 export interface ComplaintListReq {
-  clientAccount?: string;
-  clientName?: string;
-  deptName?: string;
-  employeeId?: number;
-  orderNo?: string;
-  page?: number;
-  pageSize?: number;
-  processResult?: number;
-  requestDateEnd?: string;
-  requestDateStart?: string;
-  submitChannel?: number;
+  filter?: string;
+  order_by?: string;
+  page_size?: number;
+  page_token?: string;
 }
 
 export interface ComplaintListResp {
-  data: ComplianceComplaint[];
-  total: number;
+  complaints: ComplianceComplaint[];
+  nextPageToken: string;
+  totalSize: number;
 }
 
 interface ComplianceBaseResp<T> {
@@ -54,10 +45,10 @@ interface ComplianceBaseResp<T> {
   msg: string;
 }
 
-/** 机构投诉记录：分页 + 客户/处理结果/上报渠道/订单/人员/部门/登记日期筛选。 */
+/** 机构投诉记录（AIP-158/160/132）。 */
 export const getComplaintList = (params: ComplaintListReq) => {
-  return requestClient.post<ComplianceBaseResp<ComplaintListResp>>(
-    '/compliance-api/complaint/list',
-    params,
+  return requestClient.get<ComplianceBaseResp<ComplaintListResp>>(
+    '/compliance-api/v1/complaints',
+    { params },
   );
 };
