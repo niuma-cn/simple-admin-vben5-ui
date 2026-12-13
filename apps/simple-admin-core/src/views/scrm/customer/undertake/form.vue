@@ -9,10 +9,11 @@ import type {
 
 import { onMounted, ref } from 'vue';
 
-import { useVbenForm } from '#/adapter/form';
 import { useVbenModal } from '@vben/common-ui';
+
 import { message } from 'ant-design-vue';
 
+import { useVbenForm } from '#/adapter/form';
 import {
   createUndertake,
   getUndertakeProducts,
@@ -47,7 +48,7 @@ onMounted(async () => {
 async function onSubmit(values: Record<string, any>) {
   const productName =
     productOptions.value.find(
-      (item) => Number(item.productId) === Number(values.productId),
+      (item) => String(item.productId) === String(values.productId),
     )?.productName ??
     record.value.productName ??
     '';
@@ -59,7 +60,7 @@ async function onSubmit(values: Record<string, any>) {
     customerNickname: values.customerNickname,
     orderNo: values.orderNo,
     payTime: values.payTime,
-    productId: Number(values.productId),
+    productId: values.productId ? Number(values.productId) : undefined,
     productName,
     remark: values.remark,
     sales: values.sales,
@@ -69,7 +70,7 @@ async function onSubmit(values: Record<string, any>) {
   };
 
   const result = isUpdate.value
-    ? await updateUndertake(undertakeId(record.value.name), payload)
+    ? await updateUndertake(undertakeId(record.value.id), payload)
     : await createUndertake(payload);
   if (result.code === 0) {
     message.success(result.msg);
@@ -79,12 +80,6 @@ async function onSubmit(values: Record<string, any>) {
 
 const dataFormSchemas: VbenFormProps = {
   schema: [
-    {
-      component: 'Input',
-      dependencies: { show: false, triggerFields: ['name'] },
-      fieldName: 'name',
-      label: '资源名',
-    },
     {
       component: 'DatePicker',
       componentProps: {

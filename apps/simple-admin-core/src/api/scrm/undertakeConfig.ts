@@ -4,15 +4,15 @@ import { requestClient } from '#/api/request';
 export interface UndertakeProduct {
   assignedCount: number;
   limitCount: number;
-  productId: number;
+  productId: number | string;
   productName: string;
 }
 
-/** 承接配置资源（AIP-122，资源名形如 undertakeConfigs/123）。 */
+/** 承接配置资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
 export interface UndertakeConfig {
   appid: string;
   createTime: string;
-  departmentId: number;
+  departmentId: number | string;
   departmentName: string;
   effectiveEnd: string;
   effectiveStart: string;
@@ -20,8 +20,7 @@ export interface UndertakeConfig {
   effectiveType: number;
   employeeAvatar: string;
   employeeName: string;
-  id: number;
-  name: string;
+  id: string;
   products: UndertakeProduct[];
   /** 客户状态：1 承接中，2 不承接 */
   status: number;
@@ -32,24 +31,29 @@ export interface UndertakeConfig {
   wecomUserid: string;
 }
 
-/** AIP-158/160/132 列表参数；product_ids 是关系过滤，单独保留。 */
+/** 承接配置列表参数（页码 + 扁平筛选）；多选 ID 用逗号分隔。 */
 export interface UndertakeConfigListReq {
-  filter?: string;
-  order_by?: string;
-  page_size?: number;
-  page_token?: string;
-  product_ids?: string;
+  page?: number;
+  pageSize?: number;
+  wecomUserid?: string;
+  departmentId?: string;
+  employeeWecomUserids?: string;
+  productIds?: string;
+  updateTimeStart?: string;
+  updateTimeEnd?: string;
+  status?: number;
+  sortField?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface UndertakeConfigListResp {
-  nextPageToken: string;
-  totalSize: number;
-  undertakeConfigs: UndertakeConfig[];
+  data: UndertakeConfig[];
+  total: number;
 }
 
 /** 商品下拉选项。 */
 export interface UndertakeProductOption {
-  productId: number;
+  productId: number | string;
   productName: string;
 }
 
@@ -59,7 +63,7 @@ interface ScrmBaseResp<T> {
   msg: string;
 }
 
-/** 承接配置列表（AIP-158/160/132）。 */
+/** 承接配置列表。 */
 export const getUndertakeConfigList = (params: UndertakeConfigListReq) => {
   return requestClient.get<ScrmBaseResp<UndertakeConfigListResp>>(
     '/scrm-api/v1/undertakeConfigs',

@@ -3,8 +3,9 @@ import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { UndertakeInfo } from '#/api/scrm/undertake';
+import type { ActionItem } from '#/components/table/table-action';
 
-import { h, ref } from 'vue';
+import { h } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
@@ -19,8 +20,6 @@ import {
   getUndertakeProducts,
 } from '#/api/scrm/undertake';
 import { getUserList } from '#/api/sys/user';
-import { andFilter, orEquals, quote, toRfc3339 } from '#/utils/aip';
-import type { ActionItem } from '#/components/table/table-action';
 import { TableAction } from '#/components/table/table-action';
 
 import UndertakeForm from './form.vue';
@@ -163,38 +162,30 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
-const pageTokens = ref<string[]>([]);
-
-/** 包含匹配片段；空值返回空串。 */
-function contains(field: string, value: unknown) {
-  const text = typeof value === 'string' ? value.trim() : '';
-  return text ? `${field}:${quote(text)}` : '';
-}
-
-/** 表单筛选 → AIP-160 filter 表达式。 */
-function buildFilter(values: Record<string, any>) {
-  const parts: string[] = [
-    contains('customer_account', values.customerAccount),
-    contains('customer_name', values.customerName),
-    contains('customer_nickname', values.customerNickname),
-    contains('order_no', values.orderNo),
-    contains('sales', values.sales),
-    contains('undertake_employee', values.undertakeEmployee),
-    orEquals('product_id', (values.productIds ?? []).map(Number)),
-  ];
-
-  if (typeof values.status === 'number') {
-    parts.push(`status = ${values.status}`);
-  }
-
+/** 表单筛选 → 扁平查询参数；商品多选按逗号串传递。 */
+function buildQuery(values: Record<string, any>) {
+  const text = (value: unknown) =>
+    typeof value === 'string' ? value.trim() : '';
+  const productIds: Array<number | string> = Array.isArray(values.productIds)
+    ? values.productIds
+    : [];
   const [payStart, payEnd] = Array.isArray(values.payTimeRange)
     ? (values.payTimeRange as string[])
     : [];
-  if (payStart) parts.push(`pay_time >= ${quote(toRfc3339(payStart))}`);
-  if (payEnd) parts.push(`pay_time <= ${quote(toRfc3339(payEnd))}`);
 
-  return andFilter(parts);
+  return {
+    customerAccount: text(values.customerAccount) || undefined,
+    customerName: text(values.customerName) || undefined,
+    customerNickname: text(values.customerNickname) || undefined,
+    productIds:
+      productIds.length > 0 ? productIds.map(String).join(',') : undefined,
+    status: typeof values.status === 'number' ? values.status : undefined,
+    orderNo: text(values.orderNo) || undefined,
+    sales: text(values.sales) || undefined,
+    undertakeEmployee: text(values.undertakeEmployee) || undefined,
+    payTimeStart: payStart || undefined,
+    payTimeEnd: payEnd || undefined,
+  };
 }
 
 const gridOptions: VxeGridProps<UndertakeInfo> = {
@@ -328,23 +319,13 @@ const gridOptions: VxeGridProps<UndertakeInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-
         const res = await getUndertakeList({
-          filter:
-            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
-          order_by: 'pay_time desc',
-          page_size: page.pageSize,
-          page_token: token || undefined,
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
         });
 
-        const payload = res.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.undertakes, total: payload.totalSize };
+        return { data: res.data.data, total: res.data.total };
       },
     },
   },

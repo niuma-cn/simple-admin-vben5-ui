@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormProps } from '@vben/common-ui';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { ScrmCustomer, ScrmCustomerFollowUser } from '#/api/scrm/customer';
 
 import { h, onMounted, ref } from 'vue';
@@ -11,10 +11,9 @@ import { Page } from '@vben/common-ui';
 import { Avatar, Button, message, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { getCustomerList } from '#/api/scrm/customer';
 import { GetDictionaryDetailByDictionaryName } from '#/api/sys/dictionaryDetail';
 import { getUserList } from '#/api/sys/user';
-import { getCustomerList } from '#/api/scrm/customer';
-import { andFilter, orEquals, quote, toRfc3339 } from '#/utils/aip';
 
 defineOptions({
   name: 'ScrmCustomerList',
@@ -24,7 +23,7 @@ defineOptions({
 const stageOptions = ref<{ label: string; value: number }[]>([]);
 
 /** 跟进人/协助人下拉选项（sys 用户列表，对齐参考系统的跟进人选择）。 */
-const followUserOptions = ref<{ label: string; value: number }[]>([]);
+const followUserOptions = ref<{ label: string; value: string }[]>([]);
 
 async function loadFilterOptions() {
   try {
@@ -42,7 +41,7 @@ async function loadFilterOptions() {
     const res = await getUserList({ page: 1, pageSize: 200 });
     followUserOptions.value = (res.data.data ?? []).map((item) => ({
       label: item.nickname || item.username || '',
-      value: Number(item.id ?? 0),
+      value: String(item.id ?? ''),
     }));
   } catch {
     followUserOptions.value = [];
@@ -166,60 +165,38 @@ function tagText(tags?: string[]) {
   return tags?.length ? tags.join('、') : '-';
 }
 
-/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
-const pageTokens = ref<string[]>([]);
-
-function range(value: unknown): string[] {
-  return Array.isArray(value) ? (value as string[]) : [];
-}
-
-/** 表单筛选 → AIP-160 filter 表达式。 */
-function buildFilter(values: Record<string, any>) {
-  const parts: string[] = [];
+/** 表单筛选 → 扁平查询参数。 */
+function buildQuery(values: Record<string, any>) {
   const text = (value: unknown) =>
     typeof value === 'string' ? value.trim() : '';
-
-  const name = text(values.name);
-  if (name) {
-    parts.push(
-      `(nickname:${quote(name)} OR name:${quote(name)} OR realname:${quote(name)})`,
-    );
-  }
-  const remark = text(values.remark);
-  if (remark) {
-    parts.push(`(wechat_remark:${quote(remark)} OR remark:${quote(remark)})`);
-  }
-  const phone = text(values.phone);
-  if (phone) parts.push(`phone = ${quote(phone)}`);
-  if (typeof values.stageId === 'number') {
-    parts.push(`stage_id = ${values.stageId}`);
-  }
+  const range = (value: unknown): string[] =>
+    Array.isArray(value) ? (value as string[]) : [];
 
   const [createStart, createEnd] = range(values.createTimeRange);
-  if (createStart) {
-    parts.push(`create_time >= ${quote(toRfc3339(createStart))}`);
-  }
-  if (createEnd) {
-    parts.push(`create_time <= ${quote(toRfc3339(createEnd, true))}`);
-  }
-
-  parts.push(
-    orEquals('follow_user_id', values.followUserIds ?? []),
-    orEquals('assistant_user_id', values.assistantUserIds ?? []),
-  );
-
-  const addUser = text(values.wxworkAddUser);
-  if (addUser) parts.push(`salesperson_name:${quote(addUser)}`);
-
   const [nextStart, nextEnd] = range(values.nextFollowTimeRange);
-  if (nextStart) {
-    parts.push(`next_follow_time >= ${quote(toRfc3339(nextStart))}`);
-  }
-  if (nextEnd) {
-    parts.push(`next_follow_time <= ${quote(toRfc3339(nextEnd, true))}`);
-  }
+  const tab = values.tab === 'all' ? undefined : values.tab;
 
-  return andFilter(parts);
+  return {
+    tab,
+    nickname: text(values.name) || undefined,
+    remark: text(values.remark) || undefined,
+    phone: text(values.phone) || undefined,
+    stageId: typeof values.stageId === 'number' ? values.stageId : undefined,
+    createTimeStart: createStart || undefined,
+    createTimeEnd: createEnd || undefined,
+    followUserIds:
+      Array.isArray(values.followUserIds) && values.followUserIds.length > 0
+        ? values.followUserIds
+        : undefined,
+    wxworkAddUser: text(values.wxworkAddUser) || undefined,
+    assistantUserIds:
+      Array.isArray(values.assistantUserIds) &&
+      values.assistantUserIds.length > 0
+        ? values.assistantUserIds
+        : undefined,
+    nextFollowStart: nextStart || undefined,
+    nextFollowEnd: nextEnd || undefined,
+  };
 }
 
 const gridOptions: VxeGridProps<ScrmCustomer> = {
@@ -375,25 +352,13 @@ const gridOptions: VxeGridProps<ScrmCustomer> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-        const tab = (formValues as Record<string, any>)?.tab;
-
         const res = await getCustomerList({
-          filter:
-            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
-          order_by: 'create_time desc',
-          page_size: page.pageSize,
-          page_token: token || undefined,
-          tab: tab === 'all' ? undefined : tab,
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
         });
 
-        const payload = res.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.customers, total: payload.totalSize };
+        return { data: res.data.data, total: res.data.total };
       },
     },
   },

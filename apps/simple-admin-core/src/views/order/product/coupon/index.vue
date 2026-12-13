@@ -5,7 +5,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { Coupon } from '#/api/order/coupon';
 import type { ActionItem } from '#/components/table/table-action';
 
-import { h, ref } from 'vue';
+import { h } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -14,10 +14,9 @@ import { Button, message, Modal, Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { andFilter, quote } from '#/utils/aip';
 import {
-  getCouponList,
   couponId,
+  getCouponList,
   invalidateCoupon,
   setCouponStatus,
 } from '#/api/order/coupon';
@@ -117,7 +116,7 @@ function openDetail(row: Coupon) {
 /** 上架 / 下架。 */
 async function handleToggleStatus(row: Coupon) {
   const status = row.status === 1 ? 2 : 1;
-  const result = await setCouponStatus(couponId(row.name), status);
+  const result = await setCouponStatus(couponId(row.id), status);
   if (result.code === 0) {
     message.success(status === 1 ? '上架成功' : '下架成功');
     await gridApi.reload();
@@ -126,7 +125,7 @@ async function handleToggleStatus(row: Coupon) {
 
 /** 作废优惠券（二次确认）。 */
 async function handleInvalidate(row: Coupon) {
-  const result = await invalidateCoupon(couponId(row.name));
+  const result = await invalidateCoupon(couponId(row.id));
   if (result.code === 0) {
     message.success('作废成功');
     await gridApi.reload();
@@ -194,8 +193,24 @@ const renderActions = ({ row }: { row: Coupon }) =>
     ] as ActionItem[],
   });
 
-/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
-const pageTokens = ref<string[]>([]);
+/** 表单筛选 → 扁平查询参数；有效期区间按重叠语义交给后端。 */
+function buildQuery(values: Record<string, any>) {
+  const [validFrom, validTo] = Array.isArray(values.validRange)
+    ? (values.validRange as string[])
+    : [];
+
+  return {
+    keyword:
+      typeof values.name === 'string' && values.name.trim()
+        ? values.name.trim()
+        : undefined,
+    status: typeof values.status === 'number' ? values.status : undefined,
+    validity:
+      typeof values.validity === 'number' ? values.validity : undefined,
+    validFrom: validFrom || undefined,
+    validTo: validTo || undefined,
+  };
+}
 
 const gridOptions: VxeGridProps<Coupon> = {
   align: 'left',
@@ -353,44 +368,15 @@ const gridOptions: VxeGridProps<Coupon> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-        const values = (formValues ?? {}) as Record<string, any>;
-        const parts: string[] = [];
-
-        const name = typeof values.name === 'string' ? values.name.trim() : '';
-        if (name) {
-          parts.push(
-            `(coupon_name:${quote(name)} OR coupon_no:${quote(name)})`,
-          );
-        }
-        if (typeof values.status === 'number') {
-          parts.push(`status = ${values.status}`);
-        }
-        if (typeof values.validity === 'number') {
-          parts.push(`validity = ${values.validity}`);
-        }
-
-        // 有效期区间与券有效期重叠即命中：valid_from <= 查询结束 AND valid_to >= 查询开始。
-        const [validFrom, validTo] = Array.isArray(values.validRange)
-          ? (values.validRange as string[])
-          : [];
-        if (validTo) parts.push(`valid_from <= ${quote(validTo)}`);
-        if (validFrom) parts.push(`valid_to >= ${quote(validFrom)}`);
-
         const result = await getCouponList({
-          filter: andFilter(parts) || undefined,
-          order_by: 'create_time desc',
-          page_size: page.pageSize,
-          page_token: token || undefined,
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          sortField: 'createTime',
+          sortOrder: 'desc',
         });
 
-        const payload = result.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.coupons, total: payload.totalSize };
+        return { data: result.data.data, total: result.data.total };
       },
     },
   },

@@ -5,7 +5,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { Mcn } from '#/api/traffic/mcn';
 import type { ActionItem } from '#/components/table/table-action';
 
-import { h, ref } from 'vue';
+import { h } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -14,7 +14,6 @@ import { Button, message, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { cancelMcn, getMcnList, mcnId } from '#/api/traffic/mcn';
-import { andFilter, quote } from '#/utils/aip';
 import { TableAction } from '#/components/table/table-action';
 
 import {
@@ -90,7 +89,7 @@ function openDetail(row: Mcn) {
 
 /** 取消合作：二次确认后状态置为已取消。 */
 async function handleCancel(row: Mcn) {
-  const result = await cancelMcn(mcnId(row.name));
+  const result = await cancelMcn(mcnId(row.id));
   if (result.code === 0) {
     message.success('已取消合作');
     await gridApi.reload();
@@ -131,40 +130,16 @@ const renderActions = ({ row }: { row: Mcn }) =>
     ] as ActionItem[],
   });
 
-/** 排序字段 → AIP order_by 字段路径。 */
-const SORT_FIELDS: Record<string, string> = {
-  businessUnit: 'business_unit',
-  code: 'code',
-  cooperationStatus: 'cooperation_status',
-  dealAmount: 'deal_amount',
-  efficiencyRate: 'efficiency_rate',
-  mcnName: 'mcn_name',
-  mcnType: 'mcn_type',
-  mediaAccount: 'media_account',
-  monthlyValidLeads: 'monthly_valid_leads',
-  settlementAmount: 'settlement_amount',
-  updateTime: 'update_time',
-  updaterName: 'updater_name',
-};
-
-/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
-const pageTokens = ref<string[]>([]);
-
-/** 表单筛选 → AIP-160 filter 表达式。 */
-function buildFilter(values: Record<string, any>) {
+/** 表单筛选 → 扁平查询参数。 */
+function buildQuery(values: Record<string, any>) {
   const text = (value: unknown) =>
     typeof value === 'string' ? value.trim() : '';
-  const parts: string[] = [];
 
-  const name = text(values.name);
-  if (name) parts.push(`mcn_name:${quote(name)}`);
-  if (typeof values.status === 'number') {
-    parts.push(`cooperation_status = ${values.status}`);
-  }
-  const businessUnit = text(values.businessUnit);
-  if (businessUnit) parts.push(`business_unit = ${quote(businessUnit)}`);
-
-  return andFilter(parts);
+  return {
+    mcnName: text(values.name) || undefined,
+    status: typeof values.status === 'number' ? values.status : undefined,
+    businessUnit: text(values.businessUnit) || undefined,
+  };
 }
 
 const gridOptions: VxeGridProps<Mcn> = {
@@ -182,7 +157,6 @@ const gridOptions: VxeGridProps<Mcn> = {
             () => row.mcnType,
           ),
       },
-      sortable: true,
       title: 'MCN类型',
     },
     {
@@ -196,13 +170,11 @@ const gridOptions: VxeGridProps<Mcn> = {
             row.mediaAccount || '0',
           ),
       },
-      sortable: true,
       title: '媒体账号',
     },
     {
       field: 'businessUnit',
       minWidth: 120,
-      sortable: true,
       title: '所属事业部',
     },
     {
@@ -247,14 +219,14 @@ const gridOptions: VxeGridProps<Mcn> = {
       title: '结算金额',
       width: 105,
     },
-    { field: 'updaterName', sortable: true, title: '更新人', width: 85 },
+    { field: 'updaterName', title: '更新人', width: 85 },
     {
       field: 'updateTime',
       minWidth: 160,
       sortable: true,
       title: '更新时间',
     },
-    { field: 'code', sortable: true, title: '编号', width: 70 },
+    { field: 'code', title: '编号', width: 70 },
     {
       field: 'action',
       fixed: 'right',
@@ -273,26 +245,15 @@ const gridOptions: VxeGridProps<Mcn> = {
     sort: true,
     ajax: {
       query: async ({ page, sort }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-        const orderField = sort?.field
-          ? (SORT_FIELDS[sort.field] ?? 'update_time')
-          : 'update_time';
-
         const result = await getMcnList({
-          filter:
-            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
-          order_by: `${orderField} ${sort?.order === 'asc' ? 'asc' : 'desc'}`,
-          page_size: page.pageSize,
-          page_token: token || undefined,
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          sortField: sort?.field || 'updateTime',
+          sortOrder: sort?.order === 'asc' ? 'asc' : 'desc',
         });
 
-        const payload = result.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.mcns, total: payload.totalSize };
+        return { data: result.data.data, total: result.data.total };
       },
     },
   },

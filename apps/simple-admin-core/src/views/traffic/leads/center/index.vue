@@ -19,7 +19,6 @@ import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getLeadList } from '#/api/traffic/lead';
-import { andFilter, quote, toRfc3339 } from '#/utils/aip';
 
 defineOptions({
   name: 'TrafficLeadCenter',
@@ -144,43 +143,28 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
-const pageTokens = ref<string[]>([]);
-
-/** 表单筛选 → AIP-160 filter 表达式。 */
-function buildFilter(values: Record<string, any>) {
+/** 表单筛选 → 扁平查询参数。 */
+function buildQuery(values: Record<string, any>) {
   const text = (value: unknown) =>
     typeof value === 'string' ? value.trim() : '';
-  const parts: string[] = [];
-
-  const keyword = text(values.keyword);
-  if (keyword) {
-    parts.push(
-      `(lead_no:${quote(keyword)} OR name:${quote(keyword)} OR mobile:${quote(keyword)} OR union_id:${quote(keyword)})`,
-    );
-  }
-
-  const contains = (field: string, key: string) => {
-    const value = text(values[key]);
-    if (value) parts.push(`${field}:${quote(value)}`);
-  };
-  contains('business_unit', 'businessUnit');
-  contains('platform', 'platform');
-  contains('account', 'account');
-  contains('ad_page', 'adPage');
-  contains('stage', 'stage');
-  contains('quality', 'quality');
-  contains('follow_status', 'followStatus');
-  contains('teacher', 'teacher');
-  contains('touch_method', 'touchMethod');
-
   const [start, end] = Array.isArray(values.dateRange)
     ? (values.dateRange as string[])
     : [];
-  if (start) parts.push(`create_time >= ${quote(toRfc3339(start))}`);
-  if (end) parts.push(`create_time <= ${quote(toRfc3339(end, true))}`);
 
-  return andFilter(parts);
+  return {
+    businessUnit: text(values.businessUnit) || undefined,
+    platform: text(values.platform) || undefined,
+    account: text(values.account) || undefined,
+    adPage: text(values.adPage) || undefined,
+    stage: text(values.stage) || undefined,
+    quality: text(values.quality) || undefined,
+    followStatus: text(values.followStatus) || undefined,
+    keyword: text(values.keyword) || undefined,
+    teacher: text(values.teacher) || undefined,
+    touchMethod: text(values.touchMethod) || undefined,
+    createTimeStart: start || undefined,
+    createTimeEnd: end || undefined,
+  };
 }
 
 const gridOptions: VxeGridProps<TrafficLead> = {
@@ -193,7 +177,7 @@ const gridOptions: VxeGridProps<TrafficLead> = {
       align: 'center',
       slots: {
         default: ({ row }) =>
-          h(Avatar, { size: 36, src: row.avatar }, () => row.name?.[0] ?? ''),
+          h(Avatar, { size: 36, src: row.avatar }, () => row.leadName?.[0] ?? ''),
       },
     },
     { field: 'leadName', title: '学员昵称', minWidth: 110 },
@@ -267,23 +251,15 @@ const gridOptions: VxeGridProps<TrafficLead> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-
         const res = await getLeadList({
-          filter:
-            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
-          order_by: 'create_time desc',
-          page_size: page.pageSize,
-          page_token: token || undefined,
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          sortField: 'createTime',
+          sortOrder: 'desc',
         });
 
-        const payload = res.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.leads, total: payload.totalSize };
+        return { data: res.data.data, total: res.data.total };
       },
     },
   },
@@ -301,7 +277,7 @@ const [Grid] = useVbenVxeGrid({
     <Drawer v-model:open="detailOpen" title="线索详情" width="560">
       <Descriptions v-if="detailRow" :column="1" bordered size="small">
         <DescriptionsItem label="学员昵称">
-          {{ detailRow.name }}
+          {{ detailRow.leadName }}
         </DescriptionsItem>
         <DescriptionsItem label="手机号 / UnionID">
           {{ phoneOrUnionId(detailRow) }}

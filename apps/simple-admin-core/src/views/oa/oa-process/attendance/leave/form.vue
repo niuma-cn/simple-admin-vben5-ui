@@ -37,12 +37,6 @@ const gridApi = ref();
 const dataFormSchemas: VbenFormProps = {
   schema: [
     {
-      component: 'Input',
-      dependencies: { show: false, triggerFields: ['name'] },
-      fieldName: 'name',
-      label: '资源名',
-    },
-    {
       component: 'Select',
       componentProps: {
         class: 'w-full',
@@ -104,7 +98,7 @@ async function onSubmit(values: Record<string, any>) {
   };
 
   const result = isUpdate.value
-    ? await updateLeave(leaveId(record.value.name), payload)
+    ? await updateLeave(leaveId(record.value.id), payload)
     : await createLeave(payload);
   if (result.code === 0) {
     message.success(result.msg);

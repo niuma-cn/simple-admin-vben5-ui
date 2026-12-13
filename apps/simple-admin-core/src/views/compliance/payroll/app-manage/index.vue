@@ -5,7 +5,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { PayrollApp } from '#/api/compliance/payrollApp';
 import type { ActionItem } from '#/components/table/table-action';
 
-import { h, ref } from 'vue';
+import { h } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -20,7 +20,6 @@ import {
   resetPayrollAppSecret,
   setPayrollAppEnabled,
 } from '#/api/compliance/payrollApp';
-import { andFilter, quote } from '#/utils/aip';
 import { TableAction } from '#/components/table/table-action';
 
 import {
@@ -43,7 +42,7 @@ const formOptions: VbenFormProps = {
   schema: [
     {
       component: 'Input',
-      componentProps: { allowClear: true, placeholder: '名称或 AppID' },
+      componentProps: { allowClear: true, placeholder: '请输入应用名称' },
       fieldName: 'name',
       label: '应用名称',
     },
@@ -108,7 +107,7 @@ function openDetail(row: PayrollApp) {
 /** 已对接的应用在列表内直接切换启停，状态列以开关呈现。 */
 async function handleStatusChange(row: PayrollApp, checked: boolean) {
   try {
-    const result = await setPayrollAppEnabled(payrollAppId(row.name), checked);
+    const result = await setPayrollAppEnabled(payrollAppId(row.id), checked);
     if (result.code === 0) {
       message.success(checked ? '应用已启用' : '应用已停用');
     }
@@ -128,7 +127,7 @@ function handleCopyAppId(appId: string) {
 
 /** 重置密钥：确认后原密钥立即失效，新密钥只展示一次。 */
 async function handleResetSecret(row: PayrollApp) {
-  const result = await resetPayrollAppSecret(payrollAppId(row.name));
+  const result = await resetPayrollAppSecret(payrollAppId(row.id));
   if (result.code !== 0) {
     return;
   }
@@ -173,8 +172,24 @@ const renderActions = ({ row }: { row: PayrollApp }) =>
     ] as ActionItem[],
   });
 
-/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
-const pageTokens = ref<string[]>([]);
+/** 表单筛选 → 扁平查询参数。 */
+function buildQuery(values: Record<string, any>) {
+  return {
+    appName:
+      typeof values.name === 'string' && values.name.trim()
+        ? values.name.trim()
+        : undefined,
+    deptName:
+      typeof values.deptName === 'string' && values.deptName
+        ? values.deptName
+        : undefined,
+    authGranularity:
+      typeof values.authGranularity === 'string' && values.authGranularity
+        ? values.authGranularity
+        : undefined,
+    enabled: typeof values.enabled === 'boolean' ? values.enabled : undefined,
+  };
+}
 
 const gridOptions: VxeGridProps<PayrollApp> = {
   align: 'left',
@@ -270,44 +285,15 @@ const gridOptions: VxeGridProps<PayrollApp> = {
     sort: true,
     ajax: {
       query: async ({ page, sort }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-        const values = (formValues ?? {}) as Record<string, any>;
-
-        const parts: string[] = [];
-        const keyword =
-          typeof values.name === 'string' ? values.name.trim() : '';
-        if (keyword) {
-          parts.push(
-            `(app_name:${quote(keyword)} OR app_id:${quote(keyword)})`,
-          );
-        }
-        if (typeof values.deptName === 'string' && values.deptName) {
-          parts.push(`dept_name = ${quote(values.deptName)}`);
-        }
-        if (
-          typeof values.authGranularity === 'string' &&
-          values.authGranularity
-        ) {
-          parts.push(`auth_granularity = ${quote(values.authGranularity)}`);
-        }
-        if (typeof values.enabled === 'boolean') {
-          parts.push(`enabled = ${values.enabled}`);
-        }
-
         const result = await getPayrollAppList({
-          filter: andFilter(parts) || undefined,
-          order_by: `create_time ${sort?.order === 'asc' ? 'asc' : 'desc'}`,
-          page_size: page.pageSize,
-          page_token: token || undefined,
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          sortField: sort?.field || 'createTime',
+          sortOrder: sort?.order === 'asc' ? 'asc' : 'desc',
         });
 
-        const payload = result.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.payrollApps, total: payload.totalSize };
+        return { data: result.data.data, total: result.data.total };
       },
     },
   },

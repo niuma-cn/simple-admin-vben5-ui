@@ -1,15 +1,13 @@
 import { requestClient } from '#/api/request';
 
-/** 优惠券资源（AIP-122，资源名形如 coupons/123）。 */
+/** 优惠券资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
 export interface Coupon {
   amount: string;
   claimedCount: number;
   couponName: string;
   couponNo: string;
   createTime: string;
-  /** 雪花 ID：json-bigint 以字符串返回大数，避免 JS 精度丢失。 */
-  id: number | string;
-  name: string;
+  id: string;
   orderPath: string;
   status: number;
   updateTime: string;
@@ -22,18 +20,29 @@ export interface Coupon {
   validity: number;
 }
 
-/** AIP-158/160/132 列表参数。 */
+/** 优惠券列表参数（页码 + 扁平筛选）。 */
 export interface CouponListReq {
-  filter?: string;
-  order_by?: string;
-  page_size?: number;
-  page_token?: string;
+  page?: number;
+  pageSize?: number;
+  keyword?: string;
+  couponNo?: string;
+  status?: number;
+  validity?: number;
+  validFrom?: string;
+  validTo?: string;
+  amount?: string;
+  updaterName?: string;
+  createTimeStart?: string;
+  createTimeEnd?: string;
+  updateTimeStart?: string;
+  updateTimeEnd?: string;
+  sortField?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface CouponListResp {
-  coupons: Coupon[];
-  nextPageToken: string;
-  totalSize: number;
+  data: Coupon[];
+  total: number;
 }
 
 export interface CouponSaveReq {
@@ -56,32 +65,27 @@ interface OrderBaseResp<T> {
 
 const COUPONS_URL = '/order-api/v1/coupons';
 
-/** 优惠券列表（AIP-158/160/132）。 */
+/** 优惠券列表。 */
 export const getCouponList = (params: CouponListReq) => {
   return requestClient.get<OrderBaseResp<CouponListResp>>(COUPONS_URL, {
     params,
   });
 };
 
-/** 创建（AIP-133）：券 ID 由服务端生成。 */
+/** 创建：券 ID 由服务端生成。 */
 export const createCoupon = (data: CouponSaveReq) => {
   return requestClient.post<OrderBaseResp<Coupon>>(COUPONS_URL, data);
 };
 
-/** 局部更新（AIP-134）。 */
-export const updateCoupon = (
-  id: string,
-  data: CouponSaveReq,
-  updateMask?: string,
-) => {
+/** 局部更新：只提交需要变更的字段。 */
+export const updateCoupon = (id: string, data: Partial<CouponSaveReq>) => {
   return requestClient.request<OrderBaseResp<Coupon>>(`${COUPONS_URL}/${id}`, {
     data,
     method: 'PATCH',
-    params: updateMask ? { update_mask: updateMask } : undefined,
   });
 };
 
-/** 上架（1）/下架（2）（方案 C 子路径）。 */
+/** 上架（1）/下架（2）（资源子路径）。 */
 export const setCouponStatus = (id: string, status: number) => {
   return requestClient.post<OrderBaseResp<Coupon>>(
     `${COUPONS_URL}/${id}/status`,
@@ -89,7 +93,7 @@ export const setCouponStatus = (id: string, status: number) => {
   );
 };
 
-/** 作废（方案 C 子路径，幂等）。 */
+/** 作废（资源子路径，幂等）。 */
 export const invalidateCoupon = (id: string) => {
   return requestClient.post<OrderBaseResp<Coupon>>(
     `${COUPONS_URL}/${id}/invalidate`,
@@ -97,5 +101,5 @@ export const invalidateCoupon = (id: string) => {
   );
 };
 
-/** 从资源名里取末段 id（coupons/123 → 123）。 */
-export const couponId = (name?: string) => (name ?? '').split('/').pop() ?? '';
+/** 统一把资源 id 转成字符串。 */
+export const couponId = (id?: number | string) => String(id ?? '');

@@ -127,7 +127,7 @@ async function onSubmit(values: Record<string, any>) {
   };
 
   const result = isUpdate.value
-    ? await updateCoupon(couponId(record.value.name), payload)
+    ? await updateCoupon(couponId(record.value.id), payload)
     : await createCoupon(payload);
   if (result.code === 0) {
     message.success(result.msg);

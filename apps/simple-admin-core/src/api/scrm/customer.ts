@@ -1,15 +1,15 @@
 import { requestClient } from '#/api/request';
 
-/** SCRM 客户列表的负责人/协助人。 */
+/** SCRM 客户列表的负责人/协助人；雪花 ID 由 json-bigint 以字符串返回。 */
 export interface ScrmCustomerFollowUser {
-  accountId: number;
+  accountId: number | string;
   avatar: string;
   name: string;
   wxworkUserid: string;
-  yhid: number;
+  yhid: number | string;
 }
 
-/** SCRM 客户资源（AIP-122，资源名形如 customers/123）。 */
+/** SCRM 客户资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
 export interface ScrmCustomer {
   age: number;
   allocateTime: string;
@@ -25,14 +25,13 @@ export interface ScrmCustomer {
   followUsers: ScrmCustomerFollowUser[];
   gender: number;
   grade: string;
-  id: number;
+  id: string;
   idCard: string;
   isBlacklist: number;
   isPublic: number;
   lastFollowContent: string;
   lastFollowTime: string;
   location: string;
-  name: string;
   nextFollowTime: string;
   nickname: string;
   phone: string;
@@ -41,9 +40,9 @@ export interface ScrmCustomer {
   realname: string;
   remark: string;
   salespersonLeaderName: string;
-  salespersonLeaderYhid: number;
+  salespersonLeaderYhid: number | string;
   salespersonName: string;
-  salespersonYhid: number;
+  salespersonYhid: number | string;
   school: string;
   stageId: number;
   stageName: string;
@@ -53,13 +52,24 @@ export interface ScrmCustomer {
   wechatRemark: string;
 }
 
-/** AIP-158/160/132 列表参数；tab 是分栏（all/mine/assist），不是过滤条件。 */
+/** 客户列表参数（页码 + 扁平筛选）；tab 是分栏（all/mine/assist）。 */
 export interface ScrmCustomerListReq {
-  filter?: string;
-  order_by?: string;
-  page_size?: number;
-  page_token?: string;
+  page?: number;
+  pageSize?: number;
   tab?: 'all' | 'assist' | 'mine';
+  keyword?: string;
+  stageId?: number;
+  followUserId?: number;
+  nickname?: string;
+  remark?: string;
+  phone?: string;
+  createTimeStart?: string;
+  createTimeEnd?: string;
+  followUserIds?: Array<number | string>;
+  wxworkAddUser?: string;
+  assistantUserIds?: Array<number | string>;
+  nextFollowStart?: string;
+  nextFollowEnd?: string;
 }
 
 export interface ScrmCustomerTabs {
@@ -69,10 +79,9 @@ export interface ScrmCustomerTabs {
 }
 
 export interface ScrmCustomerListResp {
-  customers: ScrmCustomer[];
-  nextPageToken: string;
+  data: ScrmCustomer[];
   tabs: ScrmCustomerTabs;
-  totalSize: number;
+  total: number;
 }
 
 interface ScrmBaseResp<T> {
@@ -81,7 +90,7 @@ interface ScrmBaseResp<T> {
   msg: string;
 }
 
-/** 客户列表（AIP-158/160/132）。 */
+/** 客户列表。 */
 export const getCustomerList = (params: ScrmCustomerListReq) => {
   return requestClient.get<ScrmBaseResp<ScrmCustomerListResp>>(
     '/scrm-api/v1/customers',

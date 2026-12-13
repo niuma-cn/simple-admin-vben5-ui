@@ -27,6 +27,8 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   const client = new RequestClient({
     ...options,
     baseURL,
+    // go-zero 表单解码使用重复 key 表示数组（key=a&key=b），而非 key[]=a。
+    paramsSerializer: options?.paramsSerializer ?? 'repeat',
     transformResponse: (data: any, header: AxiosResponseHeaders) => {
       // storeAsString指示将BigInt存储为字符串，设为false则会存储为内置的BigInt类型
       if (

@@ -4,7 +4,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { UndertakeConfig } from '#/api/scrm/undertakeConfig';
 
-import { h, ref } from 'vue';
+import { h } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
@@ -17,7 +17,6 @@ import {
 } from '#/api/scrm/undertakeConfig';
 import { getDepartmentList } from '#/api/sys/department';
 import { getUserList } from '#/api/sys/user';
-import { andFilter, orEquals, quote, toRfc3339 } from '#/utils/aip';
 
 defineOptions({
   name: 'ScrmUndertakeConfig',
@@ -163,14 +162,27 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-/** 列字段 → AIP order_by 字段路径。 */
-const sortFieldMap: Record<string, string> = {
-  createTime: 'create_time',
-  updateTime: 'update_time',
-};
+/** 表单筛选 → 扁平查询参数；多选 ID 用逗号串传递。 */
+function buildQuery(values: Record<string, any>) {
+  const [updateStart, updateEnd] = Array.isArray(values.updateTimeRange)
+    ? (values.updateTimeRange as string[])
+    : [];
 
-/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
-const pageTokens = ref<string[]>([]);
+  return {
+    wecomUserid:
+      typeof values.wecomUserid === 'string' && values.wecomUserid.trim()
+        ? values.wecomUserid.trim()
+        : undefined,
+    departmentId: joinIds(values.departmentIds as Array<number | string>),
+    employeeWecomUserids: joinIds(
+      values.wecomNames as Array<number | string>,
+    ),
+    productIds: joinIds(values.productIds as Array<number | string>),
+    updateTimeStart: updateStart || undefined,
+    updateTimeEnd: updateEnd || undefined,
+    status: typeof values.status === 'number' ? values.status : undefined,
+  };
+}
 
 const gridOptions: VxeGridProps<UndertakeConfig> = {
   columns: [
@@ -250,7 +262,7 @@ const gridOptions: VxeGridProps<UndertakeConfig> = {
   ],
   // 承接商品列按行展示多个商品，关闭全局单行省略让行高随内容撑开。
   showOverflow: false,
-  // 排序交回后端（AIP-132 order_by），不做本地排序。
+  // 排序交回后端，不做本地排序。
   sortConfig: { remote: true },
   height: 'auto',
   keepSource: true,
@@ -263,53 +275,15 @@ const gridOptions: VxeGridProps<UndertakeConfig> = {
     sort: true,
     ajax: {
       query: async ({ page, sort }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-        const values = (formValues ?? {}) as Record<string, any>;
-
-        const parts: string[] = [];
-        const inputUserid =
-          typeof values.wecomUserid === 'string'
-            ? values.wecomUserid.trim()
-            : '';
-        if (inputUserid) parts.push(`wecom_userid:${quote(inputUserid)}`);
-        parts.push(
-          orEquals('wecom_userid', values.wecomNames ?? []),
-          orEquals('department_id', (values.departmentIds ?? []).map(Number)),
-        );
-        if (typeof values.status === 'number') {
-          parts.push(`status = ${values.status}`);
-        }
-
-        const [updateStart, updateEnd] = Array.isArray(values.updateTimeRange)
-          ? (values.updateTimeRange as string[])
-          : [];
-        if (updateStart) {
-          parts.push(`update_time >= ${quote(toRfc3339(updateStart))}`);
-        }
-        if (updateEnd) {
-          parts.push(`update_time <= ${quote(toRfc3339(updateEnd))}`);
-        }
-
-        const orderField = sort?.field
-          ? (sortFieldMap[sort.field] ?? sort.field)
-          : 'update_time';
-        const orderBy = `${orderField} ${sort?.order === 'asc' ? 'asc' : 'desc'}`;
-
         const res = await getUndertakeConfigList({
-          filter: andFilter(parts) || undefined,
-          order_by: orderBy,
-          page_size: page.pageSize,
-          page_token: token || undefined,
-          product_ids: joinIds(values.productIds as Array<number | string>),
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          sortField: sort?.field || 'updateTime',
+          sortOrder: sort?.order === 'asc' ? 'asc' : 'desc',
         });
 
-        const payload = res.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.undertakeConfigs, total: payload.totalSize };
+        return { data: res.data.data, total: res.data.total };
       },
     },
   },

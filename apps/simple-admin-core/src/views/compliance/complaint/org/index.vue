@@ -1,20 +1,19 @@
 <script lang="ts" setup>
 import type { VbenFormProps } from '@vben/common-ui';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { ComplianceComplaint } from '#/api/compliance/complaint';
 
-import { h, ref } from 'vue';
+import { h } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
 import { EditOutlined } from '@ant-design/icons-vue';
 import { Button, message, Tooltip } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { z } from '#/adapter/form';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getComplaintList } from '#/api/compliance/complaint';
-import { andFilter, quote } from '#/utils/aip';
 
 defineOptions({
   name: 'ComplianceComplaintList',
@@ -157,11 +156,11 @@ const formOptions: VbenFormProps = {
       rules: z.string().max(64).optional(),
     },
     {
-      component: 'InputNumber',
-      componentProps: { allowClear: true, min: 0 },
+      component: 'Input',
+      componentProps: { allowClear: true, placeholder: '请输入业务人员ID' },
       fieldName: 'employeeId',
       label: '业务人员',
-      rules: z.number().min(0).optional(),
+      rules: z.string().max(32).optional(),
     },
     {
       component: 'Input',
@@ -185,8 +184,32 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
-const pageTokens = ref<string[]>([]);
+/** 表单筛选 → 扁平查询参数。 */
+function buildQuery(values: Record<string, any>) {
+  const text = (value: unknown) =>
+    typeof value === 'string' ? value.trim() : '';
+  const [start, end] = Array.isArray(values.requestDateRange)
+    ? (values.requestDateRange as string[])
+    : [];
+
+  return {
+    clientName: text(values.clientName) || undefined,
+    clientAccount: text(values.clientAccount) || undefined,
+    processResult:
+      typeof values.processResult === 'number'
+        ? values.processResult
+        : undefined,
+    submitChannel:
+      typeof values.submitChannel === 'number'
+        ? values.submitChannel
+        : undefined,
+    orderNo: text(values.orderNo) || undefined,
+    employeeId: text(values.employeeId) || undefined,
+    deptName: text(values.deptName) || undefined,
+    requestDateStart: start || undefined,
+    requestDateEnd: end || undefined,
+  };
+}
 
 const gridOptions: VxeGridProps<ComplianceComplaint> = {
   columns: [
@@ -373,50 +396,13 @@ const gridOptions: VxeGridProps<ComplianceComplaint> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-        const values = (formValues ?? {}) as Record<string, any>;
-        const text = (value: unknown) =>
-          typeof value === 'string' ? value.trim() : '';
-
-        const parts: string[] = [
-          text(values.clientName) &&
-            `client_name:${quote(text(values.clientName))}`,
-          text(values.clientAccount) &&
-            `client_account:${quote(text(values.clientAccount))}`,
-          text(values.orderNo) && `order_no = ${quote(text(values.orderNo))}`,
-          text(values.deptName) && `dept_name:${quote(text(values.deptName))}`,
-        ].filter(Boolean) as string[];
-
-        if (typeof values.processResult === 'number') {
-          parts.push(`process_result = ${values.processResult}`);
-        }
-        if (typeof values.submitChannel === 'number') {
-          parts.push(`submit_channel = ${values.submitChannel}`);
-        }
-        if (values.employeeId) {
-          parts.push(`employee_id = ${Number(values.employeeId)}`);
-        }
-
-        const [start, end] = Array.isArray(values.requestDateRange)
-          ? (values.requestDateRange as string[])
-          : [];
-        if (start) parts.push(`complaint_date >= ${quote(start)}`);
-        if (end) parts.push(`complaint_date <= ${quote(end)}`);
-
         const res = await getComplaintList({
-          filter: andFilter(parts) || undefined,
-          order_by: 'complaint_date desc',
-          page_size: page.pageSize,
-          page_token: token || undefined,
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
         });
 
-        const payload = res.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.complaints, total: payload.totalSize };
+        return { data: res.data.data, total: res.data.total };
       },
     },
   },

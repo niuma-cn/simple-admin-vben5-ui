@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** 流量线索资源（AIP-122，资源名形如 leads/123）。 */
+/** 流量线索资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
 export interface TrafficLead {
   account: string;
   adPage: string;
@@ -9,11 +9,10 @@ export interface TrafficLead {
   blockReason: string;
   campaignId: string;
   followStatus: string;
-  id: number;
+  id: string;
   leadName: string;
   leadNo: string;
   mobileMasked: string;
-  name: string;
   ownerName: string;
   platform: string;
   quality: string;
@@ -30,18 +29,35 @@ export interface TrafficLead {
   wecom: string;
 }
 
-/** AIP-158/160/132 列表参数。 */
+/** 线索列表参数（页码 + 扁平筛选）。 */
 export interface LeadListReq {
-  filter?: string;
-  order_by?: string;
-  page_size?: number;
-  page_token?: string;
+  page?: number;
+  pageSize?: number;
+  createTimeStart?: string;
+  createTimeEnd?: string;
+  businessUnit?: string;
+  platform?: string;
+  account?: string;
+  adPage?: string;
+  sales?: string;
+  stage?: string;
+  quality?: string;
+  followStatus?: string;
+  teacher?: string;
+  touchMethod?: string;
+  keyword?: string;
+  sourceChannel?: string;
+  status?: number;
+  ownerUserId?: number;
+  receivedAtStart?: string;
+  receivedAtEnd?: string;
+  sortField?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface LeadListResp {
-  leads: TrafficLead[];
-  nextPageToken: string;
-  totalSize: number;
+  data: TrafficLead[];
+  total: number;
 }
 
 interface TrafficBaseResp<T> {
@@ -50,7 +66,7 @@ interface TrafficBaseResp<T> {
   msg: string;
 }
 
-/** 线索列表（AIP-158/160/132）。 */
+/** 线索列表。 */
 export const getLeadList = (params: LeadListReq) => {
   return requestClient.get<TrafficBaseResp<LeadListResp>>(
     '/traffic-api/v1/leads',

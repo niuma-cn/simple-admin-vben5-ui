@@ -1,8 +1,8 @@
 import { requestClient } from '#/api/request';
 
-/** 证书资源（AIP-122，资源名形如 certificates/123）。 */
+/** 证书资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
 export interface Certificate {
-  name: string;
+  id: string;
   employeeName: string;
   userAccount: string;
   employeeNo: string;
@@ -20,18 +20,35 @@ export interface Certificate {
   code: number;
 }
 
-/** AIP-158/160/132 列表参数。 */
+/** 证书列表参数（页码 + 扁平筛选）。 */
 export interface CertificateListReq {
-  page_size?: number;
-  page_token?: string;
-  filter?: string;
-  order_by?: string;
+  page?: number;
+  pageSize?: number;
+  name?: string;
+  userAccount?: string;
+  employeeNo?: string;
+  deptName?: string;
+  positionName?: string;
+  certificateNo?: string;
+  certificateType?: string;
+  passedSubjects?: string;
+  status?: number;
+  acquiredDateStart?: string;
+  acquiredDateEnd?: string;
+  transferDateStart?: string;
+  transferDateEnd?: string;
+  updaterName?: string;
+  createTimeStart?: string;
+  createTimeEnd?: string;
+  updateTimeStart?: string;
+  updateTimeEnd?: string;
+  sortField?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface CertificateListResp {
-  certificates: Certificate[];
-  nextPageToken: string;
-  totalSize: number;
+  data: Certificate[];
+  total: number;
 }
 
 export interface CertificateSaveReq {
@@ -57,34 +74,25 @@ interface HrBaseResp<T> {
 
 const CERTIFICATES_URL = '/hr-api/v1/certificates';
 
-/** 证书列表（AIP-158/160/132）。 */
+/** 证书列表。 */
 export const getCertificateList = (params: CertificateListReq) => {
   return requestClient.get<HrBaseResp<CertificateListResp>>(CERTIFICATES_URL, {
     params,
   });
 };
 
-/** 创建证书（AIP-133）。 */
+/** 创建证书。 */
 export const createCertificate = (data: CertificateSaveReq) => {
   return requestClient.post<HrBaseResp<Certificate>>(CERTIFICATES_URL, data);
 };
 
-/** 局部更新证书（AIP-134）。 */
-export const updateCertificate = (
-  id: string,
-  data: CertificateSaveReq,
-  updateMask?: string,
-) => {
+/** 局部更新证书：只提交需要变更的字段。 */
+export const updateCertificate = (id: string, data: Partial<CertificateSaveReq>) => {
   return requestClient.request<HrBaseResp<Certificate>>(
     `${CERTIFICATES_URL}/${id}`,
-    {
-      data,
-      method: 'PATCH',
-      params: updateMask ? { update_mask: updateMask } : undefined,
-    },
+    { data, method: 'PATCH' },
   );
 };
 
-/** 从资源名里取末段 id（certificates/123 → 123）。 */
-export const certificateId = (name?: string) =>
-  (name ?? '').split('/').pop() ?? '';
+/** 统一把资源 id 转成字符串。 */
+export const certificateId = (id?: number | string) => String(id ?? '');

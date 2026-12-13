@@ -1,8 +1,8 @@
 import { requestClient } from '#/api/request';
 
-/** HR 员工资源（AIP-122，资源名形如 employees/123）。 */
+/** HR 员工资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
 export interface HrEmployee {
-  name: string;
+  id: string;
   employeeNo: string;
   employeeName: string;
   mobileMasked: string;
@@ -28,18 +28,33 @@ export interface HrEmployee {
   updateTime: string;
 }
 
-/** AIP-158/160/132 列表参数。 */
+/** 花名册列表参数（页码 + 扁平筛选）。 */
 export interface HrEmployeeListReq {
-  page_size?: number;
-  page_token?: string;
-  filter?: string;
-  order_by?: string;
+  page?: number;
+  pageSize?: number;
+  keyword?: string;
+  deptId?: number;
+  employmentStatus?: number;
+  name?: string;
+  phone?: string;
+  idCard?: string;
+  userAccount?: string;
+  wecomAccount?: string;
+  departmentName?: string;
+  positionName?: string;
+  employmentType?: number;
+  officeAddresses?: string[];
+  positionTypes?: number[];
+  dateType?: 'entry' | 'leave' | 'regular';
+  dateStart?: string;
+  dateEnd?: string;
+  sortField?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface HrEmployeeListResp {
-  employees: HrEmployee[];
-  nextPageToken: string;
-  totalSize: number;
+  data: HrEmployee[];
+  total: number;
 }
 
 interface HrBaseResp<T> {
@@ -48,7 +63,7 @@ interface HrBaseResp<T> {
   msg: string;
 }
 
-/** 员工花名册（AIP-158/160/132）。 */
+/** 员工花名册。 */
 export const getEmployeeList = (params: HrEmployeeListReq) => {
   return requestClient.get<HrBaseResp<HrEmployeeListResp>>(
     '/hr-api/v1/employees',
@@ -56,6 +71,5 @@ export const getEmployeeList = (params: HrEmployeeListReq) => {
   );
 };
 
-/** 从资源名里取末段 id（employees/123 → 123）。 */
-export const employeeId = (name?: string) =>
-  (name ?? '').split('/').pop() ?? '';
+/** 统一把资源 id 转成字符串。 */
+export const employeeId = (id?: number | string) => String(id ?? '');

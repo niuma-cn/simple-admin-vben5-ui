@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** MCN 资源（AIP-122，资源名形如 mcns/123）。 */
+/** MCN 资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
 export interface Mcn {
   businessUnit: string;
   code: number;
@@ -8,12 +8,11 @@ export interface Mcn {
   createTime: string;
   dealAmount: number;
   efficiencyRate: number;
-  id: number | string;
+  id: string;
   mcnName: string;
   mcnType: string;
   mediaAccount: string;
   monthlyValidLeads: number;
-  name: string;
   settlementAmount: number;
   updateTime: string;
   updaterName: string;
@@ -25,19 +24,21 @@ export interface McnSummary {
   monthlySettlementAmount: number;
 }
 
-/** AIP-158/160/132 列表参数。 */
+/** MCN 列表参数（页码 + 扁平筛选）。 */
 export interface McnListReq {
-  filter?: string;
-  order_by?: string;
-  page_size?: number;
-  page_token?: string;
+  page?: number;
+  pageSize?: number;
+  mcnName?: string;
+  status?: number;
+  businessUnit?: string;
+  sortField?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface McnListResp {
-  mcns: Mcn[];
-  nextPageToken: string;
+  data: Mcn[];
   summary: McnSummary;
-  totalSize: number;
+  total: number;
 }
 
 export interface McnSaveReq {
@@ -61,30 +62,25 @@ interface TrafficBaseResp<T> {
 
 const MCNS_URL = '/traffic-api/v1/mcns';
 
-/** MCN 列表（AIP-158/160/132）。 */
+/** MCN 列表。 */
 export const getMcnList = (params: McnListReq) => {
   return requestClient.get<TrafficBaseResp<McnListResp>>(MCNS_URL, { params });
 };
 
-/** 创建（AIP-133）。 */
+/** 创建。 */
 export const createMcn = (data: McnSaveReq) => {
   return requestClient.post<TrafficBaseResp<Mcn>>(MCNS_URL, data);
 };
 
-/** 局部更新（AIP-134）。 */
-export const updateMcn = (
-  id: string,
-  data: McnSaveReq,
-  updateMask?: string,
-) => {
+/** 局部更新：只提交需要变更的字段。 */
+export const updateMcn = (id: string, data: Partial<McnSaveReq>) => {
   return requestClient.request<TrafficBaseResp<Mcn>>(`${MCNS_URL}/${id}`, {
     data,
     method: 'PATCH',
-    params: updateMask ? { update_mask: updateMask } : undefined,
   });
 };
 
-/** 取消合作（方案 C 子路径，幂等）。 */
+/** 取消合作（子路径，幂等）。 */
 export const cancelMcn = (id: string) => {
   return requestClient.post<TrafficBaseResp<Mcn>>(
     `${MCNS_URL}/${id}/cancel`,
@@ -92,5 +88,5 @@ export const cancelMcn = (id: string) => {
   );
 };
 
-/** 从资源名里取末段 id（mcns/123 → 123）。 */
-export const mcnId = (name?: string) => (name ?? '').split('/').pop() ?? '';
+/** 统一把资源 id 转成字符串。 */
+export const mcnId = (id?: number | string) => String(id ?? '');

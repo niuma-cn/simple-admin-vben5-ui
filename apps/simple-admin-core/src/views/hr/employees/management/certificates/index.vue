@@ -5,14 +5,13 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { Certificate } from '#/api/hr/certificate';
 import type { ActionItem } from '#/components/table/table-action';
 
-import { h, ref } from 'vue';
+import { h } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { quote } from '#/utils/aip';
 import { getCertificateList } from '#/api/hr/certificate';
 import { TableAction } from '#/components/table/table-action';
 
@@ -122,44 +121,18 @@ const renderActions = ({ row }: { row: Certificate }) =>
     ] as ActionItem[],
   });
 
-/** 排序字段 → AIP order_by 字段路径。 */
-const sortFieldMap: Record<string, string> = {
-  acquiredDate: 'acquired_date',
-  certificateNo: 'certificate_no',
-  certificateType: 'certificate_type',
-  code: 'code',
-  deptName: 'dept_name',
-  employeeNo: 'employee_no',
-  employeeName: 'employee_name',
-  passedSubjects: 'passed_subjects',
-  positionName: 'position_name',
-  transferDate: 'transfer_date',
-  updateTime: 'update_time',
-  updaterName: 'updater_name',
-};
-
-/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
-const pageTokens = ref<string[]>([]);
-
-/** 表单筛选 → AIP-160 filter 表达式。 */
-function buildFilter(values: Record<string, any>) {
-  const parts: string[] = [];
+/** 表单筛选 → 扁平查询参数。 */
+function buildQuery(values: Record<string, any>) {
   const text = (value: unknown) =>
     typeof value === 'string' ? value.trim() : '';
 
-  const name = text(values.name);
-  if (name) parts.push(`employee_name:${quote(name)}`);
-  const userAccount = text(values.userAccount);
-  if (userAccount) parts.push(`user_account:${quote(userAccount)}`);
-  const deptName = text(values.deptName);
-  if (deptName) parts.push(`dept_name = ${quote(deptName)}`);
-  const certificateNo = text(values.certificateNo);
-  if (certificateNo) parts.push(`certificate_no:${quote(certificateNo)}`);
-  if (typeof values.status === 'number') {
-    parts.push(`status = ${values.status}`);
-  }
-
-  return parts.join(' AND ');
+  return {
+    name: text(values.name) || undefined,
+    userAccount: text(values.userAccount) || undefined,
+    deptName: text(values.deptName) || undefined,
+    certificateNo: text(values.certificateNo) || undefined,
+    status: typeof values.status === 'number' ? values.status : undefined,
+  };
 }
 
 const gridOptions: VxeGridProps<Certificate> = {
@@ -224,7 +197,7 @@ const gridOptions: VxeGridProps<Certificate> = {
       sortable: true,
       title: '更新时间',
     },
-    { field: 'code', minWidth: 80, sortable: true, title: '编号' },
+    { field: 'code', minWidth: 80, title: '编号' },
     {
       field: 'action',
       fixed: 'right',
@@ -243,29 +216,15 @@ const gridOptions: VxeGridProps<Certificate> = {
     sort: true,
     ajax: {
       query: async ({ page, sort }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-
-        let orderBy = 'update_time desc';
-        if (sort?.field) {
-          const field = sortFieldMap[sort.field] ?? sort.field;
-          orderBy = `${field} ${sort.order === 'asc' ? 'asc' : 'desc'}`;
-        }
-
         const result = await getCertificateList({
-          filter:
-            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
-          order_by: orderBy,
-          page_size: page.pageSize,
-          page_token: token || undefined,
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          sortField: sort?.field || 'updateTime',
+          sortOrder: sort?.field ? (sort.order === 'asc' ? 'asc' : 'desc') : 'desc',
         });
 
-        const payload = result.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.certificates, total: payload.totalSize };
+        return { data: result.data.data, total: result.data.total };
       },
     },
   },

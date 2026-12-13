@@ -148,7 +148,7 @@ async function onSubmit(values: Record<string, any>) {
   };
 
   const result = isUpdate.value
-    ? await updateCertificate(certificateId(record.value.name), payload)
+    ? await updateCertificate(certificateId(record.value.id), payload)
     : await createCertificate(payload);
   if (result.code === 0) {
     message.success(result.msg);

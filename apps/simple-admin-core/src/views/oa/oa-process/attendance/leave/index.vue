@@ -12,7 +12,6 @@ import { Page, useVbenModal } from '@vben/common-ui';
 import { Button, message, Radio, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { quote, toRfc3339 } from '#/utils/aip';
 import { deleteLeave, getLeaveList, leaveId } from '#/api/oa/leave';
 import { TableAction } from '#/components/table/table-action';
 
@@ -104,7 +103,7 @@ function openDetail(row: OaLeave) {
 
 /** 删除即软删撤回；已通过的单据由服务端拒绝，这里只对可操作状态展示入口。 */
 async function handleRevoke(row: OaLeave) {
-  const result = await deleteLeave(leaveId(row.name));
+  const result = await deleteLeave(leaveId(row.id));
   if (result.code === 0) {
     message.success(result.msg);
     await gridApi.reload();
@@ -153,33 +152,18 @@ const renderActions = ({ row }: { row: OaLeave }) =>
 
 const status = ref<'all' | number>('all');
 
-/**
- * 游标分页：pageTokens[n] 是第 n+1 页的 page_token。
- * AIP-158 的 token 不透明，只能顺序翻页，因此分页器只保留上一页/下一页。
- */
-const pageTokens = ref<string[]>([]);
-
-/** 表单筛选 → AIP-160 filter 表达式。 */
-function buildFilter(values: Record<string, any>) {
-  const parts: string[] = [];
+/** 表单筛选 → 扁平查询参数；申请时间区间映射到 create_time。 */
+function buildQuery(values: Record<string, any>) {
   const [startDate, endDate] = Array.isArray(values.applyTimeRange)
     ? values.applyTimeRange
     : [];
 
-  if (values.leaveType) {
-    parts.push(`leave_type = ${quote(values.leaveType)}`);
-  }
-  if (status.value !== 'all') {
-    parts.push(`status = ${status.value}`);
-  }
-  if (startDate) {
-    parts.push(`create_time >= ${quote(toRfc3339(startDate, false))}`);
-  }
-  if (endDate) {
-    parts.push(`create_time <= ${quote(toRfc3339(endDate, true))}`);
-  }
-
-  return parts.join(' AND ');
+  return {
+    leaveType: values.leaveType || undefined,
+    status: status.value === 'all' ? undefined : status.value,
+    startTime: startDate || undefined,
+    endTime: endDate || undefined,
+  };
 }
 
 const gridOptions: VxeGridProps<OaLeave> = {
@@ -237,22 +221,15 @@ const gridOptions: VxeGridProps<OaLeave> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-
         const res = await getLeaveList({
-          filter: buildFilter(formValues ?? {}) || undefined,
-          order_by: 'create_time desc',
-          page_size: page.pageSize,
-          page_token: token || undefined,
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          sortField: 'createTime',
+          sortOrder: 'desc',
         });
 
-        const payload = res.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.leaves, total: payload.totalSize };
+        return { data: res.data.data, total: res.data.total };
       },
     },
   },
@@ -263,9 +240,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions,
 });
 
-/** 切换状态页签后回到第一页重新查询。 */
+/** 切换状态页签后重新查询。 */
 function handleStatusChange() {
-  pageTokens.value = [];
   gridApi.reload();
 }
 </script>

@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** 合规投诉资源（AIP-122，资源名形如 complaints/123）。 */
+/** 合规投诉资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
 export interface ComplianceComplaint {
   age: number;
   clientAccount: string;
@@ -11,8 +11,7 @@ export interface ComplianceComplaint {
   content: string;
   contractAmount: number;
   gender: number;
-  id: number;
-  name: string;
+  id: string;
   processResult: number;
   processTime: string;
   progress: number;
@@ -25,18 +24,25 @@ export interface ComplianceComplaint {
   violationStage: number;
 }
 
-/** AIP-158/160/132 列表参数。 */
+/** 投诉列表参数（页码 + 扁平筛选）。 */
 export interface ComplaintListReq {
-  filter?: string;
-  order_by?: string;
-  page_size?: number;
-  page_token?: string;
+  page?: number;
+  pageSize?: number;
+  clientName?: string;
+  clientAccount?: string;
+  processResult?: number;
+  submitChannel?: number;
+  orderNo?: string;
+  /** 业务人员 ID：雪花 ID 用字符串传递，避免 JS 精度丢失。 */
+  employeeId?: string;
+  deptName?: string;
+  requestDateStart?: string;
+  requestDateEnd?: string;
 }
 
 export interface ComplaintListResp {
-  complaints: ComplianceComplaint[];
-  nextPageToken: string;
-  totalSize: number;
+  data: ComplianceComplaint[];
+  total: number;
 }
 
 interface ComplianceBaseResp<T> {
@@ -45,7 +51,7 @@ interface ComplianceBaseResp<T> {
   msg: string;
 }
 
-/** 机构投诉记录（AIP-158/160/132）。 */
+/** 机构投诉记录。 */
 export const getComplaintList = (params: ComplaintListReq) => {
   return requestClient.get<ComplianceBaseResp<ComplaintListResp>>(
     '/compliance-api/v1/complaints',

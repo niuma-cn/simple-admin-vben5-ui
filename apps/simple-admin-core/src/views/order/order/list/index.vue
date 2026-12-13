@@ -1,21 +1,19 @@
 <script lang="ts" setup>
 import type { VbenFormProps } from '@vben/common-ui';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { OrderPayment } from '#/api/order/order';
 
-import { h, ref } from 'vue';
+import { h } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
+import { Button, message, Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
-import { Button, message, Tag } from 'ant-design-vue';
-
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { z } from '#/adapter/form';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getOrderList } from '#/api/order/order';
-import { andFilter, quote, toRfc3339 } from '#/utils/aip';
 
 defineOptions({
   name: 'OrderPaymentList',
@@ -115,21 +113,13 @@ const TIME_TYPE_OPTIONS = [
   { label: '一通通过时间', value: 'firstCallPassed' },
   { label: '退费时间', value: 'refundSucceeded' },
 ];
-/** 时间类型 → AIP filter 字段路径。 */
-const TIME_TYPE_FIELDS: Record<string, string> = {
-  created: 'create_time',
-  firstCallPassed: 'yt_pass_time',
-  payment: 'pay_date',
-  refundSucceeded: 'refund_finish_time',
-  signed: 'sign_time',
-};
-
-/** 列字段 → AIP order_by 字段路径。 */
-const SORT_FIELDS: Record<string, string> = {
-  createTime: 'create_time',
-  payDate: 'pay_date',
-  payMoney: 'pay_money',
-  signTime: 'sign_time',
+/** 时间类型 → 扁平区间参数名。 */
+const TIME_TYPE_FIELDS: Record<string, [string, string]> = {
+  created: ['orderPayDateStart', 'orderPayDateEnd'],
+  firstCallPassed: ['ytPassTimeStart', 'ytPassTimeEnd'],
+  payment: ['payDateStart', 'payDateEnd'],
+  refundSucceeded: ['refundFinishTimeStart', 'refundFinishTimeEnd'],
+  signed: ['signDateStart', 'signDateEnd'],
 };
 
 /** 默认时间范围：当月（与参考系统 current-month-range 一致）。 */
@@ -302,68 +292,46 @@ function dictTag(
   return h(Tag, { color: color[value] ?? 'default' }, () => label);
 }
 
-/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
-const pageTokens = ref<string[]>([]);
-
-/** 表单筛选 → AIP-160 filter 表达式。 */
-function buildFilter(values: Record<string, any>) {
+/** 表单筛选 → 扁平查询参数；时间区间按 timeType 映射到对应字段。 */
+function buildQuery(values: Record<string, any>) {
   const text = (value: unknown) =>
     typeof value === 'string' ? value.trim() : '';
-  const parts: string[] = [];
 
-  const keyword = text(values.keyword);
-  if (keyword) {
-    parts.push(
-      `(customer_account = ${quote(keyword)} OR customer_name = ${quote(keyword)})`,
-    );
-  }
-  const orderNo = text(values.orderNo);
-  if (orderNo) parts.push(`order_no = ${quote(orderNo)}`);
-  const turnover = text(values.orderTurnover);
-  if (turnover) parts.push(`order_turnover:${quote(turnover)}`);
-  if (typeof values.status === 'number') {
-    parts.push(`status = ${values.status}`);
-  }
-  if (
-    values.signStatus !== undefined &&
-    values.signStatus !== null &&
-    values.signStatus !== ''
-  ) {
-    parts.push(`sign_status = ${Number(values.signStatus)}`);
-  }
-  if (typeof values.serviceStatus === 'number') {
-    parts.push(`service_status = ${values.serviceStatus}`);
-  }
-  const skuName = text(values.skuName);
-  if (skuName) {
-    parts.push(
-      `(sku_name:${quote(skuName)} OR product_name:${quote(skuName)})`,
-    );
-  }
-  const productDept = text(values.productDept);
-  if (productDept) parts.push(`product_dept:${quote(productDept)}`);
   const teacher = text(values.teacher);
-  if (teacher) parts.push(`teachers = ${quote(teacher)}`);
   const serviceTeacher = text(values.customerServiceTeacher);
-  if (serviceTeacher) {
-    parts.push(`customer_service_teacher = ${quote(serviceTeacher)}`);
-  }
-  const salesman = text(values.salesman);
-  if (salesman) parts.push(`salesman:${quote(salesman)}`);
+  const query: Record<string, any> = {
+    ageOver70: values.ageOver70 === true ? true : undefined,
+    customerServiceTeacher: serviceTeacher ? [serviceTeacher] : undefined,
+    isNewOrder:
+      values.isNewOrder === 0 || values.isNewOrder === 1
+        ? values.isNewOrder
+        : undefined,
+    orderNo: text(values.orderNo) || undefined,
+    orderTurnover: text(values.orderTurnover) || undefined,
+    productDept: text(values.productDept) || undefined,
+    salesman: text(values.salesman) || undefined,
+    serviceStatus:
+      typeof values.serviceStatus === 'number'
+        ? values.serviceStatus
+        : undefined,
+    signStatus:
+      typeof values.signStatus === 'number' ? values.signStatus : undefined,
+    skuName: text(values.skuName) || undefined,
+    status: typeof values.status === 'number' ? values.status : undefined,
+    teacher: teacher ? [teacher] : undefined,
+    userKeyword: text(values.keyword) || undefined,
+  };
 
-  if (values.isNewOrder === 1) parts.push(`origin_order_no = ""`);
-  if (values.isNewOrder === 0) parts.push(`origin_order_no != ""`);
-  if (values.ageOver70 === true) parts.push(`customer_age > 70`);
-
-  const timeField =
-    TIME_TYPE_FIELDS[values.timeType as string] ?? 'create_time';
+  const fields = TIME_TYPE_FIELDS[values.timeType as string];
   const [start, end] = Array.isArray(values.timeRange)
     ? (values.timeRange as string[])
     : [];
-  if (start) parts.push(`${timeField} >= ${quote(toRfc3339(start))}`);
-  if (end) parts.push(`${timeField} <= ${quote(toRfc3339(end))}`);
+  if (fields) {
+    if (start) query[fields[0]] = start;
+    if (end) query[fields[1]] = end;
+  }
 
-  return andFilter(parts);
+  return query;
 }
 
 const gridOptions: VxeGridProps<OrderPayment> = {
@@ -632,27 +600,16 @@ const gridOptions: VxeGridProps<OrderPayment> = {
   proxyConfig: {
     ajax: {
       query: async ({ page, sort }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-        const sortField = sort?.field
-          ? (SORT_FIELDS[sort.field] ?? sort.field)
-          : 'create_time';
-
         const res = await getOrderList({
-          filter:
-            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
-          order_by: `${sortField} ${sort?.order === 'asc' ? 'asc' : 'desc'}`,
-          page_size: page.pageSize,
-          page_token: token || undefined,
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
           scene: 1,
+          sortField: sort?.field || 'createTime',
+          sortOrder: sort?.order === 'asc' ? 'asc' : 'desc',
         });
 
-        const payload = res.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.orders, total: payload.totalSize };
+        return { data: res.data.data, total: res.data.total };
       },
     },
   },

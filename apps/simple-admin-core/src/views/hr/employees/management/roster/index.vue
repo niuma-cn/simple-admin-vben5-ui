@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormProps } from '@vben/common-ui';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { HrEmployee } from '#/api/hr/employee';
 
 import { h, onMounted, ref } from 'vue';
@@ -12,9 +12,8 @@ import { Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { quote, toRfc3339 } from '#/utils/aip';
-import { GetDictionaryDetailByDictionaryName } from '#/api/sys/dictionaryDetail';
 import { getEmployeeList } from '#/api/hr/employee';
+import { GetDictionaryDetailByDictionaryName } from '#/api/sys/dictionaryDetail';
 
 defineOptions({
   name: 'HrEmployeeRoster',
@@ -39,13 +38,6 @@ const genderMap: Record<number, string> = {
   0: '未知',
   1: '男',
   2: '女',
-};
-
-/** 时间类型 → AIP filter 字段路径。 */
-const dateFieldMap: Record<string, string> = {
-  entry: 'hire_date',
-  leave: 'leave_date',
-  regular: 'regular_date',
 };
 
 const defaultEndDate = dayjs().endOf('month').format('YYYY-MM-DD');
@@ -167,69 +159,37 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-/** 游标分页：pageTokens[n] 是第 n+1 页的 page_token。 */
-const pageTokens = ref<string[]>([]);
-
-/** 表单筛选 → AIP-160 filter 表达式。 */
-function buildFilter(values: Record<string, any>) {
-  const parts: string[] = [];
+/** 表单筛选 → 扁平查询参数；日期类型交给后端 dateType 处理。 */
+function buildQuery(values: Record<string, any>) {
   const text = (value: unknown) =>
     typeof value === 'string' ? value.trim() : '';
-
-  const dateField = dateFieldMap[values.dateType as string];
   const [dateStart, dateEnd] = Array.isArray(values.dateRange)
     ? values.dateRange
     : [];
-  if (dateField && dateStart) {
-    parts.push(`${dateField} >= ${quote(toRfc3339(dateStart, false))}`);
-  }
-  if (dateField && dateEnd) {
-    parts.push(`${dateField} <= ${quote(toRfc3339(dateEnd, true))}`);
-  }
 
-  const name = text(values.name);
-  if (name) parts.push(`employee_name = ${quote(name)}`);
-  const phone = text(values.phone);
-  if (phone) parts.push(`mobile = ${quote(phone)}`);
-  const idCard = text(values.idCard);
-  if (idCard) parts.push(`id_card = ${quote(idCard)}`);
-  const department = text(values.departmentName);
-  if (department) parts.push(`dept_name:${quote(department)}`);
-  const position = text(values.positionName);
-  if (position) parts.push(`position_name:${quote(position)}`);
-  if (values.employmentStatus) {
-    parts.push(`employment_status = ${values.employmentStatus}`);
-  }
-  if (values.employmentType) {
-    parts.push(`employment_type = ${values.employmentType}`);
-  }
-
-  const addresses: string[] = Array.isArray(values.officeAddresses)
+  const officeAddresses: string[] = Array.isArray(values.officeAddresses)
     ? values.officeAddresses
     : [];
-  if (addresses.length > 0) {
-    const group = addresses
-      .map((item) => `office_address = ${quote(item)}`)
-      .join(' OR ');
-    parts.push(`(${group})`);
-  }
-
   const positionTypes: number[] = Array.isArray(values.positionTypes)
     ? values.positionTypes
     : [];
-  if (positionTypes.length > 0) {
-    const group = positionTypes
-      .map((item) => `position_type = ${item}`)
-      .join(' OR ');
-    parts.push(`(${group})`);
-  }
 
-  const userAccount = text(values.userAccount);
-  if (userAccount) parts.push(`user_account:${quote(userAccount)}`);
-  const wecomAccount = text(values.wecomAccount);
-  if (wecomAccount) parts.push(`wecom_account:${quote(wecomAccount)}`);
-
-  return parts.join(' AND ');
+  return {
+    dateType: values.dateType,
+    dateStart: dateStart || undefined,
+    dateEnd: dateEnd || undefined,
+    name: text(values.name) || undefined,
+    phone: text(values.phone) || undefined,
+    idCard: text(values.idCard) || undefined,
+    departmentName: text(values.departmentName) || undefined,
+    positionName: text(values.positionName) || undefined,
+    employmentStatus: values.employmentStatus || undefined,
+    employmentType: values.employmentType || undefined,
+    officeAddresses: officeAddresses.length > 0 ? officeAddresses : undefined,
+    positionTypes: positionTypes.length > 0 ? positionTypes : undefined,
+    userAccount: text(values.userAccount) || undefined,
+    wecomAccount: text(values.wecomAccount) || undefined,
+  };
 }
 
 const gridOptions: VxeGridProps<HrEmployee> = {
@@ -310,23 +270,15 @@ const gridOptions: VxeGridProps<HrEmployee> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        if (page.currentPage === 1) {
-          pageTokens.value = [''];
-        }
-        const token = pageTokens.value[page.currentPage - 1] ?? '';
-
         const res = await getEmployeeList({
-          filter:
-            buildFilter((formValues ?? {}) as Record<string, any>) || undefined,
-          order_by: 'create_time desc',
-          page_size: page.pageSize,
-          page_token: token || undefined,
+          ...buildQuery((formValues ?? {}) as Record<string, any>),
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          sortField: 'createTime',
+          sortOrder: 'desc',
         });
 
-        const payload = res.data;
-        pageTokens.value[page.currentPage] = payload.nextPageToken || '';
-
-        return { data: payload.employees, total: payload.totalSize };
+        return { data: res.data.data, total: res.data.total };
       },
     },
   },

@@ -1,18 +1,17 @@
 import { requestClient } from '#/api/request';
 
-/** 客户承接资源（AIP-122，资源名形如 undertakes/123）。 */
+/** 客户承接资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
 export interface UndertakeInfo {
   contactQr: string;
   createTime: string;
   customerAccount: string;
-  customerId: number;
+  customerId: number | string;
   customerName: string;
   customerNickname: string;
-  id: number;
-  name: string;
+  id: string;
   orderNo: string;
   payTime: string;
-  productId: number;
+  productId: number | string;
   productName: string;
   remark: string;
   sales: string;
@@ -20,29 +19,35 @@ export interface UndertakeInfo {
   status: number;
   teacher: string;
   undertakeEmployee: string;
-  undertakeUserId: number;
+  undertakeUserId: number | string;
   updateTime: string;
 }
 
-/** AIP-158/160/132 列表参数。 */
+/** 承接列表参数（页码 + 扁平筛选）；productIds 是逗号分隔的商品 ID。 */
 export interface UndertakeListReq {
-  filter?: string;
-  order_by?: string;
-  page_size?: number;
-  page_token?: string;
+  page?: number;
+  pageSize?: number;
+  customerAccount?: string;
+  customerName?: string;
+  customerNickname?: string;
+  productIds?: string;
+  status?: number;
+  orderNo?: string;
+  sales?: string;
+  undertakeEmployee?: string;
+  payTimeStart?: string;
+  payTimeEnd?: string;
 }
 
 export interface UndertakeListResp {
-  nextPageToken: string;
-  totalSize: number;
-  undertakes: UndertakeInfo[];
+  data: UndertakeInfo[];
+  total: number;
 }
 
-/** 创建/编辑载荷（AIP-133/134）。 */
+/** 创建/编辑载荷；productId 用字符串传递，避免雪花 ID 精度丢失。 */
 export interface UndertakeSaveReq {
   contactQr?: string;
   customerAccount: string;
-  customerId?: number;
   customerName?: string;
   customerNickname?: string;
   orderNo?: string;
@@ -54,7 +59,6 @@ export interface UndertakeSaveReq {
   status: number;
   teacher?: string;
   undertakeEmployee?: string;
-  undertakeUserId?: number;
 }
 
 /** 商品下拉选项。 */
@@ -71,42 +75,37 @@ interface ScrmBaseResp<T> {
 
 const UNDERTAKES_URL = '/scrm-api/v1/undertakes';
 
-/** 承接列表（AIP-158/160/132）。 */
+/** 承接列表。 */
 export const getUndertakeList = (params: UndertakeListReq) => {
   return requestClient.get<ScrmBaseResp<UndertakeListResp>>(UNDERTAKES_URL, {
     params,
   });
 };
 
-/** 读单条（AIP-131）。 */
+/** 读单条。 */
 export const getUndertake = (id: string) => {
   return requestClient.get<ScrmBaseResp<UndertakeInfo>>(
     `${UNDERTAKES_URL}/${id}`,
   );
 };
 
-/** 创建（AIP-133）。 */
+/** 创建。 */
 export const createUndertake = (data: UndertakeSaveReq) => {
   return requestClient.post<ScrmBaseResp<UndertakeInfo>>(UNDERTAKES_URL, data);
 };
 
-/** 局部更新（AIP-134）。 */
+/** 局部更新：只提交需要变更的字段。 */
 export const updateUndertake = (
   id: string,
-  data: UndertakeSaveReq,
-  updateMask?: string,
+  data: Partial<UndertakeSaveReq>,
 ) => {
   return requestClient.request<ScrmBaseResp<UndertakeInfo>>(
     `${UNDERTAKES_URL}/${id}`,
-    {
-      data,
-      method: 'PATCH',
-      params: updateMask ? { update_mask: updateMask } : undefined,
-    },
+    { data, method: 'PATCH' },
   );
 };
 
-/** 删除（AIP-135，软删）。 */
+/** 删除（软删）。 */
 export const deleteUndertake = (id: string) => {
   return requestClient.delete<ScrmBaseResp<null>>(`${UNDERTAKES_URL}/${id}`);
 };
@@ -118,6 +117,5 @@ export const getUndertakeProducts = () => {
   >('/scrm-api/v1/undertakeProductOptions');
 };
 
-/** 从资源名里取末段 id（undertakes/123 → 123）。 */
-export const undertakeId = (name?: string) =>
-  (name ?? '').split('/').pop() ?? '';
+/** 统一把资源 id 转成字符串。 */
+export const undertakeId = (id?: number | string) => String(id ?? '');

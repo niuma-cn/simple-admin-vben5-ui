@@ -129,7 +129,7 @@ async function onSubmit(values: Record<string, any>) {
   };
 
   const result = isUpdate.value
-    ? await updateMcn(mcnId(record.value.name), payload)
+    ? await updateMcn(mcnId(record.value.id), payload)
     : await createMcn(payload);
   if (result.code === 0) {
     message.success(result.msg);

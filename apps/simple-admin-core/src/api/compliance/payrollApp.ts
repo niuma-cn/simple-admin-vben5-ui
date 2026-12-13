@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** 薪酬应用资源（AIP-122，资源名形如 payrollApps/123）。 */
+/** 薪酬应用资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
 export interface PayrollApp {
   appId: string;
   appName: string;
@@ -10,23 +10,26 @@ export interface PayrollApp {
   createTime: string;
   deptName: string;
   enabled: boolean;
-  id: number;
-  name: string;
+  id: string;
   updateTime: string;
 }
 
-/** AIP-158/160/132 列表参数。 */
+/** 应用列表参数（页码 + 扁平筛选）。 */
 export interface PayrollAppListReq {
-  filter?: string;
-  order_by?: string;
-  page_size?: number;
-  page_token?: string;
+  page?: number;
+  pageSize?: number;
+  appId?: string;
+  appName?: string;
+  deptName?: string;
+  authGranularity?: string;
+  enabled?: boolean;
+  sortField?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface PayrollAppListResp {
-  nextPageToken: string;
-  payrollApps: PayrollApp[];
-  totalSize: number;
+  data: PayrollApp[];
+  total: number;
 }
 
 export interface PayrollAppCreateReq {
@@ -64,7 +67,7 @@ interface ComplianceBaseResp<T> {
 
 const PAYROLL_APPS_URL = '/compliance-api/v1/payrollApps';
 
-/** 应用列表（AIP-158/160/132）。 */
+/** 应用列表。 */
 export const getPayrollAppList = (params: PayrollAppListReq) => {
   return requestClient.get<ComplianceBaseResp<PayrollAppListResp>>(
     PAYROLL_APPS_URL,
@@ -72,7 +75,7 @@ export const getPayrollAppList = (params: PayrollAppListReq) => {
   );
 };
 
-/** 新建应用（AIP-133）：APPID 与密钥由服务端生成。 */
+/** 新建应用：APPID 与密钥由服务端生成。 */
 export const createPayrollApp = (data: PayrollAppCreateReq) => {
   return requestClient.post<ComplianceBaseResp<PayrollAppCreateResp>>(
     PAYROLL_APPS_URL,
@@ -80,23 +83,18 @@ export const createPayrollApp = (data: PayrollAppCreateReq) => {
   );
 };
 
-/** 局部更新（AIP-134）。 */
+/** 局部更新：只提交需要变更的字段。 */
 export const updatePayrollApp = (
   id: string,
   data: PayrollAppUpdateReq,
-  updateMask?: string,
 ) => {
   return requestClient.request<ComplianceBaseResp<PayrollApp>>(
     `${PAYROLL_APPS_URL}/${id}`,
-    {
-      data,
-      method: 'PATCH',
-      params: updateMask ? { update_mask: updateMask } : undefined,
-    },
+    { data, method: 'PATCH' },
   );
 };
 
-/** 切换应用启停状态（方案 C 子路径）。 */
+/** 切换应用启停状态（子路径）。 */
 export const setPayrollAppEnabled = (id: string, enabled: boolean) => {
   return requestClient.post<ComplianceBaseResp<PayrollApp>>(
     `${PAYROLL_APPS_URL}/${id}/status`,
@@ -104,7 +102,7 @@ export const setPayrollAppEnabled = (id: string, enabled: boolean) => {
   );
 };
 
-/** 重置应用密钥（方案 C 子路径），新密钥明文只返回一次。 */
+/** 重置应用密钥（子路径），新密钥明文只返回一次。 */
 export const resetPayrollAppSecret = (id: string) => {
   return requestClient.post<ComplianceBaseResp<PayrollAppResetSecretResp>>(
     `${PAYROLL_APPS_URL}/${id}/resetSecret`,
@@ -112,6 +110,5 @@ export const resetPayrollAppSecret = (id: string) => {
   );
 };
 
-/** 从资源名里取末段 id（payrollApps/123 → 123）。 */
-export const payrollAppId = (name?: string) =>
-  (name ?? '').split('/').pop() ?? '';
+/** 统一把资源 id 转成字符串。 */
+export const payrollAppId = (id?: number | string) => String(id ?? '');

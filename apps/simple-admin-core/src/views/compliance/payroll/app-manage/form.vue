@@ -102,7 +102,7 @@ async function onSubmit(values: Record<string, any>) {
 
   if (isUpdate.value) {
     const result = await updatePayrollApp(
-      payrollAppId(record.value.name),
+      payrollAppId(record.value.id),
       payload,
     );
     if (result.code === 0) {
