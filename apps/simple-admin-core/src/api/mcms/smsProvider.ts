@@ -1,3 +1,8 @@
+import type {
+  SmsProviderInfo as SmsProviderInfoGen,
+  SmsProviderListResp as SmsProviderListRespGen,
+} from '#/api/generated/coreComponents';
+
 import {
   type BaseDataResp,
   type BaseIDReq,
@@ -7,10 +12,12 @@ import {
 } from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-import {
-  type SmsProviderInfo,
-  type SmsProviderListResp,
-} from './model/smsProviderModel';
+// 类型真源是 service/core/api/desc/core/mcms.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+// 本地：契约里 version 可选；更新走乐观锁需必填回传，交叉收窄回必填。
+export type SmsProviderInfo = SmsProviderInfoGen & { version: number };
+
+export type SmsProviderListResp = SmsProviderListRespGen;
 
 enum Api {
   CreateSmsProvider = '/sys-api/sms_provider/create',

@@ -1,3 +1,8 @@
+import type {
+  EmailLogInfo as EmailLogInfoGen,
+  EmailLogListResp as EmailLogListRespGen,
+} from '#/api/generated/coreComponents';
+
 import {
   type BaseDataResp,
   type BaseListReq,
@@ -7,10 +12,12 @@ import {
 } from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-import {
-  type EmailLogInfo,
-  type EmailLogListResp,
-} from './model/emailLogModel';
+// 类型真源是 service/core/api/desc/core/mcms.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+// 本地：契约里 version 可选；更新走乐观锁需必填回传，交叉收窄回必填。
+export type EmailLogInfo = EmailLogInfoGen & { version: number };
+
+export type EmailLogListResp = EmailLogListRespGen;
 
 enum Api {
   CreateEmailLog = '/sys-api/email_log/create',

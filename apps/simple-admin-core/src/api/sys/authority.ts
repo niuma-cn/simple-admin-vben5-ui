@@ -1,20 +1,32 @@
+import type {
+  ApiAuthorityInfo as GenApiAuthorityInfo,
+  ApiAuthorityReq as GenApiAuthorityReq,
+  ApiAuthorityResp as GenApiAuthorityResp,
+  ApiListReq as GenApiListReq,
+  MenuAuthorityInfo as GenMenuAuthorityInfo,
+  UserSystemRoleInfo as GenUserSystemRoleInfo,
+  UserSystemRolesInfo as GenUserSystemRolesInfo,
+  UserSystemsInfo as GenUserSystemsInfo,
+} from '#/api/generated/coreComponents';
 import type { ApiListResp } from '#/api/sys/model/apiModel';
 
-import {
-  type BaseDataResp,
-  type BaseIDReq,
-  type BaseResp,
+import type {
+  BaseDataResp,
+  BaseIDReq,
+  BaseResp,
 } from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-import {
-  type ApiAuthorityReq,
-  type ApiAuthorityResp,
-  type ApiListReq,
-  type MenuAuthorityInfo,
-  type UserSystemRolesInfo,
-  type UserSystemsInfo,
-} from './model/authorityModel';
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+export type ApiAuthorityInfo = GenApiAuthorityInfo;
+export type ApiAuthorityReq = GenApiAuthorityReq;
+export type ApiAuthorityResp = GenApiAuthorityResp;
+export type ApiListReq = GenApiListReq;
+export type MenuAuthorityInfo = GenMenuAuthorityInfo;
+export type UserSystemRoleInfo = GenUserSystemRoleInfo;
+export type UserSystemRolesInfo = GenUserSystemRolesInfo;
+export type UserSystemsInfo = GenUserSystemsInfo;
 
 enum Api {
   CreateOrUpdateApiAuthority = '/sys-api/authority/api/create_or_update',

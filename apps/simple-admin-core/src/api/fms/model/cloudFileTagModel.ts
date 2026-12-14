@@ -1,21 +1,10 @@
-import { type BaseListResp } from '../../model/baseModel';
+import type {
+  CloudFileTagInfo as GenCloudFileTagInfo,
+  CloudFileTagListResp as GenCloudFileTagListResp,
+} from '#/api/generated/fileComponents';
 
-/**
- *  @description: CloudFileTag info response
- */
-export interface CloudFileTagInfo {
-  id?: number;
-  createdAt?: number;
-  updatedAt?: number;
-  status?: number;
-  name?: string;
-  remark?: string;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409；更新时必须回传，服务端不匹配返回 409。 */
-  version: number;
-}
+// 类型真源是 service/file/api/desc/fms/cloud_file_tag.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+export type CloudFileTagInfo = GenCloudFileTagInfo;
 
-/**
- *  @description: CloudFileTag list response
- */
-
-export type CloudFileTagListResp = BaseListResp<CloudFileTagInfo>;
+export type CloudFileTagListResp = GenCloudFileTagListResp;

@@ -1,29 +1,58 @@
+import type {
+  ChangePasswordReq,
+  LoginByEmailReq,
+  LoginBySmsReq,
+  LoginReq,
+  LoginResp,
+  RegisterByEmailReq,
+  RegisterBySmsReq,
+  RegisterReq,
+  ResetPasswordByEmailReq as GenResetPasswordByEmailReq,
+  ResetPasswordBySmsReq as GenResetPasswordBySmsReq,
+  SwitchSystemReq,
+  UserInfo as GenUserInfo,
+  UserInfoResp as GenUserInfoResp,
+  UserProfileResp as GenUserProfileResp,
+} from '#/api/generated/coreComponents';
 import { requestClient } from '#/api/request';
 
 import {
   type BaseDataResp,
   type BaseListReq,
+  type BaseListResp,
   type BaseResp,
   type BaseUUIDReq,
   type BaseUUIDsReq,
 } from '../model/baseModel';
-import {
-  type ChangePasswordReq,
-  type GetUserInfoModel,
-  type LoginByEmailReq,
-  type LoginBySmsReq,
-  type LoginReq,
-  type LoginResp,
-  type RegisterByEmailReq,
-  type RegisterBySmsReq,
-  type RegisterReq,
-  type ResetByEmailInfo,
-  type ResetBySmsInfo,
-  type SwitchSystemReq,
-  type UserInfo,
-  type UserListResp,
-  type UserProfile,
-} from './model/userModel';
+
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+// 本地：岗位多选字段契约为 positionId（与表单 fieldName 一致），旧手写 positionIds 已废弃；
+// version 可选、视图按必填消费（更新时原样回传），交叉收窄回必填。
+export type UserInfo = GenUserInfo & {
+  version: number;
+};
+
+export type UserListResp = BaseListResp<UserInfo>;
+
+export type UserProfile = GenUserProfileResp;
+
+/**
+ * @description: Get user information return value
+ */
+export type GetUserInfoModel = GenUserInfoResp;
+
+/**
+ * @description: Reset password by email request
+ */
+
+export type ResetByEmailInfo = GenResetPasswordByEmailReq;
+
+/**
+ * @description: Reset password by sms request
+ */
+
+export type ResetBySmsInfo = GenResetPasswordBySmsReq;
 
 enum Api {
   ChangePassword = '/sys-api/user/change_password',

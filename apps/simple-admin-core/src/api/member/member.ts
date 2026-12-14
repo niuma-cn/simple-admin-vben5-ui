@@ -1,3 +1,8 @@
+import type {
+  MemberInfo,
+  MemberListResp,
+} from '#/api/generated/memberComponents';
+
 import {
   type BaseDataResp,
   type BaseListReq,
@@ -6,8 +11,6 @@ import {
   type BaseUUIDsReq,
 } from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
-
-import { type MemberInfo, type MemberListResp } from './model/memberModel';
 
 enum Api {
   CreateMember = '/mms-api/member/create',

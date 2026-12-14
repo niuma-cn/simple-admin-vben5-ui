@@ -18,7 +18,7 @@ export type DictionaryDetailListResp = BaseListResp<DictionaryDetailInfo>;
  *  @description: Dictionary name request
  */
 
-// 手写：生成类型为空对象（name 是 path 参数，不进 body），这里是前端组装 path 用的入参。
+// 本地：生成类型为空对象（name 是 path 参数，不进 body），这里是前端组装 path 用的入参。
 export interface DictionaryNameReq {
   name: string;
 }

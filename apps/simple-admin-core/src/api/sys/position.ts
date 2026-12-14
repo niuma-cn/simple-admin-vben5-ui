@@ -1,16 +1,23 @@
+import type { PositionInfo as GenPositionInfo } from '#/api/generated/coreComponents';
+
 import {
   type BaseDataResp,
   type BaseIDReq,
   type BaseIDsReq,
   type BaseListReq,
+  type BaseListResp,
   type BaseResp,
 } from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-import {
-  type PositionInfo,
-  type PositionListResp,
-} from './model/positionModel';
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+// 本地：契约里 version 可选、视图按必填消费（更新时原样回传），交叉收窄回必填。
+export type PositionInfo = GenPositionInfo & {
+  version: number;
+};
+
+export type PositionListResp = BaseListResp<PositionInfo>;
 
 enum Api {
   CreatePosition = '/sys-api/position/create',

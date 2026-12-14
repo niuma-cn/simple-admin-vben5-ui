@@ -4,6 +4,7 @@ import { requestClient } from '#/api/request';
  * 获取系统支持的时区列表
  */
 export async function getTimezoneOptionsApi() {
+  // 本地：generated/coreComponents.ts 无时区类型（契约未导出该路由的响应结构），形状是前端下拉用的 label/value。
   return await requestClient.get<
     {
       label: string;

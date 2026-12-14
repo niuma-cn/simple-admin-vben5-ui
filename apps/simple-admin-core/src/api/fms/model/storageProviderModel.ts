@@ -1,29 +1,10 @@
-import { type BaseListResp } from '../../model/baseModel';
+import type {
+  StorageProviderInfo as GenStorageProviderInfo,
+  StorageProviderListResp as GenStorageProviderListResp,
+} from '#/api/generated/fileComponents';
 
-/**
- *  @description: StorageProvider info response
- */
-export interface StorageProviderInfo {
-  id?: number;
-  createdAt?: number;
-  updatedAt?: number;
-  state?: boolean;
-  name?: string;
-  bucket?: string;
-  endpoint?: string;
-  secretId?: string;
-  secretKey?: string;
-  folder?: string;
-  region?: string;
-  isDefault?: boolean;
-  useCdn?: boolean;
-  cdnUrl?: string;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409；更新时必须回传，服务端不匹配返回 409。 */
-  version: number;
-}
+// 类型真源是 service/file/api/desc/fms/storage_provider.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+export type StorageProviderInfo = GenStorageProviderInfo;
 
-/**
- *  @description: StorageProvider list response
- */
-
-export type StorageProviderListResp = BaseListResp<StorageProviderInfo>;
+export type StorageProviderListResp = GenStorageProviderListResp;

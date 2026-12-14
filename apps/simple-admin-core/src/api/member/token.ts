@@ -1,3 +1,8 @@
+import type {
+  TokenInfo as TokenInfoGen,
+  TokenListResp as TokenListRespGen,
+} from '#/api/generated/memberComponents';
+
 import {
   type BaseDataResp,
   type BaseListReq,
@@ -7,7 +12,11 @@ import {
 } from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-import { type TokenInfo, type TokenListResp } from '../sys/model/tokenModel';
+// 类型真源是 service/member/api/member.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名沿用既有类型名，视图层无需改动。
+// 本地：契约里 version 可选，更新须回传乐观锁版本，收窄为必填。
+export type TokenInfo = TokenInfoGen & { version: number };
+export type TokenListResp = TokenListRespGen;
 
 enum Api {
   CreateToken = '/mms-api/token/create',

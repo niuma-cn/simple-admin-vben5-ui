@@ -16,7 +16,7 @@ export type HrEmployeeListReq = EmployeeListReqParams;
 
 export type HrEmployeeListResp = EmployeeListResp;
 
-// 手写：泛型响应包装，生成文件无对应类型。
+// 本地：泛型响应包装，生成文件无对应类型。
 interface HrBaseResp<T> {
   code: number;
   data: T;

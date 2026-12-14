@@ -21,7 +21,7 @@ export type CouponListResp = GenCouponListResp;
 
 export type CouponSaveReq = CouponCreateReq;
 
-// 手写：泛型响应包装，生成文件无对应类型。
+// 本地：泛型响应包装，生成文件无对应类型。
 interface OrderBaseResp<T> {
   code: number;
   data: T;

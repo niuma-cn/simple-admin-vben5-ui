@@ -1,54 +1,46 @@
+import type {
+  FileDeleteByUrlReq as GenFileDeleteByUrlReq,
+  FileInfo as GenFileInfo,
+  FileStatusReq as GenFileStatusReq,
+  FileUpdateReq as GenFileUpdateReq,
+} from '#/api/generated/fileComponents';
+
 import type { BaseListResp } from '../../model/baseModel';
 
-/**
- *  author: Ryan Su
- *  @description: file info response
- */
-export interface fileInfo {
-  id: string;
-  createdAt?: number;
-  name: string;
+// 类型真源是 service/file/api/desc/fms/file.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+
+// 本地：契约 FileInfo 的 fileType 是数字、其余字段可空；视图按 fileType: string 与必填字段消费，故收窄。
+/** file info response */
+export type fileInfo = Omit<
+  GenFileInfo,
+  'fileType' | 'name' | 'path' | 'publicPath' | 'size' | 'tagIds'
+> & {
   fileType: string;
-  size: number;
+  name: string;
   path: string;
   publicPath: string;
+  size: number;
   tagIds: number[];
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409；更新时必须回传，服务端不匹配返回 409。 */
-  version: number;
-}
+};
 
-/**
- *  author: Ryan Su
- *  @description: file list response
- */
-
+/** file list response */
 export type FileListResp = BaseListResp<fileInfo>;
 
-/**
- *  author: Ryan Su
- *  @description: change status request
- */
-export interface changeStatusReq {
-  id: string;
+// 本地：契约 FileStatusReq.status 是数字（1 公开 / 2 私有），视图用 boolean。
+/** change status request */
+export type changeStatusReq = Omit<GenFileStatusReq, 'status'> & {
   status: boolean;
-}
+};
 
+// 契约 name/tagIds 可空：服务端按字段是否出现决定是否更新，tagIds 空数组表示清空。
 /**
  *  author: Ryan Su
  *  @description: update file info request
  */
-export interface updateFileInfoReq {
-  id: string;
-  name: string;
-  tagIds: number[];
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409；更新时必须回传，服务端不匹配返回 409。 */
-  version: number;
-}
+export type updateFileInfoReq = GenFileUpdateReq;
 
 /**
  *  @description: file deletion request
  */
 
-export interface FileDeleteReq {
-  url: string;
-}
+export type FileDeleteReq = GenFileDeleteByUrlReq;

@@ -1,34 +1,14 @@
-import type { BaseListResp } from '../../model/baseModel';
+import type {
+  CloudFileDeleteByUrlReq as GenCloudFileDeleteByUrlReq,
+  CloudFileInfo as GenCloudFileInfo,
+  CloudFileListResp as GenCloudFileListResp,
+} from '#/api/generated/fileComponents';
 
-/**
- *  @description: CloudFile info response
- */
-export interface CloudFileInfo {
-  id?: string;
-  createdAt?: number;
-  updatedAt?: number;
-  state?: boolean;
-  name?: string;
-  url?: string;
-  size?: number;
-  fileType?: number;
-  userId?: string;
-  providerId?: number;
-  tagIds?: number[];
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409；更新时必须回传，服务端不匹配返回 409。 */
-  version: number;
-}
+// 类型真源是 service/file/api/desc/fms/cloud_file.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+export type CloudFileInfo = GenCloudFileInfo;
 
-/**
- *  @description: CloudFile list response
- */
+export type CloudFileListResp = GenCloudFileListResp;
 
-export type CloudFileListResp = BaseListResp<CloudFileInfo>;
-
-/**
- *  @description: CloudFile deletion request
- */
-
-export interface CloudFileDeleteReq {
-  url: string;
-}
+/** CloudFile deletion request */
+export type CloudFileDeleteReq = GenCloudFileDeleteByUrlReq;

@@ -2,19 +2,19 @@ import { baseRequestClient, requestClient } from '#/api/request';
 
 export namespace AuthApi {
   /** 登录接口参数 */
-  // 手写：契约登录是 POST /user/login → LoginReq（captcha/captchaId 必填），本类型是 /auth/login 的可选参数，字段不重合。
+  // 本地：契约登录是 POST /user/login → LoginReq（captcha/captchaId 必填），本类型是 /auth/login 的可选参数，字段不重合。
   export interface LoginParams {
     password?: string;
     username?: string;
   }
 
   /** 登录接口返回值 */
-  // 手写：本类型用 accessToken，契约 LoginResp 用 token 且带 userId/systemId/systems，互不兼容。
+  // 本地：本类型用 accessToken，契约 LoginResp 用 token 且带 userId/systemId/systems，互不兼容。
   export interface LoginResult {
     accessToken: string;
   }
 
-  // 手写：/auth/refresh 不在 .api 契约里，无生成类型；形状只为 request.ts 读 resp.data。
+  // 本地：/auth/refresh 不在 .api 契约里，无生成类型；形状只为 request.ts 读 resp.data。
   export interface RefreshTokenResult {
     data: string;
     status: number;

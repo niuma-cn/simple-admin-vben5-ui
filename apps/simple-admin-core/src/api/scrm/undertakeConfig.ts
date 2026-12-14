@@ -1,62 +1,48 @@
-import type { UndertakeConfigListReqParams } from '#/api/generated/scrmComponents';
+import type {
+  UndertakeConfigInfo as GenUndertakeConfigInfo,
+  UndertakeConfigListReqParams,
+  UndertakeConfigListResp as GenUndertakeConfigListResp,
+  UndertakeProduct as GenUndertakeProduct,
+  UndertakeProductOption as GenUndertakeProductOption,
+} from '#/api/generated/scrmComponents';
 
 import { requestClient } from '#/api/request';
 
 // 类型真源是 service/scrm/api/desc/scrm/undertake_config.api：改字段只需改契约再 `pnpm run gen:api-ts`。
 // 这里的别名保留既有导出名，视图层无需改动。
 
-/** 承接配置下的单个承接商品。 */
-// 手写：productId 是未标 ",string" 的 int64，雪花 ID 运行时可能为 string。
-export interface UndertakeProduct {
-  assignedCount: number;
-  limitCount: number;
-  productId: number | string;
-  productName: string;
-}
+/** 未标 ",string" 的 int64 运行时可能是 string（雪花 ID 超出 JS 精度）。 */
+type IdUnion<T, K extends keyof T> = Omit<T, K> & { [P in K]: number | string };
 
-/** 承接配置资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
-// 手写：departmentId 是未标 ",string" 的 int64，雪花 ID 运行时可能为 string。
-export interface UndertakeConfig {
-  appid: string;
-  createTime: string;
+/** 承接配置下的单个承接商品。 */
+export type UndertakeProduct = IdUnion<GenUndertakeProduct, 'productId'>;
+
+/** 承接配置资源。 */
+export type UndertakeConfig = Omit<
+  GenUndertakeConfigInfo,
+  'departmentId' | 'products'
+> & {
   departmentId: number | string;
-  departmentName: string;
-  effectiveEnd: string;
-  effectiveStart: string;
-  /** 生效时间类型：1 长期有效，2 指定时间 */
-  effectiveType: number;
-  employeeAvatar: string;
-  employeeName: string;
-  id: string;
   products: UndertakeProduct[];
-  /** 客户状态：1 承接中，2 不承接 */
-  status: number;
-  updateTime: string;
-  version: number;
-  wecomAvatar: string;
-  wecomName: string;
-  wecomUserid: string;
-}
+};
 
 /** 承接配置列表参数（页码 + 扁平筛选）；多选 ID 用逗号分隔。 */
 export type UndertakeConfigListReq = UndertakeConfigListReqParams & {
   sortOrder?: 'asc' | 'desc';
 };
 
-// 手写：data 的元素是手写的 UndertakeConfig（departmentId 为 string）。
-export interface UndertakeConfigListResp {
-  data: UndertakeConfig[];
-  total: number;
-}
+export type UndertakeConfigListResp = Omit<
+  GenUndertakeConfigListResp,
+  'data'
+> & { data: UndertakeConfig[] };
 
 /** 商品下拉选项。 */
-// 手写：productId 是未标 ",string" 的 int64，雪花 ID 运行时可能为 string。
-export interface UndertakeProductOption {
-  productId: number | string;
-  productName: string;
-}
+export type UndertakeProductOption = IdUnion<
+  GenUndertakeProductOption,
+  'productId'
+>;
 
-// 手写：泛型响应包装，生成文件无对应类型。
+// 本地：泛型响应包装，生成文件无对应类型。
 interface ScrmBaseResp<T> {
   code: number;
   data: T;

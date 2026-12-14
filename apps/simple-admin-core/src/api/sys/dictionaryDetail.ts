@@ -1,17 +1,32 @@
-import {
-  type BaseDataResp,
-  type BaseIDReq,
-  type BaseIDsReq,
-  type BaseListReq,
-  type BaseResp,
+import type { DictionaryDetailInfo as GenDictionaryDetailInfo } from '#/api/generated/coreComponents';
+
+import type {
+  BaseDataResp,
+  BaseIDReq,
+  BaseIDsReq,
+  BaseListReq,
+  BaseListResp,
+  BaseResp,
 } from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-import {
-  type DictionaryDetailInfo,
-  type DictionaryDetailListResp,
-  type DictionaryNameReq,
-} from './model/dictionaryDetailModel';
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+// 本地：契约里 version 可选、视图按必填消费（更新时原样回传），交叉收窄回必填。
+export type DictionaryDetailInfo = GenDictionaryDetailInfo & {
+  version: number;
+};
+
+export type DictionaryDetailListResp = BaseListResp<DictionaryDetailInfo>;
+
+/**
+ * @description: Dictionary name request
+ */
+
+// 本地：生成类型为空对象（name 是 path 参数，不进 body），这里是前端组装 path 用的入参。
+export interface DictionaryNameReq {
+  name: string;
+}
 
 enum Api {
   CreateDictionaryDetail = '/sys-api/dictionary_detail/create',

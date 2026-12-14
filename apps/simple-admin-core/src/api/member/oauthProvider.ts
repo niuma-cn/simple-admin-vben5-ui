@@ -1,3 +1,8 @@
+import type {
+  OauthProviderInfo as OauthProviderInfoGen,
+  OauthProviderListResp as OauthProviderListRespGen,
+} from '#/api/generated/memberComponents';
+
 import {
   type BaseDataResp,
   type BaseIDReq,
@@ -7,10 +12,11 @@ import {
 } from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-import {
-  type OauthProviderInfo,
-  type OauthProviderListResp,
-} from '../sys/model/oauthProviderModel';
+// 类型真源是 service/member/api/member.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名沿用既有类型名，视图层无需改动。
+// 本地：契约里 version 可选，更新须回传乐观锁版本，收窄为必填。
+export type OauthProviderInfo = OauthProviderInfoGen & { version: number };
+export type OauthProviderListResp = OauthProviderListRespGen;
 
 enum Api {
   CreateOauthProvider = '/mms-api/oauth_provider/create',

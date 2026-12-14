@@ -1,13 +1,23 @@
+import type { TaskLogInfo as GenTaskLogInfo } from '#/api/generated/coreComponents';
+
 import {
   type BaseDataResp,
   type BaseIDReq,
   type BaseIDsReq,
   type BaseListReq,
+  type BaseListResp,
   type BaseResp,
 } from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-import { type TaskLogInfo, type TaskLogListResp } from './model/taskLogModel';
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+// 本地：契约里 id 是雪花 ID 字符串、version 可选；视图按 version 必填消费，交叉收窄回必填。
+export type TaskLogInfo = GenTaskLogInfo & {
+  version: number;
+};
+
+export type TaskLogListResp = BaseListResp<TaskLogInfo>;
 
 enum Api {
   CreateTaskLog = '/sys-api/task_log/create',

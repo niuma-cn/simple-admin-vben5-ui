@@ -1,3 +1,8 @@
+import type {
+  MemberRankInfo,
+  MemberRankListResp,
+} from '#/api/generated/memberComponents';
+
 import {
   type BaseDataResp,
   type BaseIDReq,
@@ -6,11 +11,6 @@ import {
   type BaseResp,
 } from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
-
-import {
-  type MemberRankInfo,
-  type MemberRankListResp,
-} from '../member/model/memberRankModel';
 
 enum Api {
   CreateMemberRank = '/mms-api/member_rank/create',
