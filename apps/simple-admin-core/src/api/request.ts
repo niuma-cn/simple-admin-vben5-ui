@@ -126,6 +126,14 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       const responseData = error?.response?.data ?? {};
 
       if (error.status !== 200) {
+        // 服务端错误体（AIP-193 形状）已带可直接展示的 msg 与字段级 details，
+        // 优先用它；只有缺失时才回退到按状态码的通用文案。
+        const serverMsg = responseData?.msg ?? responseData?.message;
+        if (serverMsg) {
+          message.error(serverMsg);
+          return;
+        }
+
         let errMessage = '';
 
         switch (error.status) {
