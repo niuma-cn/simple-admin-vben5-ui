@@ -20,7 +20,10 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updatePosition(values as PositionInfo)
+    ? await updatePosition({
+        ...values,
+        version: record.value?.version,
+      } as PositionInfo)
     : await createPosition(values as PositionInfo);
   if (result.code === 0) {
     message.success(result.msg);

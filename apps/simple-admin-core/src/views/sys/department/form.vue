@@ -20,7 +20,10 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updateDepartment(values as DepartmentInfo)
+    ? await updateDepartment({
+        ...values,
+        version: record.value?.version,
+      } as DepartmentInfo)
     : await createDepartment(values as DepartmentInfo);
   if (result.code === 0) {
     message.success(result.msg);

@@ -20,7 +20,9 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updateCloudFileTag(values as CloudFileTagInfo)
+    ? await updateCloudFileTag(
+        { ...values, version: record.value?.version } as CloudFileTagInfo,
+      )
     : await createCloudFileTag(values as CloudFileTagInfo);
   if (result.code === 0) {
     message.success(result.msg);

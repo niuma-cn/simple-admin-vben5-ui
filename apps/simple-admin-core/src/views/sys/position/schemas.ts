@@ -42,7 +42,11 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updatePosition({ id: e.row.id, status: newStatus }).then(() => {
+              updatePosition({
+                id: e.row.id,
+                status: newStatus,
+                version: e.row.version,
+              }).then(() => {
                 e.row.status = newStatus;
               });
             },

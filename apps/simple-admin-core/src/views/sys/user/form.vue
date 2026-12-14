@@ -28,7 +28,10 @@ async function onSubmit(values: Record<string, any>) {
   }
 
   const result = isUpdate.value
-    ? await updateUser(values as UserInfo)
+    ? await updateUser({
+        ...values,
+        version: record.value?.version,
+      } as UserInfo)
     : await createUser(values as UserInfo);
   if (result.code === 0) {
     message.success(result.msg);

@@ -28,7 +28,10 @@ async function onSubmit(values: Record<string, any>) {
   }
 
   const result = isUpdate.value
-    ? await updatePlatformMenu(values as MenuInfoPlain)
+    ? await updatePlatformMenu({
+        ...values,
+        version: record.value?.version,
+      } as MenuInfoPlain)
     : await createPlatformMenu(values as MenuInfoPlain);
   if (result.code === 0) {
     message.success(result.msg);

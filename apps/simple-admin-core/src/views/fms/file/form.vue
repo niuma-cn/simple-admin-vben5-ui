@@ -19,7 +19,10 @@ const isUpdate = ref(false);
 const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
-  const result = await updateFileInfo(values as fileInfo);
+  const result = await updateFileInfo({
+    ...values,
+    version: record.value?.version,
+  } as fileInfo);
   if (result.code === 0) {
     message.success(result.msg);
     gridApi.value.reload();

@@ -18,6 +18,8 @@ export interface StorageProviderInfo {
   isDefault?: boolean;
   useCdn?: boolean;
   cdnUrl?: string;
+  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409；缺省按 0（不校验）处理。 */
+  version?: number;
 }
 
 /**

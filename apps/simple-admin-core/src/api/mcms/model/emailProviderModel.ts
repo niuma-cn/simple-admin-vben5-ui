@@ -17,6 +17,7 @@ export interface EmailProviderInfo {
   port?: number;
   tls?: boolean;
   isDefault?: boolean;
+  version?: number;
 }
 
 /**

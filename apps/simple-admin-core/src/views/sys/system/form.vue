@@ -20,7 +20,10 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updateSystem(values as SystemInfo)
+    ? await updateSystem({
+        ...values,
+        version: record.value?.version,
+      } as SystemInfo)
     : await createSystem(values as SystemInfo);
   if (result.code === 0) {
     message.success(result.msg);

@@ -26,6 +26,7 @@ async function onSubmit(values: Record<string, any>) {
   const payload = {
     ...values,
     systemId: targetSystemId.value,
+    version: record.value?.version,
   } as ApiInfo;
   const result = isUpdate.value
     ? await updatePlatformApi(payload)

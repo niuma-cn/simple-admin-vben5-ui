@@ -12,6 +12,7 @@ export interface EmailLogInfo {
   content?: string;
   sendStatus?: number;
   provider?: string;
+  version?: number;
 }
 
 /**

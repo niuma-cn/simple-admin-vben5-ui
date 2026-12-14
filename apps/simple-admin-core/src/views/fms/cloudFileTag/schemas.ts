@@ -33,11 +33,13 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateCloudFileTag({ id: e.row.id, status: newStatus }).then(
-                () => {
-                  e.row.status = newStatus;
-                },
-              );
+              updateCloudFileTag({
+                id: e.row.id,
+                status: newStatus,
+                version: e.row.version,
+              }).then(() => {
+                e.row.status = newStatus;
+              });
             },
           }),
       },

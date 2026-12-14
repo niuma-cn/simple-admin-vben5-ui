@@ -23,7 +23,10 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updateEmailProvider(values as EmailProviderInfo)
+    ? await updateEmailProvider({
+        ...values,
+        version: record.value?.version,
+      } as EmailProviderInfo)
     : await createEmailProvider(values as EmailProviderInfo);
   if (result.code === 0) {
     message.success(result.msg);

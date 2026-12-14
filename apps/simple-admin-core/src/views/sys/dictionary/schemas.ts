@@ -32,7 +32,11 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.isPublic,
             onClick: () => {
               const newStatus = !e.row.isPublic;
-              updateDictionary({ id: e.row.id, isPublic: newStatus }).then(
+              updateDictionary({
+                id: e.row.id,
+                isPublic: newStatus,
+                version: e.row.version,
+              }).then(
                 () => {
                   e.row.isPublic = newStatus;
                 },
@@ -50,7 +54,11 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateDictionary({ id: e.row.id, status: newStatus }).then(() => {
+              updateDictionary({
+                id: e.row.id,
+                status: newStatus,
+                version: e.row.version,
+              }).then(() => {
                 e.row.status = newStatus;
               });
             },
@@ -178,7 +186,11 @@ export const detailTableColumns: VxeGridProps<DictionaryDetailInfo> = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateDictionaryDetail({ id: e.row.id, status: newStatus }).then(
+              updateDictionaryDetail({
+                id: e.row.id,
+                status: newStatus,
+                version: e.row.version,
+              }).then(
                 () => {
                   e.row.status = newStatus;
                 },

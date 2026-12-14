@@ -20,7 +20,10 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updateSmsProvider(values as SmsProviderInfo)
+    ? await updateSmsProvider({
+        ...values,
+        version: record.value?.version,
+      } as SmsProviderInfo)
     : await createSmsProvider(values as SmsProviderInfo);
   if (result.code === 0) {
     message.success(result.msg);

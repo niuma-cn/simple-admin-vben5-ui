@@ -20,7 +20,7 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updateTag(values as TagInfo)
+    ? await updateTag({ ...values, version: record.value?.version } as TagInfo)
     : await createTag(values as TagInfo);
   if (result.code === 0) {
     message.success(result.msg);

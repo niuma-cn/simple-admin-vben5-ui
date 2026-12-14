@@ -26,6 +26,7 @@ async function onSubmit(values: Record<string, any>) {
   const payload = {
     ...values,
     systemId: targetSystemId.value,
+    version: record.value?.version,
   } as RoleInfo;
   const result = isUpdate.value
     ? await updatePlatformRole(payload)

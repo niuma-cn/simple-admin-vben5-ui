@@ -23,7 +23,9 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updateStorageProvider(values as StorageProviderInfo)
+    ? await updateStorageProvider(
+        { ...values, version: record.value?.version } as StorageProviderInfo,
+      )
     : await createStorageProvider(values as StorageProviderInfo);
   if (result.code === 0) {
     message.success(result.msg);

@@ -11,6 +11,7 @@ export interface SmsLogInfo {
   content?: string;
   sendStatus?: number;
   provider?: string;
+  version?: number;
 }
 
 /**

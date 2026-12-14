@@ -20,7 +20,9 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updateCloudFile(values as CloudFileInfo)
+    ? await updateCloudFile(
+        { ...values, version: record.value?.version } as CloudFileInfo,
+      )
     : await createCloudFile(values as CloudFileInfo);
   if (result.code === 0) {
     message.success(result.msg);

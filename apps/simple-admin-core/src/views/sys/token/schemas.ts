@@ -47,6 +47,7 @@ export const tableColumns: VxeGridProps = {
                 systemId: e.row.systemId,
                 id: e.row.id,
                 status: newStatus,
+                version: e.row.version,
               }).then(() => {
                 e.row.status = newStatus;
               });

@@ -46,7 +46,11 @@ export const tableColumns: VxeGridProps = {
               }
 
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateUser({ id: e.row.id, status: newStatus }).then(() => {
+              updateUser({
+                id: e.row.id,
+                status: newStatus,
+                version: e.row.version,
+              }).then(() => {
                 e.row.status = newStatus;
               });
             },

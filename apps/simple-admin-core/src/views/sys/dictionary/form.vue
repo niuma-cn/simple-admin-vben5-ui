@@ -20,7 +20,10 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updateDictionary(values as DictionaryInfo)
+    ? await updateDictionary({
+        ...values,
+        version: record.value?.version,
+      } as DictionaryInfo)
     : await createDictionary(values as DictionaryInfo);
   if (result.code === 0) {
     message.success(result.msg);

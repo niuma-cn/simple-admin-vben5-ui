@@ -48,11 +48,13 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.state,
             onClick: () => {
               const newStatus = !e.row.state;
-              updateStorageProvider({ id: e.row.id, state: newStatus }).then(
-                () => {
-                  e.row.state = newStatus;
-                },
-              );
+              updateStorageProvider({
+                id: e.row.id,
+                state: newStatus,
+                version: e.row.version,
+              }).then(() => {
+                e.row.state = newStatus;
+              });
             },
           }),
       },

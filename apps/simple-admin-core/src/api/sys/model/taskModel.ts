@@ -13,6 +13,7 @@ export interface TaskInfo {
   cronExpression?: string;
   pattern?: string;
   payload?: string;
+  version?: number;
 }
 
 /**

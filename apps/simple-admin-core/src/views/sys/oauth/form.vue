@@ -23,7 +23,10 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updateOauthProvider(values as OauthProviderInfo)
+    ? await updateOauthProvider({
+        ...values,
+        version: record.value?.version,
+      } as OauthProviderInfo)
     : await createOauthProvider(values as OauthProviderInfo);
   if (result.code === 0) {
     message.success(result.msg);
