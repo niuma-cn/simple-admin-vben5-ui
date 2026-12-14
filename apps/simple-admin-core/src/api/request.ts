@@ -96,14 +96,14 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     fulfilled: (response) => {
       const { data: responseData } = response;
 
-      const { code, msg } = responseData;
+      const { code } = responseData;
       if (code !== undefined && code !== 0) {
-        message.error(msg);
+        // 服务端错误恒为 4xx/5xx；2xx 带非 0 业务码属于异常响应，
+        // 交给错误拦截器提示并 reject，避免调用方把错误当成功继续执行。
+        throw Object.assign({}, response, { response });
       }
 
       return responseData;
-
-      throw Object.assign({}, response, { response });
     },
   });
 
