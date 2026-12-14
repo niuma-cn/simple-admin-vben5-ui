@@ -21,6 +21,8 @@ export interface UndertakeInfo {
   undertakeEmployee: string;
   undertakeUserId: number | string;
   updateTime: string;
+  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
+  version: number;
 }
 
 /** 承接列表参数（页码 + 扁平筛选）；productIds 是逗号分隔的商品 ID。 */
@@ -94,10 +96,10 @@ export const createUndertake = (data: UndertakeSaveReq) => {
   return requestClient.post<ScrmBaseResp<UndertakeInfo>>(UNDERTAKES_URL, data);
 };
 
-/** 局部更新：只提交需要变更的字段。 */
+/** 整表单更新 + 乐观锁：version 为打开表单时读到的版本号，冲突返回 409。 */
 export const updateUndertake = (
   id: string,
-  data: Partial<UndertakeSaveReq>,
+  data: UndertakeSaveReq & { version: number },
 ) => {
   return requestClient.request<ScrmBaseResp<UndertakeInfo>>(
     `${UNDERTAKES_URL}/${id}`,

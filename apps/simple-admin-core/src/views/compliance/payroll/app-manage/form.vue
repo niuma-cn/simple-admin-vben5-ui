@@ -101,10 +101,16 @@ async function onSubmit(values: Record<string, any>) {
   };
 
   if (isUpdate.value) {
-    const result = await updatePayrollApp(
-      payrollAppId(record.value.id),
-      payload,
-    );
+    const version = record.value.version ?? 0;
+    if (version < 1) {
+      message.error('记录版本缺失，请刷新列表后重试');
+      return;
+    }
+
+    const result = await updatePayrollApp(payrollAppId(record.value.id), {
+      ...payload,
+      version,
+    });
     if (result.code === 0) {
       message.success(result.msg);
     }

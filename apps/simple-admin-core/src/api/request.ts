@@ -149,6 +149,11 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
             errMessage = $t('sys.api.errMsg404');
             break;
           }
+          // 409: 乐观锁冲突等，服务端 msg 已是可直接展示的提示
+          case 409: {
+            errMessage = responseData?.msg || $t('sys.api.errMsg409');
+            break;
+          }
           case 405: {
             errMessage = $t('sys.api.errMsg405');
             break;

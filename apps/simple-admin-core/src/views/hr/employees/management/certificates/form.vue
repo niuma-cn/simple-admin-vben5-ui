@@ -147,8 +147,17 @@ async function onSubmit(values: Record<string, any>) {
     userAccount: values.userAccount,
   };
 
+  const version = record.value.version ?? 0;
+  if (isUpdate.value && version < 1) {
+    message.error('记录版本缺失，请刷新列表后重试');
+    return;
+  }
+
   const result = isUpdate.value
-    ? await updateCertificate(certificateId(record.value.id), payload)
+    ? await updateCertificate(certificateId(record.value.id), {
+        ...payload,
+        version,
+      })
     : await createCertificate(payload);
   if (result.code === 0) {
     message.success(result.msg);

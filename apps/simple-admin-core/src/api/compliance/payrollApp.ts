@@ -12,6 +12,8 @@ export interface PayrollApp {
   enabled: boolean;
   id: string;
   updateTime: string;
+  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
+  version: number;
 }
 
 /** 应用列表参数（页码 + 扁平筛选）。 */
@@ -46,13 +48,15 @@ export interface PayrollAppCreateResp {
   payrollApp: PayrollApp;
 }
 
+/** 整表单更新载荷：全部可编辑字段 + 打开表单时读到的 version。 */
 export interface PayrollAppUpdateReq {
-  appName?: string;
-  authGranularity?: string;
-  callbackUrl?: string;
-  contactName?: string;
-  deptName?: string;
-  enabled?: boolean;
+  appName: string;
+  authGranularity: string;
+  callbackUrl: string;
+  contactName: string;
+  deptName: string;
+  enabled: boolean;
+  version: number;
 }
 
 export interface PayrollAppResetSecretResp {
@@ -83,7 +87,7 @@ export const createPayrollApp = (data: PayrollAppCreateReq) => {
   );
 };
 
-/** 局部更新：只提交需要变更的字段。 */
+/** 整表单更新 + 乐观锁：version 不匹配返回 409。 */
 export const updatePayrollApp = (
   id: string,
   data: PayrollAppUpdateReq,

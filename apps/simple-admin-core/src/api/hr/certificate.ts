@@ -18,6 +18,8 @@ export interface Certificate {
   createTime: string;
   updateTime: string;
   code: number;
+  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
+  version: number;
 }
 
 /** 证书列表参数（页码 + 扁平筛选）。 */
@@ -86,8 +88,11 @@ export const createCertificate = (data: CertificateSaveReq) => {
   return requestClient.post<HrBaseResp<Certificate>>(CERTIFICATES_URL, data);
 };
 
-/** 局部更新证书：只提交需要变更的字段。 */
-export const updateCertificate = (id: string, data: Partial<CertificateSaveReq>) => {
+/** 整表单更新 + 乐观锁：version 为打开表单时读到的版本号，冲突返回 409。 */
+export const updateCertificate = (
+  id: string,
+  data: CertificateSaveReq & { version: number },
+) => {
   return requestClient.request<HrBaseResp<Certificate>>(
     `${CERTIFICATES_URL}/${id}`,
     { data, method: 'PATCH' },

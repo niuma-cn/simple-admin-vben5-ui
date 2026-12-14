@@ -16,6 +16,8 @@ export interface Mcn {
   settlementAmount: number;
   updateTime: string;
   updaterName: string;
+  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
+  version: number;
 }
 
 export interface McnSummary {
@@ -72,8 +74,11 @@ export const createMcn = (data: McnSaveReq) => {
   return requestClient.post<TrafficBaseResp<Mcn>>(MCNS_URL, data);
 };
 
-/** 局部更新：只提交需要变更的字段。 */
-export const updateMcn = (id: string, data: Partial<McnSaveReq>) => {
+/** 整表单更新 + 乐观锁：version 为打开表单时读到的版本号，冲突返回 409。 */
+export const updateMcn = (
+  id: string,
+  data: McnSaveReq & { version: number },
+) => {
   return requestClient.request<TrafficBaseResp<Mcn>>(`${MCNS_URL}/${id}`, {
     data,
     method: 'PATCH',

@@ -13,6 +13,7 @@
     "errMsg404": "Network request error, the resource was not found!",
     "errMsg405": "Network request error, request method not allowed!",
     "errMsg408": "Network request timed out!",
+    "errMsg409": "The data has been modified by others, please refresh and try again!",
     "errMsg500": "Server error, please contact the administrator!",
     "errMsg501": "The network is not implemented!",
     "errMsg502": "Network Error!",

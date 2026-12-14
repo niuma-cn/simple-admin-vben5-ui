@@ -97,8 +97,14 @@ async function onSubmit(values: Record<string, any>) {
     startTime: values.startTime,
   };
 
+  const version = record.value.version ?? 0;
+  if (isUpdate.value && version < 1) {
+    message.error('请假单版本缺失，请刷新列表后重试');
+    return;
+  }
+
   const result = isUpdate.value
-    ? await updateLeave(leaveId(record.value.id), payload)
+    ? await updateLeave(leaveId(record.value.id), { ...payload, version })
     : await createLeave(payload);
   if (result.code === 0) {
     message.success(result.msg);

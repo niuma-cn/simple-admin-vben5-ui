@@ -128,8 +128,14 @@ async function onSubmit(values: Record<string, any>) {
     cooperationStatus: values.cooperationStatus,
   };
 
+  const version = record.value.version ?? 0;
+  if (isUpdate.value && version < 1) {
+    message.error('记录版本缺失，请刷新列表后重试');
+    return;
+  }
+
   const result = isUpdate.value
-    ? await updateMcn(mcnId(record.value.id), payload)
+    ? await updateMcn(mcnId(record.value.id), { ...payload, version })
     : await createMcn(payload);
   if (result.code === 0) {
     message.success(result.msg);
