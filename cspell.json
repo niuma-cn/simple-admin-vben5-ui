@@ -88,6 +88,7 @@
     "**/dist/**",
     "**/icons/**",
     "**/node_modules/**",
-    "pnpm-lock.yaml"
+    "pnpm-lock.yaml",
+    "apps/simple-admin-core/src/api/generated/**"
   ]
 }

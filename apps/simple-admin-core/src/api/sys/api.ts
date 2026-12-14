@@ -1,13 +1,18 @@
-import {
-  type BaseDataResp,
-  type BaseIDReq,
-  type BaseIDsReq,
-  type BaseListReq,
-  type BaseResp,
-} from '#/api/model/baseModel';
-import { requestClient } from '#/api/request';
+import type { ApiInfo, ApiListResp } from './model/apiModel';
 
-import { type ApiInfo, type ApiListResp } from './model/apiModel';
+import type {
+  PlatformApiDeleteReq as GenPlatformApiDeleteReq,
+  PlatformApiListReq as GenPlatformApiListReq,
+} from '#/api/generated/coreComponents';
+import type {
+  BaseDataResp,
+  BaseIDReq,
+  BaseIDsReq,
+  BaseListReq,
+  BaseResp,
+} from '#/api/model/baseModel';
+
+import { requestClient } from '#/api/request';
 
 enum Api {
   CreateApi = '/sys-api/api/create',
@@ -21,13 +26,10 @@ enum Api {
   UpdateApi = '/sys-api/api/update',
 }
 
-export interface PlatformApiListReq extends BaseListReq {
-  systemId: number;
-}
+// 平台接口管理请求体；类型真源是 service/core/api/core.api。
+export type PlatformApiListReq = GenPlatformApiListReq;
 
-export interface PlatformApiDeleteReq extends BaseIDsReq {
-  systemId: number;
-}
+export type PlatformApiDeleteReq = GenPlatformApiDeleteReq;
 
 /**
  * @description: Get api list

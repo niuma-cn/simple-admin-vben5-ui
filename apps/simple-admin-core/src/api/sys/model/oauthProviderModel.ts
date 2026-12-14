@@ -1,24 +1,15 @@
-import { type BaseDataResp, type BaseListResp } from '#/api/model/baseModel';
+import type {
+  OauthLoginReq as GenOauthLoginReq,
+  OauthProviderInfo as GenOauthProviderInfo,
+  RedirectResp as GenRedirectResp,
+} from '#/api/generated/coreComponents';
+import type { BaseDataResp, BaseListResp } from '#/api/model/baseModel';
 
-/**
- *  @description: OauthProvider info response
- */
-export interface OauthProviderInfo {
-  id?: number;
-  createdAt?: number;
-  updatedAt?: number;
-  name?: string;
-  clientId?: string;
-  clientSecret?: string;
-  redirectUrl?: string;
-  scopes?: string;
-  authUrl?: string;
-  tokenUrl?: string;
-  authStyle?: number;
-  infoUrl?: string;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 生成类型里 version 可选、视图按必填消费（更新时原样回传），交叉收窄回必填。
+export type OauthProviderInfo = GenOauthProviderInfo & {
   version: number;
-}
+};
 
 /**
  *  @description: OauthProvider list response
@@ -30,18 +21,13 @@ export type OauthProviderListResp = BaseListResp<OauthProviderInfo>;
  *  author: Ryan Su
  *  @description: Oauth log in request parameters
  */
-export interface OauthLoginReq {
-  state: string;
-  provider: string;
-}
+export type OauthLoginReq = GenOauthLoginReq;
 
 /**
  *  author: Ryan Su
  *  @description: redirect information
  */
-export interface RedirectInfo {
-  URL: string;
-}
+export type RedirectInfo = GenRedirectResp;
 
 /**
  *  author: Ryan Su

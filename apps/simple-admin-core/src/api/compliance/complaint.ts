@@ -1,50 +1,30 @@
+import type {
+  ComplaintInfo,
+  ComplaintListReqParams,
+  ComplaintListResp as ComplaintListRespGen,
+} from '#/api/generated/complianceComponents';
+
 import { requestClient } from '#/api/request';
 
+// 类型真源是 service/compliance/api/compliance.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
 /** 合规投诉资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
-export interface ComplianceComplaint {
-  age: number;
-  clientAccount: string;
-  clientName: string;
-  complaintCategory: number;
-  complaintDate: string;
-  completedTime: string;
-  content: string;
-  contractAmount: number;
-  gender: number;
-  id: string;
-  processResult: number;
-  processTime: string;
-  progress: number;
-  reason: number;
-  refundAmount: number;
-  remark: string;
-  submitChannel: number;
+// 契约 thirdPartyFlag 是 *int64（可空），生成类型写成了 number，这里补回 null。
+export type ComplianceComplaint = Omit<ComplaintInfo, 'thirdPartyFlag'> & {
   thirdPartyFlag: null | number;
-  violationCircumstance: number;
-  violationStage: number;
-}
+};
 
 /** 投诉列表参数（页码 + 扁平筛选）。 */
-export interface ComplaintListReq {
-  page?: number;
-  pageSize?: number;
-  clientName?: string;
-  clientAccount?: string;
-  processResult?: number;
-  submitChannel?: number;
-  orderNo?: string;
-  /** 业务人员 ID：雪花 ID 用字符串传递，避免 JS 精度丢失。 */
+// 业务人员 ID 用 string 传雪花 ID，生成类型是 number，这里覆盖回 string。
+export type ComplaintListReq = Omit<ComplaintListReqParams, 'employeeId'> & {
   employeeId?: string;
-  deptName?: string;
-  requestDateStart?: string;
-  requestDateEnd?: string;
-}
+};
 
-export interface ComplaintListResp {
+export type ComplaintListResp = Omit<ComplaintListRespGen, 'data'> & {
   data: ComplianceComplaint[];
-  total: number;
-}
+};
 
+// 手写：泛型响应包装，生成文件无对应类型。
 interface ComplianceBaseResp<T> {
   code: number;
   data: T;

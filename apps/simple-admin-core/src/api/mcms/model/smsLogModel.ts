@@ -1,21 +1,11 @@
-import { type BaseListResp } from '../../model/baseModel';
+import type {
+  SmsLogInfo as GenSmsLogInfo,
+  SmsLogListResp as GenSmsLogListResp,
+} from '#/api/generated/coreComponents';
 
-/**
- *  @description: SmsLog info response
- */
-export interface SmsLogInfo {
-  id?: string;
-  createdAt?: number;
-  updatedAt?: number;
-  phoneNumber?: string;
-  content?: string;
-  sendStatus?: number;
-  provider?: string;
-  version: number;
-}
+// 类型真源是 service/core/api/desc/core/mcms.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+/** version 必填：更新走乐观锁，需回传列表行里的 version。 */
+export type SmsLogInfo = GenSmsLogInfo & { version: number };
 
-/**
- *  @description: SmsLog list response
- */
-
-export type SmsLogListResp = BaseListResp<SmsLogInfo>;
+export type SmsLogListResp = GenSmsLogListResp;

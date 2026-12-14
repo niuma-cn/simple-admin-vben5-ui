@@ -1,27 +1,9 @@
-import { type BaseListResp } from '../../model/baseModel';
+import type {
+  MemberInfo as GenMemberInfo,
+  MemberListResp as GenMemberListResp,
+} from '#/api/generated/memberComponents';
 
-/**
- *  @description: Member info response
- */
-export interface MemberInfo {
-  id?: string;
-  createdAt?: number;
-  updatedAt?: number;
-  status?: number;
-  username?: string;
-  password?: string;
-  nickname?: string;
-  rankId?: number;
-  mobile?: string;
-  email?: string;
-  avatar?: string;
-  expiredAt?: number;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
-  version: number;
-}
-
-/**
- *  @description: Member list response
- */
-
-export type MemberListResp = BaseListResp<MemberInfo>;
+// 类型真源是 service/member/api/desc/member/member.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+export type MemberInfo = GenMemberInfo;
+export type MemberListResp = GenMemberListResp;

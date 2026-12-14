@@ -1,68 +1,38 @@
+import type {
+  PayrollAppCreateReq as PayrollAppCreateReqGen,
+  PayrollAppCreateResp as PayrollAppCreateRespGen,
+  PayrollAppInfo,
+  PayrollAppListReqParams,
+  PayrollAppListResp as PayrollAppListRespGen,
+  PayrollAppResetSecretResp as PayrollAppResetSecretRespGen,
+  PayrollAppUpdateReq as PayrollAppUpdateReqGen,
+} from '#/api/generated/complianceComponents';
+
 import { requestClient } from '#/api/request';
 
+// 类型真源是 service/compliance/api/compliance.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
 /** 薪酬应用资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
-export interface PayrollApp {
-  appId: string;
-  appName: string;
-  authGranularity: string;
-  callbackUrl: string;
-  contactName: string;
-  createTime: string;
-  deptName: string;
-  enabled: boolean;
-  id: string;
-  updateTime: string;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
-  version: number;
-}
+export type PayrollApp = PayrollAppInfo;
 
 /** 应用列表参数（页码 + 扁平筛选）。 */
-export interface PayrollAppListReq {
-  page?: number;
-  pageSize?: number;
-  appId?: string;
-  appName?: string;
-  deptName?: string;
-  authGranularity?: string;
-  enabled?: boolean;
-  sortField?: string;
+// 契约 sortOrder 限定 oneof=asc desc，生成类型退化成 string，这里收窄回字面量。
+export type PayrollAppListReq = PayrollAppListReqParams & {
   sortOrder?: 'asc' | 'desc';
-}
+};
 
-export interface PayrollAppListResp {
-  data: PayrollApp[];
-  total: number;
-}
+export type PayrollAppListResp = PayrollAppListRespGen;
 
-export interface PayrollAppCreateReq {
-  appName: string;
-  authGranularity: string;
-  callbackUrl: string;
-  contactName: string;
-  deptName: string;
-  enabled?: boolean;
-}
+export type PayrollAppCreateReq = PayrollAppCreateReqGen;
 
-export interface PayrollAppCreateResp {
-  appSecret: string;
-  payrollApp: PayrollApp;
-}
+export type PayrollAppCreateResp = PayrollAppCreateRespGen;
 
 /** 整表单更新载荷：全部可编辑字段 + 打开表单时读到的 version。 */
-export interface PayrollAppUpdateReq {
-  appName: string;
-  authGranularity: string;
-  callbackUrl: string;
-  contactName: string;
-  deptName: string;
-  enabled: boolean;
-  version: number;
-}
+export type PayrollAppUpdateReq = PayrollAppUpdateReqGen;
 
-export interface PayrollAppResetSecretResp {
-  appSecret: string;
-}
+export type PayrollAppResetSecretResp = PayrollAppResetSecretRespGen;
 
+// 手写：泛型响应包装，生成文件无对应类型。
 interface ComplianceBaseResp<T> {
   code: number;
   data: T;

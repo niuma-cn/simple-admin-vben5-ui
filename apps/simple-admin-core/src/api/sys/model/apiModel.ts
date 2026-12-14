@@ -1,24 +1,17 @@
-import { type BaseListResp } from '../../model/baseModel';
+import type { BaseListResp } from '../../model/baseModel';
 
-/**
- *  @description: Api info response
- */
-export interface ApiInfo {
-  id?: number;
-  createdAt?: number;
-  updatedAt?: number;
-  trans?: string;
-  path: string;
-  description?: string;
+import type { ApiInfo as GenApiInfo } from '#/api/generated/coreComponents';
+
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 生成类型里这些字段可选，视图层按必填消费，故交叉收窄回必填。
+export type ApiInfo = GenApiInfo & {
   group: string;
-  method: string;
   isRequired: boolean;
+  method: string;
+  path: string;
   serviceName: string;
-  /** 接口归属系统（平台跨系统管理用） */
-  systemId?: number;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
   version: number;
-}
+};
 
 /**
  *  @description: Api list response

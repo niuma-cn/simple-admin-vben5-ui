@@ -1,20 +1,12 @@
 import type { BaseListResp } from '../../model/baseModel';
 
-/**
- *  @description: Dictionary info response
- */
-export interface DictionaryInfo {
-  id?: number;
-  createdAt?: number;
-  updatedAt?: number;
-  title?: string;
-  name?: string;
-  status?: number;
-  desc?: string;
-  isPublic?: boolean;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
+import type { DictionaryInfo as GenDictionaryInfo } from '#/api/generated/coreComponents';
+
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 生成类型里 version 可选，视图层按必填消费，故交叉收窄回必填。
+export type DictionaryInfo = GenDictionaryInfo & {
   version: number;
-}
+};
 
 /**
  *  @description: Dictionary list response

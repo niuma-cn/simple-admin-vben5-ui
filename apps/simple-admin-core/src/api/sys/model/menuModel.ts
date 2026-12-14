@@ -1,8 +1,14 @@
-import type { RouteRecordStringComponent } from '@vben-core/typings';
 import type { RouteMeta } from 'vue-router';
+
+import type { RouteRecordStringComponent } from '@vben-core/typings';
 
 import type { BaseListResp } from '../../model/baseModel';
 
+import type { MenuInfoPlain as GenMenuInfoPlain } from '#/api/generated/coreComponents';
+
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+
+// 手写：纯前端路由视图模型（RouteMeta / component 为组件对象），生成文件无对应类型。
 export interface RouteItem {
   id?: number;
   parentId?: number;
@@ -21,43 +27,16 @@ export interface RouteItem {
  *  author: ryan
  *  @description: Get menu by page
  */
+// 手写：前端分页视图模型（RouteItem[]），生成文件无对应类型。
 export interface MenuPageResp {
   total: number;
   data: RouteItem[];
 }
 
-export interface MenuInfoPlain {
-  id?: number;
-  // 归属系统（平台菜单管理 /platform/menu/* 消费；列表响应回带）
-  systemId?: number;
-  type?: number;
-  trans?: string;
-  parentId?: number;
-  path?: string;
-  name?: string;
-  redirect?: string;
-  component?: string;
-  sort?: number;
-  disabled?: boolean;
-  createdAt?: number;
-  updatedAt?: number;
-  title?: string;
-  icon?: string;
-  hideMenu?: boolean;
-  hideBreadcrumb?: boolean;
-  ignoreKeepAlive?: boolean;
-  hideTab?: boolean;
-  frameSrc?: string;
-  carryParam?: boolean;
-  hideChildrenInMenu?: boolean;
-  affix?: boolean;
-  dynamicLevel?: number;
-  realPath?: string;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
+// 生成类型里 version 可选，视图层按必填消费，故交叉收窄回必填。
+export type MenuInfoPlain = GenMenuInfoPlain & {
   version: number;
-  serviceName?: string;
-  permission?: string;
-}
+};
 
 /**
  *  author: ryan
@@ -68,4 +47,5 @@ export type MenuPlainListResp = BaseListResp<MenuInfoPlain>;
 /**
  * @description: Get menu return value
  */
+// 手写：响应被直接当 vben 路由记录消费（access.ts 会改写 meta/type），与生成的 MenuRoute 结构不同。
 export type RoleMenuResp = BaseListResp<RouteRecordStringComponent>;

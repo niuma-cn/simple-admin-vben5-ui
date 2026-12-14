@@ -1,12 +1,13 @@
-export interface CaptchaResp {
-  captchaId: string;
-  imgPath: string;
-}
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
 
-export interface GetEmailCaptchaReq {
-  email: string;
-}
+import type {
+  CaptchaResp as GenCaptchaResp,
+  SendEmailCaptchaReq,
+  SendSmsCaptchaReq,
+} from '#/api/generated/coreComponents';
 
-export interface GetSmsCaptchaReq {
-  phoneNumber: string;
-}
+export type CaptchaResp = GenCaptchaResp;
+
+export type GetEmailCaptchaReq = SendEmailCaptchaReq;
+
+export type GetSmsCaptchaReq = SendSmsCaptchaReq;

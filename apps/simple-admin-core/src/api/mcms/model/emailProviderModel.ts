@@ -1,27 +1,11 @@
-import { type BaseListResp } from '../../model/baseModel';
+import type {
+  EmailProviderInfo as GenEmailProviderInfo,
+  EmailProviderListResp as GenEmailProviderListResp,
+} from '#/api/generated/coreComponents';
 
-/**
- *  @description: EmailProvider info response
- */
-export interface EmailProviderInfo {
-  id?: number;
-  createdAt?: number;
-  updatedAt?: number;
-  name?: string;
-  authType?: number;
-  emailAddr?: string;
-  password?: string;
-  hostName?: string;
-  identify?: string;
-  secret?: string;
-  port?: number;
-  tls?: boolean;
-  isDefault?: boolean;
-  version: number;
-}
+// 类型真源是 service/core/api/desc/core/mcms.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+/** version 必填：更新走乐观锁，需回传列表行里的 version。 */
+export type EmailProviderInfo = GenEmailProviderInfo & { version: number };
 
-/**
- *  @description: EmailProvider list response
- */
-
-export type EmailProviderListResp = BaseListResp<EmailProviderInfo>;
+export type EmailProviderListResp = GenEmailProviderListResp;

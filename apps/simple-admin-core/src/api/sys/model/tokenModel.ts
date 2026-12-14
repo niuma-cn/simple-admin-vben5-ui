@@ -1,23 +1,12 @@
-import { type BaseListResp } from '../../model/baseModel';
+import type { BaseListResp } from '../../model/baseModel';
 
-/**
- *  @description: Token info response
- */
-export interface TokenInfo {
-  id?: string;
-  createdAt?: number;
-  updatedAt?: number;
-  status?: number;
-  uuid?: string;
-  token?: string;
-  source?: string;
-  expiredAt?: number;
-  username?: string;
-  // 签发时的语境系统 id（多系统方案 P7；列表按语境系统过滤）
-  systemId?: number;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
+import type { TokenInfo as GenTokenInfo } from '#/api/generated/coreComponents';
+
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 生成类型里 version 可选、视图按必填消费（更新时原样回传），交叉收窄回必填。
+export type TokenInfo = GenTokenInfo & {
   version: number;
-}
+};
 
 /**
  *  @description: Token list response

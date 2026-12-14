@@ -1,13 +1,12 @@
-import {
-  type BaseDataResp,
-  type BaseIDReq,
-  type BaseIDsReq,
-  type BaseListReq,
-  type BaseResp,
-} from '#/api/model/baseModel';
-import { requestClient } from '#/api/request';
+import type { RoleInfo, RoleListResp } from './model/roleModel';
 
-import { type RoleInfo, type RoleListResp } from './model/roleModel';
+import type {
+  PlatformRoleDeleteReq as GenPlatformRoleDeleteReq,
+  PlatformRoleListReq as GenPlatformRoleListReq,
+} from '#/api/generated/coreComponents';
+import type { BaseDataResp, BaseIDReq, BaseIDsReq, BaseListReq, BaseResp } from '#/api/model/baseModel';
+
+import { requestClient } from '#/api/request';
 
 enum Api {
   CreateRole = '/sys-api/role/create',
@@ -21,13 +20,9 @@ enum Api {
   UpdateRole = '/sys-api/role/update',
 }
 
-export interface PlatformRoleListReq extends BaseListReq {
-  systemId: number;
-}
+export type PlatformRoleListReq = GenPlatformRoleListReq;
 
-export interface PlatformRoleDeleteReq extends BaseIDsReq {
-  systemId: number;
-}
+export type PlatformRoleDeleteReq = GenPlatformRoleDeleteReq;
 
 /**
  * @description: Get role list

@@ -1,73 +1,25 @@
+import type {
+  CertificateCreateReq,
+  CertificateInfo,
+  CertificateListReqParams,
+  CertificateListResp as CertificateListRespGen,
+} from '#/api/generated/hrComponents';
+
 import { requestClient } from '#/api/request';
 
+// 类型真源是 service/hr/api/hr.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
 /** 证书资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
-export interface Certificate {
-  id: string;
-  employeeName: string;
-  userAccount: string;
-  employeeNo: string;
-  deptName: string;
-  positionName: string;
-  certificateNo: string;
-  certificateType: string;
-  passedSubjects: string;
-  status: number;
-  acquiredDate: string;
-  transferDate: string;
-  updaterName: string;
-  createTime: string;
-  updateTime: string;
-  code: number;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
-  version: number;
-}
+export type Certificate = CertificateInfo;
 
 /** 证书列表参数（页码 + 扁平筛选）。 */
-export interface CertificateListReq {
-  page?: number;
-  pageSize?: number;
-  name?: string;
-  userAccount?: string;
-  employeeNo?: string;
-  deptName?: string;
-  positionName?: string;
-  certificateNo?: string;
-  certificateType?: string;
-  passedSubjects?: string;
-  status?: number;
-  acquiredDateStart?: string;
-  acquiredDateEnd?: string;
-  transferDateStart?: string;
-  transferDateEnd?: string;
-  updaterName?: string;
-  createTimeStart?: string;
-  createTimeEnd?: string;
-  updateTimeStart?: string;
-  updateTimeEnd?: string;
-  sortField?: string;
-  sortOrder?: 'asc' | 'desc';
-}
+export type CertificateListReq = CertificateListReqParams;
 
-export interface CertificateListResp {
-  data: Certificate[];
-  total: number;
-}
+export type CertificateListResp = CertificateListRespGen;
 
-export interface CertificateSaveReq {
-  acquiredDate?: string;
-  certificateNo: string;
-  certificateType?: string;
-  code?: number;
-  deptName?: string;
-  employeeNo?: string;
-  employeeName: string;
-  passedSubjects?: string;
-  positionName?: string;
-  status?: number;
-  transferDate?: string;
-  userAccount?: string;
-}
+export type CertificateSaveReq = CertificateCreateReq;
 
+// 手写：泛型响应包装，生成文件无对应类型。
 interface HrBaseResp<T> {
   code: number;
   data: T;

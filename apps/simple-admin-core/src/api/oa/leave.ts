@@ -1,51 +1,19 @@
+import type {
+  LeaveCreateReq,
+  LeaveInfo,
+  LeaveListReqParams,
+  LeaveListResp,
+} from '#/api/generated/oaComponents';
+
 import { requestClient } from '#/api/request';
 
-/** OA 请假资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
-export interface OaLeave {
-  id: string;
-  requestNo: string;
-  applicantId: number;
-  applicantName: string;
-  deptName: string;
-  jobTitle: string;
-  leaveType: string;
-  startTime: string;
-  endTime: string;
-  durationMinutes: number;
-  reason: string;
-  status: number;
-  approverName: string;
-  createTime: string;
-  updateTime: string;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
-  version: number;
-}
-
-/** 请假列表参数（页码 + 扁平筛选）。 */
-export interface OaLeaveListReq {
-  page?: number;
-  pageSize?: number;
-  keyword?: string;
-  leaveType?: string;
-  status?: number;
-  startTime?: string;
-  endTime?: string;
-  sortField?: string;
-  sortOrder?: 'asc' | 'desc';
-}
-
-export interface OaLeaveListResp {
-  data: OaLeave[];
-  total: number;
-}
-
-/** 新增/编辑表单载荷。 */
-export interface OaLeaveSaveReq {
-  endTime: string;
-  leaveType: string;
-  reason: string;
-  startTime: string;
-}
+// 类型真源是 service/oa/api/oa.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+export type OaLeave = LeaveInfo;
+export type OaLeaveListReq = LeaveListReqParams;
+export type OaLeaveListResp = LeaveListResp;
+/** 新增/编辑表单载荷；更新时额外带 version（乐观锁）。 */
+export type OaLeaveSaveReq = LeaveCreateReq;
 
 interface OaBaseResp<T> {
   code: number;

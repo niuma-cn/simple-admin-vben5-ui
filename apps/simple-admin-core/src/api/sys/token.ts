@@ -1,13 +1,13 @@
-import {
-  type BaseDataResp,
-  type BaseListReq,
-  type BaseResp,
-  type BaseUUIDReq,
-  type BaseUUIDsReq,
-} from '#/api/model/baseModel';
-import { requestClient } from '#/api/request';
+import type { TokenInfo, TokenListResp } from './model/tokenModel';
 
-import { type TokenInfo, type TokenListResp } from './model/tokenModel';
+import type {
+  PlatformTokenDeleteReq as GenPlatformTokenDeleteReq,
+  PlatformTokenListReq as GenPlatformTokenListReq,
+  PlatformTokenUpdateReq as GenPlatformTokenUpdateReq,
+} from '#/api/generated/coreComponents';
+import type { BaseDataResp, BaseListReq, BaseResp, BaseUUIDReq, BaseUUIDsReq } from '#/api/model/baseModel';
+
+import { requestClient } from '#/api/request';
 
 enum Api {
   CreateToken = '/sys-api/token/create',
@@ -21,18 +21,11 @@ enum Api {
   UpdateToken = '/sys-api/token/update',
 }
 
-export interface PlatformTokenListReq extends BaseListReq {
-  systemId: number;
-}
+export type PlatformTokenListReq = GenPlatformTokenListReq;
 
-export interface PlatformTokenDeleteReq {
-  systemId: number;
-  ids: string[];
-}
+export type PlatformTokenDeleteReq = GenPlatformTokenDeleteReq;
 
-export interface PlatformTokenUpdateReq extends TokenInfo {
-  systemId: number;
-}
+export type PlatformTokenUpdateReq = GenPlatformTokenUpdateReq;
 
 /**
  * @description: Get token list

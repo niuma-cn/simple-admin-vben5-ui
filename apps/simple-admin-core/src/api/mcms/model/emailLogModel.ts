@@ -1,22 +1,11 @@
-import { type BaseListResp } from '../../model/baseModel';
+import type {
+  EmailLogInfo as GenEmailLogInfo,
+  EmailLogListResp as GenEmailLogListResp,
+} from '#/api/generated/coreComponents';
 
-/**
- *  @description: EmailLog info response
- */
-export interface EmailLogInfo {
-  id?: string;
-  createdAt?: number;
-  updatedAt?: number;
-  target?: string;
-  subject?: string;
-  content?: string;
-  sendStatus?: number;
-  provider?: string;
-  version: number;
-}
+// 类型真源是 service/core/api/desc/core/mcms.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+/** version 必填：更新走乐观锁，需回传列表行里的 version。 */
+export type EmailLogInfo = GenEmailLogInfo & { version: number };
 
-/**
- *  @description: EmailLog list response
- */
-
-export type EmailLogListResp = BaseListResp<EmailLogInfo>;
+export type EmailLogListResp = GenEmailLogListResp;

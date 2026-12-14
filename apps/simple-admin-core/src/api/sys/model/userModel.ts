@@ -1,28 +1,28 @@
+import type {
+  ChangePasswordReq as GenChangePasswordReq,
+  LoginByEmailReq as GenLoginByEmailReq,
+  LoginBySmsReq as GenLoginBySmsReq,
+  LoginReq as GenLoginReq,
+  LoginResp as GenLoginResp,
+  RegisterByEmailReq as GenRegisterByEmailReq,
+  RegisterBySmsReq as GenRegisterBySmsReq,
+  RegisterReq as GenRegisterReq,
+  ResetPasswordByEmailReq as GenResetPasswordByEmailReq,
+  ResetPasswordBySmsReq as GenResetPasswordBySmsReq,
+  SwitchSystemReq as GenSwitchSystemReq,
+  SystemBrief as GenSystemBrief,
+  UserInfo as GenUserInfo,
+  UserInfoResp as GenUserInfoResp,
+  UserProfileResp as GenUserProfileResp,
+} from '#/api/generated/coreComponents';
 import type { BaseListResp } from '#/api/model/baseModel';
 
-/**
- *  @description: User info response
- */
-export interface UserInfo {
-  id?: string;
-  createdAt?: number;
-  updatedAt?: number;
-  status?: number;
-  username?: string;
-  nickname?: string;
-  password?: string;
-  description?: string;
-  homePath?: string;
-  roleIds?: number[];
-  mobile?: string;
-  email?: string;
-  avatar?: string;
-  departmentId?: number;
-  positionIds?: number[];
-  expiredAt?: number;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
+// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 岗位多选字段契约为 positionId（与表单 fieldName 一致），手写的 positionIds 已废弃；
+// version 生成可选、视图按必填消费（更新时原样回传），交叉收窄回必填。
+export type UserInfo = GenUserInfo & {
   version: number;
-}
+};
 
 /**
  *  @description: User list response
@@ -30,150 +30,68 @@ export interface UserInfo {
 
 export type UserListResp = BaseListResp<UserInfo>;
 
-export interface UserProfile {
-  avatar: string;
-  nickname: string;
-  email: string;
-  mobile: string;
-}
+export type UserProfile = GenUserProfileResp;
 
-export interface ChangePasswordReq {
-  oldPassword: string;
-  newPassword: string;
-}
+export type ChangePasswordReq = GenChangePasswordReq;
 
 /**
  * @description: Login interface parameters
  */
-export interface LoginReq {
-  username: string;
-  password: string;
-  captcha: string;
-  captchaId: string;
-  // 目标系统编码（多系统方案 §4.4，可选：不传/空 = 默认系统）
-  systemCode?: string;
-}
+export type LoginReq = GenLoginReq;
 
 /**
  * @description: Login by email interface parameters
  */
-export interface LoginByEmailReq {
-  email: string;
-  captcha: string;
-}
+export type LoginByEmailReq = GenLoginByEmailReq;
 
 /**
  * @description: Login by sms interface parameters
  */
-export interface LoginBySmsReq {
-  phoneNumber: string;
-  captcha: string;
-}
+export type LoginBySmsReq = GenLoginBySmsReq;
 
 /**
  * @description: Register interface parameters
  */
-export interface RegisterReq {
-  username: string;
-  password: string;
-  email: string;
-  captcha: string;
-  captchaId: string;
-}
+export type RegisterReq = GenRegisterReq;
 
 /**
  * @description: Register by email interface parameters
  */
-export interface RegisterByEmailReq {
-  username: string;
-  password: string;
-  email: string;
-  captcha: string;
-}
+export type RegisterByEmailReq = GenRegisterByEmailReq;
 
 /**
  * @description: Register by sms interface parameters
  */
-export interface RegisterBySmsReq {
-  username: string;
-  password: string;
-  phoneNumber: string;
-  captcha: string;
-}
+export type RegisterBySmsReq = GenRegisterBySmsReq;
 
 /**
  * @description: System brief（多系统方案：登录/切换响应中的可进系统摘要）
  */
-export interface SystemBrief {
-  id: number;
-  code: string;
-  name: string;
-}
+export type SystemBrief = GenSystemBrief;
 
 /**
  * @description: Switch system request（多系统方案：POST /user/switch_system）
  */
-export interface SwitchSystemReq {
-  systemId: number;
-}
+export type SwitchSystemReq = GenSwitchSystemReq;
 
 /**
  * @description: Login interface return value
  */
-export interface LoginResp {
-  userId: number | string;
-  token: string;
-  expire?: number;
-  // 当前会话的语境系统 id（多系统方案 §4.4；旧后端无此字段）
-  systemId?: number;
-  // 当前用户可进入的全部启用系统（供顶栏切换器渲染）
-  systems?: SystemBrief[];
-}
+export type LoginResp = GenLoginResp;
 
 /**
  * @description: Get user information return value
  */
-export interface GetUserInfoModel {
-  // 用户id
-  userId: number | string;
-  // 用户名
-  username: string;
-  // 昵称
-  nickname: string;
-  // 头像
-  avatar: string;
-  // 介绍
-  desc?: string;
-  // 用户首页
-  homePath: string;
-  // 用户角色
-  roles?: string[];
-  // 用户角色名称
-  roleName: string[];
-  // 部门名称
-  departmentName?: string;
-  // 可进系统（多系统方案：api 层聚合 ListUserSystems；F5 后刷新切换器数据）
-  systems?: SystemBrief[];
-  // 真实名称
-  realName?: string;
-}
+export type GetUserInfoModel = GenUserInfoResp;
 
 /**
  * @description: Reset password by email request
  */
 
-export interface ResetByEmailInfo {
-  email: string;
-  captcha: string;
-  password: string;
-}
+export type ResetByEmailInfo = GenResetPasswordByEmailReq;
 
 /**
  * @description: Reset password by sms request
  */
 
-export interface ResetBySmsInfo {
-  phoneNumber: string;
-  captcha: string;
-  password: string;
-}
+export type ResetBySmsInfo = GenResetPasswordBySmsReq;

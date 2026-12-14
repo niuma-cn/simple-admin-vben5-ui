@@ -1,64 +1,27 @@
+import type {
+  CouponCreateReq,
+  CouponInfo,
+  CouponListReqParams,
+  CouponListResp as GenCouponListResp,
+} from '#/api/generated/orderComponents';
+
 import { requestClient } from '#/api/request';
 
+// 类型真源是 service/order/api/order.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
 /** 优惠券资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
-export interface Coupon {
-  amount: string;
-  claimedCount: number;
-  couponName: string;
-  couponNo: string;
-  createTime: string;
-  id: string;
-  orderPath: string;
-  status: number;
-  updateTime: string;
-  updaterName: string;
-  usableDepts: string[];
-  usableProducts: string;
-  usedCount: number;
-  validFrom: string;
-  validTo: string;
-  validity: number;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
-  version: number;
-}
+export type Coupon = CouponInfo;
 
 /** 优惠券列表参数（页码 + 扁平筛选）。 */
-export interface CouponListReq {
-  page?: number;
-  pageSize?: number;
-  keyword?: string;
-  couponNo?: string;
-  status?: number;
-  validity?: number;
-  validFrom?: string;
-  validTo?: string;
-  amount?: string;
-  updaterName?: string;
-  createTimeStart?: string;
-  createTimeEnd?: string;
-  updateTimeStart?: string;
-  updateTimeEnd?: string;
-  sortField?: string;
+export type CouponListReq = CouponListReqParams & {
   sortOrder?: 'asc' | 'desc';
-}
+};
 
-export interface CouponListResp {
-  data: Coupon[];
-  total: number;
-}
+export type CouponListResp = GenCouponListResp;
 
-export interface CouponSaveReq {
-  amount: string;
-  couponName: string;
-  orderPath: string;
-  status?: number;
-  usableDepts?: string[];
-  usableProducts?: string;
-  validFrom: string;
-  validTo: string;
-  validity?: number;
-}
+export type CouponSaveReq = CouponCreateReq;
 
+// 手写：泛型响应包装，生成文件无对应类型。
 interface OrderBaseResp<T> {
   code: number;
   data: T;

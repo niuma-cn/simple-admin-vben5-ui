@@ -1,15 +1,16 @@
-import {
-  type BaseDataResp,
-  type BaseIDReq,
-  type BaseResp,
-} from '#/api/model/baseModel';
-import { requestClient } from '#/api/request';
-
-import {
-  type MenuInfoPlain,
-  type MenuPlainListResp,
-  type RoleMenuResp,
+import type {
+  MenuInfoPlain,
+  MenuPlainListResp,
+  RoleMenuResp,
 } from './model/menuModel';
+
+import type {
+  PlatformMenuDeleteReq as GenPlatformMenuDeleteReq,
+  PlatformMenuListReq as GenPlatformMenuListReq,
+} from '#/api/generated/coreComponents';
+import type { BaseDataResp, BaseIDReq, BaseResp } from '#/api/model/baseModel';
+
+import { requestClient } from '#/api/request';
 
 enum Api {
   CreateMenu = '/sys-api/menu/create',
@@ -76,15 +77,10 @@ export const getMenuById = (params: BaseIDReq) => {
 // 子系统超管调用 → 109904。菜单即代码（deploy/seed.sql 为权威）：平台编辑属热修，
 // 落库后需回写 seed。
 
-export interface PlatformMenuListReq {
-  systemId: number;
-}
+// 平台菜单管理请求体；类型真源是 service/core/api/core.api。
+export type PlatformMenuListReq = GenPlatformMenuListReq;
 
-export interface PlatformMenuDeleteReq {
-  systemId: number;
-  id: number;
-  force?: boolean;
-}
+export type PlatformMenuDeleteReq = GenPlatformMenuDeleteReq;
 
 export const getPlatformMenuList = (params: PlatformMenuListReq) => {
   return requestClient.post<BaseDataResp<MenuPlainListResp>>(

@@ -1,60 +1,29 @@
+import type {
+  McnListResp as GenMcnListResp,
+  McnSummary as GenMcnSummary,
+  McnCreateReq,
+  McnInfo,
+  McnListReqParams,
+} from '#/api/generated/trafficComponents';
+
 import { requestClient } from '#/api/request';
 
-/** MCN 资源；id 为雪花 ID 字符串，避免 JS 精度丢失。 */
-export interface Mcn {
-  businessUnit: string;
-  code: number;
-  cooperationStatus: number;
-  createTime: string;
-  dealAmount: number;
-  efficiencyRate: number;
-  id: string;
-  mcnName: string;
-  mcnType: string;
-  mediaAccount: string;
-  monthlyValidLeads: number;
-  settlementAmount: number;
-  updateTime: string;
-  updaterName: string;
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
-  version: number;
-}
+// 类型真源是 service/traffic/api/desc/traffic/mcn.api：改字段只需改契约再 `pnpm run gen:api-ts`。
+// 这里的别名保留既有导出名，视图层无需改动。
+/** MCN 资源；id 在契约里标了 `json:"id,string"`，前端拿到的是雪花 ID 字符串。 */
+export type Mcn = McnInfo;
 
-export interface McnSummary {
-  cooperatingCount: number;
-  monthlyLeadCount: number;
-  monthlySettlementAmount: number;
-}
+export type McnSummary = GenMcnSummary;
 
-/** MCN 列表参数（页码 + 扁平筛选）。 */
-export interface McnListReq {
-  page?: number;
-  pageSize?: number;
-  mcnName?: string;
-  status?: number;
-  businessUnit?: string;
-  sortField?: string;
+/** MCN 列表参数（页码 + 扁平筛选）；契约限定 sortOrder 只能是 asc/desc，收窄回联合类型。 */
+export type McnListReq = McnListReqParams & {
   sortOrder?: 'asc' | 'desc';
-}
+};
 
-export interface McnListResp {
-  data: Mcn[];
-  summary: McnSummary;
-  total: number;
-}
+export type McnListResp = GenMcnListResp;
 
-export interface McnSaveReq {
-  businessUnit?: string;
-  code?: number;
-  cooperationStatus?: number;
-  dealAmount?: number;
-  efficiencyRate?: number;
-  mcnName: string;
-  mcnType?: string;
-  mediaAccount?: string;
-  monthlyValidLeads?: number;
-  settlementAmount?: number;
-}
+/** 新增/编辑表单载荷；更新时由调用点额外拼上 version（乐观锁，冲突返回 409）。 */
+export type McnSaveReq = McnCreateReq;
 
 interface TrafficBaseResp<T> {
   code: number;
