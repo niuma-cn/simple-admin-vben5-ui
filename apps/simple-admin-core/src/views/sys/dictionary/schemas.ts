@@ -37,8 +37,11 @@ export const tableColumns: VxeGridProps = {
                 isPublic: newStatus,
                 version: e.row.version,
               }).then(
-                () => {
+                (result) => {
+                  if (result.code !== 0) return;
                   e.row.isPublic = newStatus;
+                  // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。
+                  e.row.version = (e.row.version ?? 0) + 1;
                 },
               );
             },
@@ -58,8 +61,11 @@ export const tableColumns: VxeGridProps = {
                 id: e.row.id,
                 status: newStatus,
                 version: e.row.version,
-              }).then(() => {
+              }).then((result) => {
+                if (result.code !== 0) return;
                 e.row.status = newStatus;
+                // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。
+                e.row.version = (e.row.version ?? 0) + 1;
               });
             },
           }),
@@ -191,8 +197,11 @@ export const detailTableColumns: VxeGridProps<DictionaryDetailInfo> = {
                 status: newStatus,
                 version: e.row.version,
               }).then(
-                () => {
+                (result) => {
+                  if (result.code !== 0) return;
                   e.row.status = newStatus;
+                  // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。
+                  e.row.version = (e.row.version ?? 0) + 1;
                 },
               );
             },

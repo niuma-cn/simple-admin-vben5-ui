@@ -13,7 +13,7 @@ export interface DictionaryInfo {
   desc?: string;
   isPublic?: boolean;
   /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409。 */
-  version?: number;
+  version: number;
 }
 
 /**

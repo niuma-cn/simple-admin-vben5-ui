@@ -154,6 +154,7 @@ function insertRowEvent() {
     createdAt: Date.now(),
     status: 1,
     dictionaryId: dictionaryId.value,
+    version: 0,
   };
   gridApi.grid?.insertAt(newRow, -1);
   gridApi.grid?.setEditRow(newRow);

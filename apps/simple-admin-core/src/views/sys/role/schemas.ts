@@ -40,8 +40,11 @@ export const tableColumns: VxeGridProps = {
                 status: newStatus,
                 systemId: e.row.systemId,
                 version: e.row.version,
-              }).then(() => {
+              }).then((result) => {
+                if (result.code !== 0) return;
                 e.row.status = newStatus;
+                // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。
+                e.row.version = (e.row.version ?? 0) + 1;
               });
             },
           }),

@@ -8,7 +8,7 @@ export interface TaskLogInfo {
   startedAt?: number;
   finishedAt?: number;
   result?: number;
-  version?: number;
+  version: number;
 }
 
 /**

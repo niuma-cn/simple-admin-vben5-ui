@@ -12,7 +12,7 @@ export interface SmsProviderInfo {
   secretKey?: string;
   region?: string;
   isDefault?: boolean;
-  version?: number;
+  version: number;
 }
 
 /**

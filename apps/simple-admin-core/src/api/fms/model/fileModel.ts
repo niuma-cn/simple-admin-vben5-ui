@@ -13,8 +13,8 @@ export interface fileInfo {
   path: string;
   publicPath: string;
   tagIds: number[];
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409；缺省按 0（不校验）处理。 */
-  version?: number;
+  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409；更新时必须回传，服务端不匹配返回 409。 */
+  version: number;
 }
 
 /**
@@ -41,8 +41,8 @@ export interface updateFileInfoReq {
   id: string;
   name: string;
   tagIds: number[];
-  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409；缺省按 0（不校验）处理。 */
-  version?: number;
+  /** 乐观锁版本号：更新时原样回传，服务端不匹配返回 409；更新时必须回传，服务端不匹配返回 409。 */
+  version: number;
 }
 
 /**
