@@ -1,4 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { ConfigurationUpdateReq } from '#/api/generated/coreComponents';
 
 import { h } from 'vue';
 
@@ -41,18 +42,23 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.state,
             onClick: () => {
               const newStatus = !e.row.state;
-              updateConfiguration({
+              const payload: ConfigurationUpdateReq = {
                 id: e.row.id,
                 state: newStatus,
+                sort: e.row.sort ?? 0,
+                name: e.row.name ?? '',
+                key: e.row.key ?? '',
+                value: e.row.value ?? '',
+                category: e.row.category ?? '',
+                remark: e.row.remark ?? '',
                 version: e.row.version,
-              }).then(
-                (result) => {
-                  if (result.code !== 0) return;
-                  e.row.state = newStatus;
-                  // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。
-                  e.row.version = (e.row.version ?? 0) + 1;
-                },
-              );
+              };
+              updateConfiguration(payload).then((result) => {
+                if (result.code !== 0) return;
+                e.row.state = newStatus;
+                // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。
+                e.row.version = (e.row.version ?? 0) + 1;
+              });
             },
           }),
       },

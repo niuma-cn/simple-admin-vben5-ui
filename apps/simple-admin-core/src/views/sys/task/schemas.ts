@@ -1,6 +1,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { TaskUpdateReq } from '#/api/generated/coreComponents';
 
 import { h } from 'vue';
 
@@ -47,11 +48,17 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateTask({
+              const payload: TaskUpdateReq = {
                 id: e.row.id,
                 status: newStatus,
+                name: e.row.name ?? '',
+                taskGroup: e.row.taskGroup ?? '',
+                cronExpression: e.row.cronExpression ?? '',
+                pattern: e.row.pattern ?? '',
+                payload: e.row.payload,
                 version: e.row.version,
-              }).then((result) => {
+              };
+              updateTask(payload).then((result) => {
                 if (result.code !== 0) return;
                 e.row.status = newStatus;
                 // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。

@@ -1,4 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { StorageProviderUpdateReq } from '#/api/generated/fileComponents';
 
 import { h } from 'vue';
 
@@ -48,11 +49,21 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.state,
             onClick: () => {
               const newStatus = !e.row.state;
-              updateStorageProvider({
+              // secretId/secretKey 列表返回的是掩码，更新时不回传，避免把 *** 写进库。
+              const payload: StorageProviderUpdateReq = {
                 id: e.row.id,
                 state: newStatus,
+                name: e.row.name ?? '',
+                bucket: e.row.bucket ?? '',
+                endpoint: e.row.endpoint ?? '',
+                folder: e.row.folder,
+                region: e.row.region ?? '',
+                isDefault: e.row.isDefault ?? false,
+                useCdn: e.row.useCdn ?? false,
+                cdnUrl: e.row.cdnUrl,
                 version: e.row.version,
-              }).then((result) => {
+              };
+              updateStorageProvider(payload).then((result) => {
                 if (result.code !== 0) return;
                 e.row.state = newStatus;
                 // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。

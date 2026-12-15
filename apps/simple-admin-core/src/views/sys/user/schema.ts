@@ -1,6 +1,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { UserUpdateReq } from '#/api/generated/coreComponents';
 
 import { h } from 'vue';
 
@@ -46,11 +47,24 @@ export const tableColumns: VxeGridProps = {
               }
 
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateUser({
+              // password 列表不回显；留空表示不修改。
+              const payload: UserUpdateReq = {
                 id: e.row.id,
                 status: newStatus,
+                username: e.row.username ?? '',
+                nickname: e.row.nickname ?? '',
+                description: e.row.description,
+                homePath: e.row.homePath,
+                roleIds: e.row.roleIds ?? [],
+                mobile: e.row.mobile,
+                email: e.row.email,
+                avatar: e.row.avatar,
+                departmentId: e.row.departmentId ?? 0,
+                positionId: e.row.positionId ?? [],
+                expiredAt: e.row.expiredAt ?? 0,
                 version: e.row.version,
-              }).then((result) => {
+              };
+              updateUser(payload).then((result) => {
                 if (result.code !== 0) return;
                 e.row.status = newStatus;
                 // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。

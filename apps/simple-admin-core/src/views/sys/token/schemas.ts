@@ -1,4 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { PlatformTokenUpdateReq } from '#/api/generated/coreComponents';
 
 import { h } from 'vue';
 
@@ -43,12 +44,14 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updatePlatformToken({
-                systemId: e.row.systemId,
+              const payload: PlatformTokenUpdateReq = {
+                systemId: e.row.systemId ?? 0,
                 id: e.row.id,
                 status: newStatus,
+                source: e.row.source ?? '',
                 version: e.row.version,
-              }).then((result) => {
+              };
+              updatePlatformToken(payload).then((result) => {
                 if (result.code !== 0) return;
                 e.row.status = newStatus;
                 // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。

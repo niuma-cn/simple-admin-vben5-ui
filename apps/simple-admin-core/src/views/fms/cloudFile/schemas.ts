@@ -1,4 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { CloudFileUpdateReq } from '#/api/generated/fileComponents';
 import type { VbenFormProps } from '@vben/common-ui';
 
 import { updateCloudFile } from '#/api/fms/cloudFile';
@@ -69,12 +70,18 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.state,
             onClick: () => {
               const newStatus = !e.row.state;
-              updateCloudFile({
+              const payload: CloudFileUpdateReq = {
                 id: e.row.id,
                 state: newStatus,
-                providerId: e.row.providerId,
+                name: e.row.name ?? '',
+                url: e.row.url ?? '',
+                size: e.row.size ?? 0,
+                fileType: e.row.fileType ?? 0,
+                providerId: e.row.providerId ?? 0,
+                tagIds: e.row.tagIds ?? [],
                 version: e.row.version,
-              }).then((result) => {
+              };
+              updateCloudFile(payload).then((result) => {
                 if (result.code !== 0) return;
                 e.row.state = newStatus;
                 // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。

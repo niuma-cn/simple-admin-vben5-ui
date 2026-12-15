@@ -1,6 +1,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { PositionUpdateReq } from '#/api/generated/coreComponents';
 
 import { h } from 'vue';
 
@@ -42,11 +43,16 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updatePosition({
+              const payload: PositionUpdateReq = {
                 id: e.row.id,
                 status: newStatus,
+                name: e.row.name ?? '',
+                code: e.row.code ?? '',
+                remark: e.row.remark ?? '',
+                sort: e.row.sort ?? 0,
                 version: e.row.version,
-              }).then((result) => {
+              };
+              updatePosition(payload).then((result) => {
                 if (result.code !== 0) return;
                 e.row.status = newStatus;
                 // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。

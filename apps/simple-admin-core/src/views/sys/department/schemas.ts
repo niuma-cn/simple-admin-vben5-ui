@@ -1,6 +1,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { DepartmentUpdateReq } from '#/api/generated/coreComponents';
 
 import { h } from 'vue';
 
@@ -36,12 +37,19 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateDepartment({
+              const payload: DepartmentUpdateReq = {
                 id: e.row.id,
                 status: newStatus,
-                parentId: e.row.parentId,
+                sort: e.row.sort ?? 0,
+                name: e.row.name ?? '',
+                leader: e.row.leader ?? '',
+                phone: e.row.phone ?? '',
+                email: e.row.email,
+                remark: e.row.remark ?? '',
+                parentId: e.row.parentId ?? ParentIdEnum.DEFAULT,
                 version: e.row.version,
-              }).then((result) => {
+              };
+              updateDepartment(payload).then((result) => {
                 if (result.code !== 0) return;
                 e.row.status = newStatus;
                 // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。

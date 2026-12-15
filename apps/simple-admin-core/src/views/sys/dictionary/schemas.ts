@@ -1,6 +1,10 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type {
+  DictionaryDetailUpdateReq,
+  DictionaryUpdateReq,
+} from '#/api/generated/coreComponents';
 import type { DictionaryDetailInfo } from '#/api/sys/model/dictionaryDetailModel';
 
 import { h } from 'vue';
@@ -32,18 +36,21 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.isPublic,
             onClick: () => {
               const newStatus = !e.row.isPublic;
-              updateDictionary({
+              const payload: DictionaryUpdateReq = {
                 id: e.row.id,
+                title: e.row.title ?? '',
+                name: e.row.name ?? '',
+                desc: e.row.desc ?? '',
                 isPublic: newStatus,
+                status: e.row.status ?? 1,
                 version: e.row.version,
-              }).then(
-                (result) => {
-                  if (result.code !== 0) return;
-                  e.row.isPublic = newStatus;
-                  // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。
-                  e.row.version = (e.row.version ?? 0) + 1;
-                },
-              );
+              };
+              updateDictionary(payload).then((result) => {
+                if (result.code !== 0) return;
+                e.row.isPublic = newStatus;
+                // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。
+                e.row.version = (e.row.version ?? 0) + 1;
+              });
             },
           }),
       },
@@ -57,11 +64,16 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateDictionary({
+              const payload: DictionaryUpdateReq = {
                 id: e.row.id,
+                title: e.row.title ?? '',
+                name: e.row.name ?? '',
+                desc: e.row.desc ?? '',
+                isPublic: e.row.isPublic ?? false,
                 status: newStatus,
                 version: e.row.version,
-              }).then((result) => {
+              };
+              updateDictionary(payload).then((result) => {
                 if (result.code !== 0) return;
                 e.row.status = newStatus;
                 // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。
@@ -192,18 +204,22 @@ export const detailTableColumns: VxeGridProps<DictionaryDetailInfo> = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateDictionaryDetail({
-                id: e.row.id,
+              const payload: DictionaryDetailUpdateReq = {
+                id: e.row.id ?? 0,
                 status: newStatus,
+                sort: e.row.sort ?? 0,
+                title: e.row.title ?? '',
+                key: e.row.key ?? '',
+                value: e.row.value ?? '',
+                dictionaryId: e.row.dictionaryId ?? 0,
                 version: e.row.version,
-              }).then(
-                (result) => {
-                  if (result.code !== 0) return;
-                  e.row.status = newStatus;
-                  // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。
-                  e.row.version = (e.row.version ?? 0) + 1;
-                },
-              );
+              };
+              updateDictionaryDetail(payload).then((result) => {
+                if (result.code !== 0) return;
+                e.row.status = newStatus;
+                // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。
+                e.row.version = (e.row.version ?? 0) + 1;
+              });
             },
           }),
       },

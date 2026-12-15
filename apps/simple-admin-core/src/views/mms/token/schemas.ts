@@ -1,4 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { TokenUpdateReq } from '#/api/generated/memberComponents';
 
 import { h } from 'vue';
 
@@ -8,7 +9,7 @@ import { $t } from '@vben/locales';
 import { Switch } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { updateToken } from '#/api/sys/token';
+import { updateToken } from '#/api/member/token';
 
 export const tableColumns: VxeGridProps = {
   columns: [
@@ -38,11 +39,15 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateToken({
+              const payload: TokenUpdateReq = {
                 id: e.row.id,
                 status: newStatus,
+                username: e.row.username,
+                source: e.row.source,
+                expiredAt: e.row.expiredAt ?? 0,
                 version: e.row.version,
-              }).then((result) => {
+              };
+              updateToken(payload).then((result) => {
                 if (result.code !== 0) return;
                 e.row.status = newStatus;
                 // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。

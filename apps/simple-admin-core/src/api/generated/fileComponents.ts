@@ -113,21 +113,21 @@ export interface CloudFileTagListResp {
 
 export interface CloudFileTagUpdateReq {
 	id: number
-	status?: number
-	name?: string
+	status: number
+	name: string
 	remark?: string
 	version: number
 }
 
 export interface CloudFileUpdateReq {
 	id: string
-	state?: boolean
-	name?: string
-	url?: string
-	size?: number
-	fileType?: number
-	providerId?: number
-	tagIds?: Array<number>
+	state: boolean
+	name: string
+	url: string
+	size: number
+	fileType: number
+	providerId: number
+	tagIds: Array<number>
 	version: number
 }
 
@@ -207,16 +207,16 @@ export interface FileTagListResp {
 
 export interface FileTagUpdateReq {
 	id: number
-	status?: number
-	name?: string
+	status: number
+	name: string
 	remark?: string
 	version: number
 }
 
 export interface FileUpdateReq {
 	id: string
-	name?: string
-	tagIds?: Array<number>
+	name: string
+	tagIds: Array<number>
 	version: number
 }
 
@@ -283,16 +283,16 @@ export interface StorageProviderListResp {
 
 export interface StorageProviderUpdateReq {
 	id: number
-	state?: boolean
-	name?: string
-	bucket?: string
+	state: boolean
+	name: string
+	bucket: string
 	secretId?: string
 	secretKey?: string
-	endpoint?: string
+	endpoint: string
 	folder?: string
-	region?: string
-	isDefault?: boolean
-	useCdn?: boolean
+	region: string
+	isDefault: boolean
+	useCdn: boolean
 	cdnUrl?: string
 	version: number
 }

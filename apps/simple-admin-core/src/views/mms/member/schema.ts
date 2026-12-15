@@ -1,6 +1,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { MemberUpdateReq } from '#/api/generated/memberComponents';
 
 import { h } from 'vue';
 
@@ -35,11 +36,20 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              updateMember({
+              // password 列表不回显；留空表示不修改。
+              const payload: MemberUpdateReq = {
                 id: e.row.id,
                 status: newStatus,
+                username: e.row.username ?? '',
+                nickname: e.row.nickname,
+                rankId: e.row.rankId,
+                mobile: e.row.mobile,
+                email: e.row.email,
+                avatar: e.row.avatar,
+                expiredAt: e.row.expiredAt ?? 0,
                 version: e.row.version,
-              }).then((result) => {
+              };
+              updateMember(payload).then((result) => {
                 if (result.code !== 0) return;
                 e.row.status = newStatus;
                 // 服务端 version +1；本地同步，避免连续切换第二次被判冲突。

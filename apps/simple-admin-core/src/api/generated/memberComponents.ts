@@ -161,8 +161,8 @@ export interface MemberRankListResp {
 
 export interface MemberRankUpdateReq {
 	id: number
-	name?: string
-	code?: string
+	name: string
+	code: string
 	description?: string
 	remark?: string
 	version: number
@@ -170,15 +170,15 @@ export interface MemberRankUpdateReq {
 
 export interface MemberUpdateReq {
 	id: string
-	username?: string
+	username: string
 	password?: string
 	nickname?: string
 	rankId?: number
 	mobile?: string
 	email?: string
 	avatar?: string
-	status?: number
-	expiredAt?: number
+	status: number
+	expiredAt: number
 	version: number
 }
 
@@ -237,15 +237,15 @@ export interface OauthProviderListResp {
 
 export interface OauthProviderUpdateReq {
 	id: number
-	name?: string
-	clientId?: string
+	name: string
+	clientId: string
 	clientSecret?: string
-	redirectUrl?: string
+	redirectUrl: string
 	scopes?: string
-	authUrl?: string
-	tokenUrl?: string
+	authUrl: string
+	tokenUrl: string
 	authStyle?: number
-	infoUrl?: string
+	infoUrl: string
 	version: number
 }
 
@@ -329,10 +329,10 @@ export interface TokenListResp {
 
 export interface TokenUpdateReq {
 	id: string
-	status?: number
+	status: number
 	username?: string
 	source?: string
-	expiredAt?: number
+	expiredAt: number
 	version: number
 }
 

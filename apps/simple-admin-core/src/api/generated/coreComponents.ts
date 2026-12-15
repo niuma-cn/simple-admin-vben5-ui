@@ -52,13 +52,13 @@ export interface ApiListResp {
 export interface ApiUpdateReq {
 	id: number
 	systemId?: number
-	path?: string
-	description?: string
-	group?: string
-	method?: string
-	isRequired?: boolean
-	serviceName?: string
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	path: string
+	description: string
+	group: string
+	method: string
+	isRequired: boolean
+	serviceName: string
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -131,14 +131,14 @@ export interface ConfigurationListResp {
 
 export interface ConfigurationUpdateReq {
 	id: number
-	sort?: number
-	state?: boolean
-	name?: string
-	key?: string
-	value?: string
-	category?: string
-	remark?: string
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	sort: number
+	state: boolean
+	name: string
+	key: string
+	value: string
+	category: string
+	remark: string
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -174,15 +174,15 @@ export interface DepartmentListResp {
 
 export interface DepartmentUpdateReq {
 	id: number
-	status?: number
-	sort?: number
-	name?: string
-	leader?: string
-	phone?: string
+	status: number
+	sort: number
+	name: string
+	leader: string
+	phone: string
 	email?: string
-	remark?: string
-	parentId?: number
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	remark: string
+	parentId: number
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -215,13 +215,13 @@ export interface DictionaryDetailListResp {
 
 export interface DictionaryDetailUpdateReq {
 	id: number
-	status?: number
-	sort?: number
-	title?: string
-	key?: string
-	value?: string
-	dictionaryId?: number
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	status: number
+	sort: number
+	title: string
+	key: string
+	value: string
+	dictionaryId: number
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -257,12 +257,12 @@ export interface DictionaryNameReqParams {
 
 export interface DictionaryUpdateReq {
 	id: number
-	title?: string
-	name?: string
-	desc?: string
-	isPublic?: boolean
-	status?: number
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	title: string
+	name: string
+	desc: string
+	isPublic: boolean
+	status: number
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -324,16 +324,17 @@ export interface EmailProviderListResp {
 
 export interface EmailProviderUpdateReq {
 	id: number
-	name?: string
-	authType?: number
-	emailAddr?: string
+	name: string
+	authType: number
+	emailAddr: string
 	password?: string
-	hostName?: string
+	hostName: string
 	identify?: string
 	secret?: string
-	port?: number
-	tls?: boolean
-	isDefault?: boolean
+	port: number
+	tls: boolean
+	isDefault: boolean
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -447,29 +448,29 @@ export interface MenuRoute {
 export interface MenuUpdateReq {
 	id: number
 	systemId?: number
-	parentId?: number
-	menuType?: number
-	path?: string
-	name?: string
-	redirect?: string
-	component?: string
-	sort?: number
-	disabled?: boolean
-	serviceName?: string
-	permission?: string
-	title?: string
-	icon?: string
-	hideMenu?: boolean
-	hideBreadcrumb?: boolean
-	ignoreKeepAlive?: boolean
-	hideTab?: boolean
-	frameSrc?: string
-	carryParam?: boolean
-	hideChildrenInMenu?: boolean
-	affix?: boolean
-	dynamicLevel?: number
-	realPath?: string
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	parentId: number
+	menuType: number
+	path: string
+	name: string
+	redirect: string
+	component: string
+	sort: number
+	disabled: boolean
+	serviceName: string
+	permission: string
+	title: string
+	icon: string
+	hideMenu: boolean
+	hideBreadcrumb: boolean
+	ignoreKeepAlive: boolean
+	hideTab: boolean
+	frameSrc: string
+	carryParam: boolean
+	hideChildrenInMenu: boolean
+	affix: boolean
+	dynamicLevel: number
+	realPath: string
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -515,16 +516,16 @@ export interface OauthProviderListResp {
 
 export interface OauthProviderUpdateReq {
 	id: number
-	name?: string
-	clientId?: string
+	name: string
+	clientId: string
 	clientSecret?: string
-	redirectUrl?: string
-	scopes?: string
-	authUrl?: string
-	tokenUrl?: string
-	authStyle?: number
-	infoUrl?: string
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	redirectUrl: string
+	scopes: string
+	authUrl: string
+	tokenUrl: string
+	authStyle: number
+	infoUrl: string
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -584,9 +585,9 @@ export interface PlatformTokenListReq {
 export interface PlatformTokenUpdateReq {
 	systemId: number
 	id: string
-	status?: number
-	source?: string
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	status: number
+	source: string
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -619,12 +620,12 @@ export interface PositionListResp {
 
 export interface PositionUpdateReq {
 	id: number
-	status?: number
-	name?: string
-	code?: string
-	remark?: string
-	sort?: number
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	status: number
+	name: string
+	code: string
+	remark: string
+	sort: number
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -710,13 +711,13 @@ export interface RoleMenuResp {
 export interface RoleUpdateReq {
 	id: number
 	systemId?: number
-	status?: number
-	name?: string
-	code?: string
-	remark?: string
-	sort?: number
-	dataScope?: number
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	status: number
+	name: string
+	code: string
+	remark: string
+	sort: number
+	dataScope: number
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -795,11 +796,12 @@ export interface SmsProviderListResp {
 
 export interface SmsProviderUpdateReq {
 	id: number
-	name?: string
+	name: string
 	secretId?: string
 	secretKey?: string
-	region?: string
-	isDefault?: boolean
+	region: string
+	isDefault: boolean
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -843,12 +845,12 @@ export interface SystemListResp {
 
 export interface SystemUpdateReq {
 	id: number
-	status?: number
-	name?: string
-	code?: string
-	description?: string
-	sort?: number
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	status: number
+	name: string
+	code: string
+	description: string
+	sort: number
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -900,12 +902,13 @@ export interface TaskLogListResp {
 
 export interface TaskUpdateReq {
 	id: number
-	status?: number
-	name?: string
-	taskGroup?: string
-	cronExpression?: string
-	pattern?: string
+	status: number
+	name: string
+	taskGroup: string
+	cronExpression: string
+	pattern: string
 	payload?: string
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -944,9 +947,9 @@ export interface TokenLogoutReq {
 
 export interface TokenUpdateReq {
 	id: string
-	status?: number
-	source?: string
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
+	status: number
+	source: string
+	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
@@ -1037,19 +1040,19 @@ export interface UserSystemsInfo {
 
 export interface UserUpdateReq {
 	id: string
-	status?: number
-	username?: string
-	nickname?: string
+	status: number
+	username: string
+	nickname: string
 	password?: string
 	description?: string
 	homePath?: string
-	roleIds?: Array<number>
+	roleIds: Array<number>
 	mobile?: string
 	email?: string
 	avatar?: string
-	departmentId?: number
-	positionId?: Array<number>
-	expiredAt?: number
+	departmentId: number
+	positionId: Array<number>
+	expiredAt: number
 	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
 	version: number
 }
