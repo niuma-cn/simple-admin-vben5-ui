@@ -1,5 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { StorageProviderUpdateReq } from '#/api/generated/fileComponents';
+import type { UpdateStorageProviderReq } from '#/api/generated/fileComponents';
 
 import { h } from 'vue';
 
@@ -50,7 +50,7 @@ export const tableColumns: VxeGridProps = {
             onClick: () => {
               const newStatus = !e.row.state;
               // secretId/secretKey 列表返回的是掩码，更新时不回传，避免把 *** 写进库。
-              const payload: StorageProviderUpdateReq = {
+              const payload: UpdateStorageProviderReq & { id: number } = {
                 id: e.row.id,
                 state: newStatus,
                 name: e.row.name ?? '',

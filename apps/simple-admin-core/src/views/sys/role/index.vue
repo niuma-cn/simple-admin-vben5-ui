@@ -55,18 +55,18 @@ function isCurrentSystem() {
 }
 
 // ------------ api authority --------------
-const [ApiModal, apiModalApi] = useVbenModal({
+const [ApiModal, apiModalApi] = useVbenModal<any>({
   connectedComponent: ApiAuthorityModal,
 });
 
 // ---------------- menu authority --------------
-const [MenuModal, menuModalApi] = useVbenModal({
+const [MenuModal, menuModalApi] = useVbenModal<any>({
   connectedComponent: MenuAuthorityModal,
 });
 
 // ---------------- form -----------------
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: RoleForm,
 });
 

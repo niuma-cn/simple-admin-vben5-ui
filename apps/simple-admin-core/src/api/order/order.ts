@@ -1,7 +1,7 @@
 import type {
   OrderInfo,
-  OrderListReqParams,
-  OrderListResp,
+  ListOrdersReqParams,
+  ListOrdersResp,
 } from '#/api/generated/orderComponents';
 
 import { requestClient } from '#/api/request';
@@ -12,11 +12,11 @@ import { requestClient } from '#/api/request';
 export type OrderPayment = OrderInfo;
 
 /** 订单列表参数（页码 + 扁平筛选）；scene 是视图范围（1 缴费列表 / 2 全部订单）。 */
-export type OrderPaymentListReq = OrderListReqParams & {
+export type OrderPaymentListReq = ListOrdersReqParams & {
   sortOrder?: 'asc' | 'desc';
 };
 
-export type OrderPaymentListResp = OrderListResp;
+export type OrderPaymentListResp = ListOrdersResp;
 
 // 本地：泛型响应包装，生成文件无对应类型。
 interface OrderBaseResp<T> {

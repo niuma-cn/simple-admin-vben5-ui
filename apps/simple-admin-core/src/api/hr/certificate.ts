@@ -1,8 +1,8 @@
 import type {
-  CertificateCreateReq,
+  CreateCertificateReq,
   CertificateInfo,
-  CertificateListReqParams,
-  CertificateListResp as CertificateListRespGen,
+  ListCertificatesReqParams,
+  ListCertificatesResp as CertificateListRespGen,
 } from '#/api/generated/hrComponents';
 
 import { requestClient } from '#/api/request';
@@ -13,11 +13,11 @@ import { requestClient } from '#/api/request';
 export type Certificate = CertificateInfo;
 
 /** 证书列表参数（页码 + 扁平筛选）。 */
-export type CertificateListReq = CertificateListReqParams;
+export type CertificateListReq = ListCertificatesReqParams;
 
-export type CertificateListResp = CertificateListRespGen;
+export type ListCertificatesResp = CertificateListRespGen;
 
-export type CertificateSaveReq = CertificateCreateReq;
+export type CertificateSaveReq = CreateCertificateReq;
 
 // 本地：泛型响应包装，生成文件无对应类型。
 interface HrBaseResp<T> {
@@ -30,7 +30,7 @@ const CERTIFICATES_URL = '/hr-api/v1/certificates';
 
 /** 证书列表。 */
 export const getCertificateList = (params: CertificateListReq) => {
-  return requestClient.get<HrBaseResp<CertificateListResp>>(CERTIFICATES_URL, {
+  return requestClient.get<HrBaseResp<ListCertificatesResp>>(CERTIFICATES_URL, {
     params,
   });
 };

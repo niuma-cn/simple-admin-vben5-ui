@@ -53,7 +53,7 @@ async function onSystemChange() {
 
 // ---------------- form -----------------
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: MenuForm,
 });
 
@@ -141,7 +141,7 @@ function openFormModal(record: any) {
 async function batchDelete(ids: any) {
   const result = await deletePlatformMenu({
     systemId: currentSystemId.value,
-    id: ids[0],
+    ids: ids.map(Number),
   });
   if (result.code === 0) {
     await gridApi.reload();

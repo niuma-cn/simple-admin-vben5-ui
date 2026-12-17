@@ -82,11 +82,11 @@ const formOptions: VbenFormProps = {
   wrapperClass: 'app-manage-search',
 };
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: AppForm,
 });
 
-const [DetailModal, detailModalApi] = useVbenModal({
+const [DetailModal, detailModalApi] = useVbenModal<any>({
   connectedComponent: AppDetail,
 });
 

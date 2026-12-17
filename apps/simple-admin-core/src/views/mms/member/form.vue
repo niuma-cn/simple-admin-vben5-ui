@@ -22,6 +22,7 @@ async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
     ? await updateMember({
         ...values,
+        id: record.value?.id,
         version: record.value?.version,
       } as MemberInfo)
     : await createMember(values as MemberInfo);
@@ -38,7 +39,7 @@ const [Form, formApi] = useVbenForm({
   layout: 'vertical',
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();

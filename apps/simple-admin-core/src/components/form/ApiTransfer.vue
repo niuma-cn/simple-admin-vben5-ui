@@ -96,14 +96,16 @@ async function fetch() {
   }
   _dataSource.value = [];
   try {
-    const res = await api(props.params);
+    const res = await (api as (params?: Record<string, any>) => Promise<any>)(
+      props.params,
+    );
     if (Array.isArray(res)) {
       _dataSource.value = res;
       emitChange();
       return;
     }
     if (props.resultField) {
-      _dataSource.value = get(res, props.resultField) || [];
+      _dataSource.value = get(res as Record<string, any>, props.resultField) || [];
     }
     emitChange();
   } catch (error) {

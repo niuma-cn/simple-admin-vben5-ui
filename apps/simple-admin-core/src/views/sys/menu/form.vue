@@ -30,6 +30,7 @@ async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
     ? await updatePlatformMenu({
         ...values,
+        id: record.value?.id,
         version: record.value?.version,
       } as MenuInfoPlain)
     : await createPlatformMenu(values as MenuInfoPlain);
@@ -53,7 +54,7 @@ const [Form, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-2',
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();

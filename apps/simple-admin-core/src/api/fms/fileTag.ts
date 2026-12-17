@@ -1,54 +1,25 @@
-import {
-  type BaseDataResp,
-  type BaseIDReq,
-  type BaseIDsReq,
-  type BaseListReq,
-  type BaseResp,
-} from '#/api/model/baseModel';
+import type { BaseDataResp, BaseIDsReq, BaseResp } from '#/api/model/baseModel';
+import type { TagInfo, TagListResp } from './model/fileTagModel';
+import type {
+  ListFileTagsReqParams,
+  UpdateFileTagReq as GenUpdateFileTagReq,
+} from '#/api/generated/fileComponents';
+
 import { requestClient } from '#/api/request';
 
-import { type TagInfo, type TagListResp } from './model/fileTagModel';
+const BASE = '/fms-api/v1/file-tags';
 
-enum Api {
-  CreateTag = '/fms-api/file_tag/create',
-  DeleteTag = '/fms-api/file_tag/delete',
-  GetTagById = '/fms-api/file_tag',
-  GetTagList = '/fms-api/file_tag/list',
-  UpdateTag = '/fms-api/file_tag/update',
-}
+export const getTagList = (params: ListFileTagsReqParams) =>
+  requestClient.get<BaseDataResp<TagListResp>>(BASE, { params });
 
-/**
- * @description: Get tag list
- */
+export const createTag = (params: TagInfo) =>
+  requestClient.post<BaseResp>(BASE, params);
 
-export const getTagList = (params: BaseListReq) => {
-  return requestClient.post<BaseDataResp<TagListResp>>(Api.GetTagList, params);
-};
+export const updateTag = (params: GenUpdateFileTagReq & { id: number }) =>
+  requestClient.put<BaseResp>(`${BASE}/${params.id}`, params);
 
-/**
- *  @description: Create a new tag
- */
-export const createTag = (params: TagInfo) => {
-  return requestClient.post<BaseResp>(Api.CreateTag, params);
-};
+export const deleteTag = (params: BaseIDsReq) =>
+  requestClient.post<BaseResp>(`${BASE}/deletions`, params);
 
-/**
- *  @description: Update the tag
- */
-export const updateTag = (params: TagInfo) => {
-  return requestClient.post<BaseResp>(Api.UpdateTag, params);
-};
-
-/**
- *  @description: Delete tags
- */
-export const deleteTag = (params: BaseIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteTag, params);
-};
-
-/**
- *  @description: Get tag By ID
- */
-export const getTagById = (params: BaseIDReq) => {
-  return requestClient.post<BaseDataResp<TagInfo>>(Api.GetTagById, params);
-};
+export const getTagById = (params: { id: number }) =>
+  requestClient.get<BaseDataResp<TagInfo>>(`${BASE}/${params.id}`);

@@ -15,7 +15,7 @@ defineOptions({
 
 const record = ref<Certificate>();
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<any>({
   confirmText: '关闭',
   fullscreenButton: false,
   showCancelButton: false,

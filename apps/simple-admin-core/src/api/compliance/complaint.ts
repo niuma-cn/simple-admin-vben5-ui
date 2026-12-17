@@ -1,7 +1,7 @@
 import type {
   ComplaintInfo,
-  ComplaintListReqParams,
-  ComplaintListResp as ComplaintListRespGen,
+  ListComplaintsReqParams,
+  ListComplaintsResp as ComplaintListRespGen,
 } from '#/api/generated/complianceComponents';
 
 import { requestClient } from '#/api/request';
@@ -16,11 +16,11 @@ export type ComplianceComplaint = Omit<ComplaintInfo, 'thirdPartyFlag'> & {
 
 /** 投诉列表参数（页码 + 扁平筛选）。 */
 // 业务人员 ID 用 string 传雪花 ID，生成类型是 number，这里覆盖回 string。
-export type ComplaintListReq = Omit<ComplaintListReqParams, 'employeeId'> & {
+export type ComplaintListReq = Omit<ListComplaintsReqParams, 'employeeId'> & {
   employeeId?: string;
 };
 
-export type ComplaintListResp = Omit<ComplaintListRespGen, 'data'> & {
+export type ListComplaintsResp = Omit<ComplaintListRespGen, 'data'> & {
   data: ComplianceComplaint[];
 };
 
@@ -33,7 +33,7 @@ interface ComplianceBaseResp<T> {
 
 /** 机构投诉记录。 */
 export const getComplaintList = (params: ComplaintListReq) => {
-  return requestClient.get<ComplianceBaseResp<ComplaintListResp>>(
+  return requestClient.get<ComplianceBaseResp<ListComplaintsResp>>(
     '/compliance-api/v1/complaints',
     { params },
   );

@@ -1,89 +1,48 @@
-import type { ApiInfo, ApiListResp } from './model/apiModel';
-
+import type { BaseDataResp, BaseIDsReq, BaseResp } from '#/api/model/baseModel';
+import type { ApiInfo } from './model/apiModel';
 import type {
-  PlatformApiDeleteReq as GenPlatformApiDeleteReq,
-  PlatformApiListReq as GenPlatformApiListReq,
+  DeletePlatformApiReq as GenPlatformApiDeleteReq,
+  ListApisReqParams as GenListApisReqParams,
+  ListApisResp as GenListApisResp,
+  ListPlatformApisReqParams as GenListPlatformApisReqParams,
+  ListPlatformApisResp as GenListPlatformApisResp,
+  UpdateApiReq as GenUpdateApiReq,
+  UpdatePlatformApiReq as GenUpdatePlatformApiReq,
 } from '#/api/generated/coreComponents';
-import type {
-  BaseDataResp,
-  BaseIDReq,
-  BaseIDsReq,
-  BaseListReq,
-  BaseResp,
-} from '#/api/model/baseModel';
 
 import { requestClient } from '#/api/request';
 
-enum Api {
-  CreateApi = '/sys-api/api/create',
-  DeleteApi = '/sys-api/api/delete',
-  GetApiById = '/sys-api/api',
-  GetApiList = '/sys-api/api/list',
-  PlatformApiCreate = '/sys-api/platform/api/create',
-  PlatformApiDelete = '/sys-api/platform/api/delete',
-  PlatformApiList = '/sys-api/platform/api/list',
-  PlatformApiUpdate = '/sys-api/platform/api/update',
-  UpdateApi = '/sys-api/api/update',
-}
+// 旧名称保留给视图层。
+export type ListPlatformApisReq = GenListPlatformApisReqParams;
+export type DeletePlatformApiReq = GenPlatformApiDeleteReq;
 
-// 平台接口管理请求体；类型真源是 service/core/api/core.api。
-export type PlatformApiListReq = GenPlatformApiListReq;
-
-export type PlatformApiDeleteReq = GenPlatformApiDeleteReq;
-
-/**
- * @description: Get api list
- */
-
-export const getApiList = (params: BaseListReq) => {
-  return requestClient.post<BaseDataResp<ApiListResp>>(Api.GetApiList, params);
+const Api = {
+  Base: '/sys-api/v1/apis',
+  PlatformBase: '/sys-api/v1/platform/apis',
 };
 
-/**
- *  @description: Create a new api
- */
-export const createApi = (params: ApiInfo) => {
-  return requestClient.post<BaseResp>(Api.CreateApi, params);
-};
+export const getApiList = (params: GenListApisReqParams) =>
+  requestClient.get<BaseDataResp<GenListApisResp>>(Api.Base, { params });
 
-/**
- *  @description: Update the api
- */
-export const updateApi = (params: ApiInfo) => {
-  return requestClient.post<BaseResp>(Api.UpdateApi, params);
-};
+export const createApi = (params: ApiInfo) =>
+  requestClient.post<BaseResp>(Api.Base, params);
 
-/**
- *  @description: Delete apis
- */
-export const deleteApi = (params: BaseIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteApi, params);
-};
+export const updateApi = (params: GenUpdateApiReq & { id: number }) =>
+  requestClient.put<BaseResp>(`${Api.Base}/${params.id}`, params);
 
-/**
- *  @description: Get api By ID
- */
-export const getApiById = (params: BaseIDReq) => {
-  return requestClient.post<BaseDataResp<ApiInfo>>(Api.GetApiById, params);
-};
+export const deleteApi = (params: BaseIDsReq) =>
+  requestClient.post<BaseResp>(`${Api.Base}/deletions`, params);
 
-// ============ 平台接口管理（跨系统，仅主系统超管可用）============
+export const getPlatformApiList = (params: ListPlatformApisReq) =>
+  requestClient.get<BaseDataResp<GenListPlatformApisResp>>(Api.PlatformBase, { params });
 
-export const getPlatformApiList = (params: PlatformApiListReq) => {
-  return requestClient.post<BaseDataResp<ApiListResp>>(
-    Api.PlatformApiList,
-    params,
-  );
-};
+export const createPlatformApi = (params: ApiInfo) =>
+  requestClient.post<BaseResp>(Api.PlatformBase, params);
 
-export const createPlatformApi = (params: ApiInfo) => {
-  return requestClient.post<BaseResp>(Api.PlatformApiCreate, params);
-};
+export const updatePlatformApi = (
+  params: GenUpdatePlatformApiReq & { id: number },
+) =>
+  requestClient.put<BaseResp>(`${Api.PlatformBase}/${params.id}`, params);
 
-export const updatePlatformApi = (params: ApiInfo) => {
-  return requestClient.post<BaseResp>(Api.PlatformApiUpdate, params);
-};
-
-export const deletePlatformApi = (params: PlatformApiDeleteReq) => {
-  return requestClient.post<BaseResp>(Api.PlatformApiDelete, params);
-};
+export const deletePlatformApi = (params: DeletePlatformApiReq) =>
+  requestClient.post<BaseResp>(`${Api.PlatformBase}/deletions`, params);

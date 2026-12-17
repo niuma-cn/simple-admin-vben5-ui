@@ -1,5 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { TokenUpdateReq } from '#/api/generated/memberComponents';
+import type { UpdateTokenReq } from '#/api/generated/memberComponents';
 
 import { h } from 'vue';
 
@@ -39,7 +39,7 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              const payload: TokenUpdateReq = {
+              const payload: UpdateTokenReq & { id: string } = {
                 id: e.row.id,
                 status: newStatus,
                 username: e.row.username,

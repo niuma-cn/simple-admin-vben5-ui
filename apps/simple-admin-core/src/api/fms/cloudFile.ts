@@ -1,81 +1,41 @@
-import type {
-  BaseDataResp,
-  BaseListReq,
-  BaseResp,
-  BaseUUIDReq,
-  BaseUUIDsReq,
-} from '#/api/model/baseModel';
-
+import type { BaseDataResp, BaseResp, BaseUUIDReq, BaseUUIDsReq } from '#/api/model/baseModel';
 import type {
   CloudFileDeleteReq,
   CloudFileInfo,
-  CloudFileListResp,
+  ListCloudFilesResp,
 } from './model/cloudFileModel';
+import type {
+  ListCloudFilesReqParams,
+  UploadCloudFileResp,
+
+  UpdateCloudFileReq as GenUpdateCloudFileReq,
+} from '#/api/generated/fileComponents';
 
 import { requestClient } from '#/api/request';
 
-enum Api {
-  CreateCloudFile = '/fms-api/cloud_file/create',
-  DeleteCloudFile = '/fms-api/cloud_file/delete',
-  DeleteCloudFileByUrl = '/fms-api/cloud_file/delete_by_url',
-  GetCloudFileById = '/fms-api/cloud_file',
-  GetCloudFileList = '/fms-api/cloud_file/list',
-  UpdateCloudFile = '/fms-api/cloud_file/update',
-  uploadFile = '/fms-api/cloud_file/upload',
+const BASE = '/fms-api/v1/cloud-files';
+
+export const getCloudFileList = (params: ListCloudFilesReqParams) =>
+  requestClient.get<BaseDataResp<ListCloudFilesResp>>(BASE, { params });
+
+export const createCloudFile = (params: CloudFileInfo) =>
+  requestClient.post<BaseResp>(BASE, params);
+
+export const updateCloudFile = (params: GenUpdateCloudFileReq & { id: string }) =>
+  requestClient.put<BaseResp>(`${BASE}/${params.id}`, params);
+
+export const deleteCloudFile = (params: BaseUUIDsReq) =>
+  requestClient.post<BaseResp>(`${BASE}/batch-deletions`, params);
+
+export const getCloudFileById = (params: BaseUUIDReq) =>
+  requestClient.get<BaseDataResp<CloudFileInfo>>(`${BASE}/${params.id}`);
+
+export function uploadCloudFile(file: File, provider = '') {
+  return requestClient.upload<BaseDataResp<UploadCloudFileResp>>(
+    `${BASE}/contents`,
+    { file, provider },
+  );
 }
 
-/**
- * @description: Get cloud file list
- */
-
-export const getCloudFileList = (params: BaseListReq) => {
-  return requestClient.post<BaseDataResp<CloudFileListResp>>(
-    Api.GetCloudFileList,
-    params,
-  );
-};
-
-/**
- *  @description: Create a new cloud file
- */
-export const createCloudFile = (params: CloudFileInfo) => {
-  return requestClient.post<BaseResp>(Api.CreateCloudFile, params);
-};
-
-/**
- *  @description: Update the cloud file
- */
-export const updateCloudFile = (params: CloudFileInfo) => {
-  return requestClient.post<BaseResp>(Api.UpdateCloudFile, params);
-};
-
-/**
- *  @description: Delete cloud files
- */
-export const deleteCloudFile = (params: BaseUUIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteCloudFile, params);
-};
-
-/**
- *  @description: Get cloud file By ID
- */
-export const getCloudFileById = (params: BaseUUIDReq) => {
-  return requestClient.post<BaseDataResp<CloudFileInfo>>(
-    Api.GetCloudFileById,
-    params,
-  );
-};
-
-/**
- * @description: Upload interface
- */
-export function uploadCloudFile(file: File, provider: string = '') {
-  return requestClient.upload(Api.uploadFile, { file, provider });
-}
-
-/**
- *  @description: Delete cloud file by url
- */
-export const deleteCloudFileByUrl = (params: CloudFileDeleteReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteCloudFileByUrl, params);
-};
+export const deleteCloudFileByUrl = (params: CloudFileDeleteReq) =>
+  requestClient.post<BaseResp>(`${BASE}/deletions`, params);

@@ -28,13 +28,14 @@ const treeApiData = ref<DataNode[]>([]);
 const checkedKeys = ref();
 const roleId = ref<number>();
 const systemId = ref<number>();
+let authorityVersion = 1;
 let tempApiList: BaseDataResp<ApiListResp> = {
   code: 0,
   msg: '',
   data: { total: 0, data: [] },
 };
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();
@@ -51,6 +52,7 @@ const [Modal, modalApi] = useVbenModal({
     const result = await createOrUpdateApiAuthority({
       roleId: Number(roleId.value),
       data: apiReqData,
+      version: authorityVersion,
     });
     if (result.code === 0) {
       message.success($t('common.successful'));
@@ -81,7 +83,8 @@ async function getApiData() {
     for (const key in dataConv) {
       treeApiData.value.push(dataConv[key] as any);
     }
-    const checkedData = await getApiAuthority({ id: roleId.value });
+    const checkedData = await getApiAuthority({ id: roleId.value as number });
+    authorityVersion = checkedData.data.version;
     checkedKeys.value =
       checkedData.data.data === null
         ? convertApiToCheckedKeys([], apiData.data.data)

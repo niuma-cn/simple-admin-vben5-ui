@@ -22,7 +22,7 @@ import { searchFormSchemas, tableColumns } from './schemas';
 
 // ---------------- form -----------------
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: OauthProviderForm,
 });
 

@@ -1,5 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { CloudFileTagUpdateReq } from '#/api/generated/fileComponents';
+import type { UpdateCloudFileTagReq } from '#/api/generated/fileComponents';
 
 import { h } from 'vue';
 
@@ -34,7 +34,7 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              const payload: CloudFileTagUpdateReq = {
+              const payload: UpdateCloudFileTagReq & { id: number } = {
                 id: e.row.id,
                 status: newStatus,
                 name: e.row.name ?? '',

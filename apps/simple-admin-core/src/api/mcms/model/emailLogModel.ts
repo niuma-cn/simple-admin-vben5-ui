@@ -1,6 +1,6 @@
 import type {
   EmailLogInfo as GenEmailLogInfo,
-  EmailLogListResp as GenEmailLogListResp,
+  ListEmailLogsResp as GenEmailLogListResp,
 } from '#/api/generated/coreComponents';
 
 // 类型真源是 service/core/api/desc/core/mcms.api：改字段只需改契约再 `pnpm run gen:api-ts`。
@@ -8,4 +8,4 @@ import type {
 /** version 必填：更新走乐观锁，需回传列表行里的 version。 */
 export type EmailLogInfo = GenEmailLogInfo & { version: number };
 
-export type EmailLogListResp = GenEmailLogListResp;
+export type ListEmailLogsResp = GenEmailLogListResp;

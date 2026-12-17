@@ -1,90 +1,45 @@
-import type { TokenInfo, TokenListResp } from './model/tokenModel';
-
+import type { BaseDataResp, BaseResp, BaseUUIDReq, BaseUUIDsReq } from '#/api/model/baseModel';
 import type {
-  PlatformTokenDeleteReq as GenPlatformTokenDeleteReq,
-  PlatformTokenListReq as GenPlatformTokenListReq,
-  PlatformTokenUpdateReq as GenPlatformTokenUpdateReq,
+  TokenInfo as GenTokenInfo,
+  ListTokensReqParams,
+  ListTokensResp as GenListTokensResp,
+  ListPlatformTokensReqParams,
+  ListPlatformTokensResp,
+  UpdatePlatformTokenReq as GenUpdatePlatformTokenReq,
+  UpdateTokenReq as GenUpdateTokenReq,
+  DeletePlatformTokenReq as GenDeletePlatformTokenReq,
 } from '#/api/generated/coreComponents';
-import type { BaseDataResp, BaseListReq, BaseResp, BaseUUIDReq, BaseUUIDsReq } from '#/api/model/baseModel';
 
 import { requestClient } from '#/api/request';
 
-enum Api {
-  CreateToken = '/sys-api/token/create',
-  DeleteToken = '/sys-api/token/delete',
-  GetTokenById = '/sys-api/token',
-  GetTokenList = '/sys-api/token/list',
-  Logout = '/sys-api/token/logout',
-  PlatformTokenDelete = '/sys-api/platform/token/delete',
-  PlatformTokenList = '/sys-api/platform/token/list',
-  PlatformTokenUpdate = '/sys-api/platform/token/update',
-  UpdateToken = '/sys-api/token/update',
-}
+export type TokenInfo = GenTokenInfo & { version: number };
+export type ListPlatformTokensReq = ListPlatformTokensReqParams;
+export type DeletePlatformTokenReq = GenDeletePlatformTokenReq;
+export type UpdatePlatformTokenReq = GenUpdatePlatformTokenReq;
 
-export type PlatformTokenListReq = GenPlatformTokenListReq;
+const BASE = '/sys-api/v1/tokens';
+const PLATFORM_BASE = '/sys-api/v1/platform/tokens';
 
-export type PlatformTokenDeleteReq = GenPlatformTokenDeleteReq;
+export const getTokenList = (params: ListTokensReqParams) =>
+  requestClient.get<BaseDataResp<GenListTokensResp>>(BASE, { params });
 
-export type PlatformTokenUpdateReq = GenPlatformTokenUpdateReq;
+export const updateToken = (params: GenUpdateTokenReq & { id: number }) =>
+  requestClient.put<BaseResp>(`${BASE}/${params.id}`, params);
 
-/**
- * @description: Get token list
- */
+export const deleteToken = (params: BaseUUIDsReq) =>
+  requestClient.post<BaseResp>(`${BASE}/deletions`, params);
 
-export const getTokenList = (params: BaseListReq) => {
-  return requestClient.post<BaseDataResp<TokenListResp>>(
-    Api.GetTokenList,
-    params,
-  );
-};
+export const getTokenById = (params: BaseUUIDReq) =>
+  requestClient.get<BaseDataResp<TokenInfo>>(`${BASE}/${params.id}`);
 
-/**
- *  @description: Create a new token
- */
-export const createToken = (params: TokenInfo) => {
-  return requestClient.post<BaseResp>(Api.CreateToken, params);
-};
+export const logout = (id: string) =>
+  requestClient.delete<BaseResp>(`/sys-api/v1/users/${id}/tokens`);
 
-/**
- *  @description: Update the token
- */
-export const updateToken = (params: TokenInfo) => {
-  return requestClient.post<BaseResp>(Api.UpdateToken, params);
-};
+export const getPlatformTokenList = (params: ListPlatformTokensReq) =>
+  requestClient.get<BaseDataResp<ListPlatformTokensResp>>(PLATFORM_BASE, { params });
 
-/**
- *  @description: Delete tokens
- */
-export const deleteToken = (params: BaseUUIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteToken, params);
-};
+export const updatePlatformToken = (params: UpdatePlatformTokenReq & { id: string }) =>
+  requestClient.put<BaseResp>(`${PLATFORM_BASE}/${params.id}`, params);
 
-/**
- *  @description: Get token By ID
- */
-export const getTokenById = (params: BaseUUIDReq) => {
-  return requestClient.post<BaseDataResp<TokenInfo>>(Api.GetTokenById, params);
-};
-
-/**
- *  @description: Force user log out
- */
-
-export const logout = (id: string) => requestClient.post(Api.Logout, { id });
-
-// ============ 平台令牌管理（跨系统，仅主系统超管可用）============
-
-export const getPlatformTokenList = (params: PlatformTokenListReq) => {
-  return requestClient.post<BaseDataResp<TokenListResp>>(
-    Api.PlatformTokenList,
-    params,
-  );
-};
-
-export const updatePlatformToken = (params: PlatformTokenUpdateReq) => {
-  return requestClient.post<BaseResp>(Api.PlatformTokenUpdate, params);
-};
-
-export const deletePlatformToken = (params: PlatformTokenDeleteReq) => {
-  return requestClient.post<BaseResp>(Api.PlatformTokenDelete, params);
-};
+export const deletePlatformToken = (params: DeletePlatformTokenReq) =>
+  requestClient.post<BaseResp>(`${PLATFORM_BASE}/deletions`, params);

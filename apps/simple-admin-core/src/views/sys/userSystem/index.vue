@@ -52,6 +52,7 @@ const checkedSystemIds = ref<number[]>([]);
 const rolesBySystem = ref<Record<number, RoleOption[]>>({});
 const selectedRoles = ref<Record<number, number[]>>({});
 const saving = ref(false);
+const userSystemRoleVersion = ref(0);
 
 async function handleUserSearch(keyword: string) {
   searchingUser.value = true;
@@ -103,6 +104,7 @@ async function handleUserChange(userId: string) {
   checkedSystemIds.value = [];
   selectedRoles.value = {};
   const res = await getUserSystemRoles({ id: userId });
+  userSystemRoleVersion.value = res.data?.version ?? 0;
   const grants = res.data?.grants ?? [];
   checkedSystemIds.value = grants.map((g) => Number(g.systemId));
   for (const g of grants) {
@@ -140,9 +142,11 @@ async function handleSave() {
     const res = await createOrUpdateUserSystemRoles({
       id: selectedUserId.value,
       grants,
+      version: userSystemRoleVersion.value,
     });
     if (res.code === 0) {
       message.success($t('sys.system.saved'));
+      userSystemRoleVersion.value = res.data?.version ?? userSystemRoleVersion.value;
       const result = res.data?.grants ?? [];
       checkedSystemIds.value = result.map((g) => Number(g.systemId));
       selectedRoles.value = {};

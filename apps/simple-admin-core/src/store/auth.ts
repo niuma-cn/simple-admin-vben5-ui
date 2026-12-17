@@ -96,7 +96,10 @@ export const useAuthStore = defineStore('auth', () => {
       homePath: '',
       nickname: '',
       roleName: [],
-      userId: '',
+      roles: [],
+      desc: '',
+      systems: [],
+      userId: 0,
       username: '',
       departmentName: '',
       realName: '',
@@ -142,7 +145,7 @@ export const useAuthStore = defineStore('auth', () => {
 
         userInfo = fetchUserInfoResult;
 
-        accessStore.setAccessCodes(accessCodes.data);
+        accessStore.setAccessCodes(accessCodes.data.permissions);
 
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false);
@@ -198,7 +201,7 @@ export const useAuthStore = defineStore('auth', () => {
         fetchUserInfo(),
         getPermCode(),
       ]);
-      accessStore.setAccessCodes(accessCodes.data);
+      accessStore.setAccessCodes(accessCodes.data.permissions);
 
       // 重置已生成的菜单/路由，重导航后由 guard 按新语境重新生成。
       // 注意：目标路径与当前路径相同时 vue-router 会忽略重复导航、guard 不重跑，

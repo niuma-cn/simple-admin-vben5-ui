@@ -1,7 +1,7 @@
 import type {
-  LeadListResp as GenLeadListResp,
+  ListLeadsResp as GenLeadListResp,
   LeadInfo,
-  LeadListReqParams,
+  ListLeadsReqParams,
 } from '#/api/generated/trafficComponents';
 
 import { requestClient } from '#/api/request';
@@ -12,11 +12,11 @@ import { requestClient } from '#/api/request';
 export type TrafficLead = LeadInfo;
 
 /** 线索列表参数（页码 + 扁平筛选）；契约限定 sortOrder 只能是 asc/desc，收窄回联合类型。 */
-export type LeadListReq = LeadListReqParams & {
+export type LeadListReq = ListLeadsReqParams & {
   sortOrder?: 'asc' | 'desc';
 };
 
-export type LeadListResp = GenLeadListResp;
+export type ListLeadsResp = GenLeadListResp;
 
 interface TrafficBaseResp<T> {
   code: number;
@@ -26,7 +26,7 @@ interface TrafficBaseResp<T> {
 
 /** 线索列表。 */
 export const getLeadList = (params: LeadListReq) => {
-  return requestClient.get<TrafficBaseResp<LeadListResp>>(
+  return requestClient.get<TrafficBaseResp<ListLeadsResp>>(
     '/traffic-api/v1/leads',
     { params },
   );

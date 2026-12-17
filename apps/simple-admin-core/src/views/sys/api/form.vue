@@ -25,6 +25,7 @@ const targetSystemId = ref<number>(1);
 async function onSubmit(values: Record<string, any>) {
   const payload = {
     ...values,
+    id: record.value?.id,
     systemId: targetSystemId.value,
     version: record.value?.version,
   } as ApiInfo;
@@ -44,7 +45,7 @@ const [Form, formApi] = useVbenForm({
   layout: 'vertical',
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();

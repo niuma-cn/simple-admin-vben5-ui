@@ -21,6 +21,7 @@ const gridApi = ref();
 async function onSubmit(values: Record<string, any>) {
   const result = await updateFileInfo({
     ...values,
+    id: record.value?.id,
     version: record.value?.version,
   } as fileInfo);
   if (result.code === 0) {
@@ -36,7 +37,7 @@ const [Form, formApi] = useVbenForm({
   layout: 'vertical',
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();

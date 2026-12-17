@@ -45,7 +45,7 @@ const editorConfig: Partial<IEditorConfig> = {
 };
 
 // eslint:disabled
-editorConfig.MENU_CONF.uploadImage = {
+editorConfig.MENU_CONF!.uploadImage = {
   server: serverUrl,
   fieldName: 'file',
 

@@ -27,7 +27,7 @@ defineOptions({
 });
 
 // ---------------  send email ---------
-const [EmailSenderModal, smsSenderModalApi] = useVbenModal({
+const [EmailSenderModal, smsSenderModalApi] = useVbenModal<any>({
   connectedComponent: EmailSenderFormModal,
 });
 
@@ -39,7 +39,7 @@ function openEmailSenderModal(record: any) {
 }
 
 // ------------- sms log --------------
-const [EmailLogTableModal, smsLogTableModalApi] = useVbenModal({
+const [EmailLogTableModal, smsLogTableModalApi] = useVbenModal<any>({
   connectedComponent: EmailLogModal,
 });
 
@@ -52,7 +52,7 @@ function openEmailLogModal(record: any) {
 
 // ---------------- form -----------------
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: EmailProviderForm,
 });
 

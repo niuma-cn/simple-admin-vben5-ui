@@ -1,7 +1,7 @@
 import type {
   EmployeeInfo,
-  EmployeeListReqParams,
-  EmployeeListResp,
+  ListEmployeesReqParams,
+  ListEmployeesResp,
 } from '#/api/generated/hrComponents';
 
 import { requestClient } from '#/api/request';
@@ -12,9 +12,9 @@ import { requestClient } from '#/api/request';
 export type HrEmployee = EmployeeInfo;
 
 /** 花名册列表参数（页码 + 扁平筛选）。 */
-export type HrEmployeeListReq = EmployeeListReqParams;
+export type HrEmployeeListReq = ListEmployeesReqParams;
 
-export type HrEmployeeListResp = EmployeeListResp;
+export type HrEmployeeListResp = ListEmployeesResp;
 
 // 本地：泛型响应包装，生成文件无对应类型。
 interface HrBaseResp<T> {

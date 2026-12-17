@@ -1,11 +1,11 @@
 import type {
-  PayrollAppCreateReq as PayrollAppCreateReqGen,
-  PayrollAppCreateResp as PayrollAppCreateRespGen,
+  CreatePayrollAppReq as PayrollAppCreateReqGen,
+  CreatePayrollAppResp as PayrollAppCreateRespGen,
   PayrollAppInfo,
-  PayrollAppListReqParams,
-  PayrollAppListResp as PayrollAppListRespGen,
-  PayrollAppResetSecretResp as PayrollAppResetSecretRespGen,
-  PayrollAppUpdateReq as PayrollAppUpdateReqGen,
+  ListPayrollAppsReqParams,
+  ListPayrollAppsResp as PayrollAppListRespGen,
+  ResetPayrollAppSecretResp as PayrollAppResetSecretRespGen,
+  UpdatePayrollAppReq as PayrollAppUpdateReqGen,
 } from '#/api/generated/complianceComponents';
 
 import { requestClient } from '#/api/request';
@@ -17,20 +17,20 @@ export type PayrollApp = PayrollAppInfo;
 
 /** 应用列表参数（页码 + 扁平筛选）。 */
 // 契约 sortOrder 限定 oneof=asc desc，生成类型退化成 string，这里收窄回字面量。
-export type PayrollAppListReq = PayrollAppListReqParams & {
+export type PayrollAppListReq = ListPayrollAppsReqParams & {
   sortOrder?: 'asc' | 'desc';
 };
 
-export type PayrollAppListResp = PayrollAppListRespGen;
+export type ListPayrollAppsResp = PayrollAppListRespGen;
 
-export type PayrollAppCreateReq = PayrollAppCreateReqGen;
+export type CreatePayrollAppReq = PayrollAppCreateReqGen;
 
-export type PayrollAppCreateResp = PayrollAppCreateRespGen;
+export type CreatePayrollAppResp = PayrollAppCreateRespGen;
 
 /** 整表单更新载荷：全部可编辑字段 + 打开表单时读到的 version。 */
-export type PayrollAppUpdateReq = PayrollAppUpdateReqGen;
+export type UpdatePayrollAppReq = PayrollAppUpdateReqGen;
 
-export type PayrollAppResetSecretResp = PayrollAppResetSecretRespGen;
+export type ResetPayrollAppSecretResp = PayrollAppResetSecretRespGen;
 
 // 本地：泛型响应包装，生成文件无对应类型。
 interface ComplianceBaseResp<T> {
@@ -43,15 +43,15 @@ const PAYROLL_APPS_URL = '/compliance-api/v1/payrollApps';
 
 /** 应用列表。 */
 export const getPayrollAppList = (params: PayrollAppListReq) => {
-  return requestClient.get<ComplianceBaseResp<PayrollAppListResp>>(
+  return requestClient.get<ComplianceBaseResp<ListPayrollAppsResp>>(
     PAYROLL_APPS_URL,
     { params },
   );
 };
 
 /** 新建应用：APPID 与密钥由服务端生成。 */
-export const createPayrollApp = (data: PayrollAppCreateReq) => {
-  return requestClient.post<ComplianceBaseResp<PayrollAppCreateResp>>(
+export const createPayrollApp = (data: CreatePayrollAppReq) => {
+  return requestClient.post<ComplianceBaseResp<CreatePayrollAppResp>>(
     PAYROLL_APPS_URL,
     data,
   );
@@ -60,7 +60,7 @@ export const createPayrollApp = (data: PayrollAppCreateReq) => {
 /** 整表单更新 + 乐观锁：version 不匹配返回 409。 */
 export const updatePayrollApp = (
   id: string,
-  data: PayrollAppUpdateReq,
+  data: UpdatePayrollAppReq,
 ) => {
   return requestClient.request<ComplianceBaseResp<PayrollApp>>(
     `${PAYROLL_APPS_URL}/${id}`,
@@ -78,7 +78,7 @@ export const setPayrollAppEnabled = (id: string, enabled: boolean) => {
 
 /** 重置应用密钥（子路径），新密钥明文只返回一次。 */
 export const resetPayrollAppSecret = (id: string) => {
-  return requestClient.post<ComplianceBaseResp<PayrollAppResetSecretResp>>(
+  return requestClient.post<ComplianceBaseResp<ResetPayrollAppSecretResp>>(
     `${PAYROLL_APPS_URL}/${id}/resetSecret`,
     {},
   );

@@ -1,100 +1,53 @@
+import type { BaseDataResp, BaseIDsReq, BaseResp } from '#/api/model/baseModel';
 import type {
-  LoginResp,
-  OauthLoginReq as GenOauthLoginReq,
-  OauthProviderInfo as GenOauthProviderInfo,
-  RedirectResp as GenRedirectResp,
+  ListOauthProvidersReq,
+  LoginOauthReq,
+  OauthProviderInfo,
+} from './model/oauthProviderModel';
+import type {
+  HandleOauthCallbackResp,
+  ListOauthProvidersResp as GenListOauthProvidersResp,
+  LoginOauthResp,
+  UpdateOauthProviderReq as GenUpdateOauthProviderReq,
 } from '#/api/generated/coreComponents';
-import {
-  type BaseDataResp,
-  type BaseIDReq,
-  type BaseIDsReq,
-  type BaseListReq,
-  type BaseListResp,
-  type BaseResp,
-} from '#/api/model/baseModel';
+
 import { requestClient } from '#/api/request';
 
-// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
-// 这里的别名保留既有导出名，视图层无需改动。
-export type OauthLoginReq = GenOauthLoginReq;
+export type {
+  ListOauthProvidersReq,
+  ListOauthProvidersResp,
+  LoginOauthReq,
+  OauthProviderInfo,
+  RedirectInfo,
+  RedirectResp,
+} from './model/oauthProviderModel';
 
-// 本地：契约里 version 可选、视图按必填消费（更新时原样回传），交叉收窄回必填。
-export type OauthProviderInfo = GenOauthProviderInfo & {
-  version: number;
-};
+const BASE = '/sys-api/v1/oauth-providers';
 
-export type OauthProviderListResp = BaseListResp<OauthProviderInfo>;
+export const getOauthProviderList = (params: ListOauthProvidersReq) =>
+  requestClient.get<BaseDataResp<GenListOauthProvidersResp>>(BASE, { params });
 
-/** OAuth 授权跳转地址；契约里 URL 为大写字段名，保持生成形状。 */
-export type RedirectInfo = GenRedirectResp;
+export const createOauthProvider = (params: OauthProviderInfo) =>
+  requestClient.post<BaseResp>(BASE, params);
 
-/** 登录跳转响应：契约无此包装，套本地响应壳（生成文件只有裸 RedirectInfo）。 */
-export type RedirectResp = BaseDataResp<RedirectInfo>;
+export const updateOauthProvider = (
+  params: GenUpdateOauthProviderReq & { id: number },
+) =>
+  requestClient.put<BaseResp>(`${BASE}/${params.id}`, params);
 
-enum Api {
-  CreateOauthProvider = '/sys-api/oauth_provider/create',
-  DeleteOauthProvider = '/sys-api/oauth_provider/delete',
-  GetOauthProviderById = '/sys-api/oauth_provider',
-  GetOauthProviderList = '/sys-api/oauth_provider/list',
-  OauthLogin = '/sys-api/oauth/login',
-  OauthLoginCallback = '/sys-api/oauth/login/callback',
-  UpdateOauthProvider = '/sys-api/oauth_provider/update',
-}
+export const deleteOauthProvider = (params: BaseIDsReq) =>
+  requestClient.post<BaseResp>(`${BASE}/deletions`, params);
 
-/**
- * @description: Get oauth provider list
- */
+export const getOauthProviderById = (params: { id: number }) =>
+  requestClient.get<BaseDataResp<OauthProviderInfo>>(`${BASE}/${params.id}`);
 
-export const getOauthProviderList = (params: BaseListReq) => {
-  return requestClient.post<BaseDataResp<OauthProviderListResp>>(
-    Api.GetOauthProviderList,
+export const oauthLogin = (params: LoginOauthReq) =>
+  requestClient.post<BaseDataResp<LoginOauthResp>>(
+    '/sys-api/oauth/login',
     params,
   );
-};
 
-/**
- *  @description: Create a new oauth provider
- */
-export const createOauthProvider = (params: OauthProviderInfo) => {
-  return requestClient.post<BaseResp>(Api.CreateOauthProvider, params);
-};
-
-/**
- *  @description: Update the oauth provider
- */
-export const updateOauthProvider = (params: OauthProviderInfo) => {
-  return requestClient.post<BaseResp>(Api.UpdateOauthProvider, params);
-};
-
-/**
- *  @description: Delete oauth providers
- */
-export const deleteOauthProvider = (params: BaseIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteOauthProvider, params);
-};
-
-/**
- *  @description: Get oauth provider By ID
- */
-export const getOauthProviderById = (params: BaseIDReq) => {
-  return requestClient.post<BaseDataResp<OauthProviderInfo>>(
-    Api.GetOauthProviderById,
-    params,
+export const oauthLoginCallback = (URL: string) =>
+  requestClient.get<BaseDataResp<HandleOauthCallbackResp>>(
+    `/sys-api/oauth/login/callback${URL}`,
   );
-};
-
-/**
- *  author: Ryan Su
- *  @description: oauth log in
- */
-export const oauthLogin = (params: OauthLoginReq) => {
-  return requestClient.post<RedirectResp>(Api.OauthLogin, params);
-};
-
-/**
- *  author: Ryan Su
- *  @description: oauth log in callback
- */
-export const oauthLoginCallback = (URL: string) => {
-  return requestClient.get<LoginResp>(Api.OauthLoginCallback + URL);
-};

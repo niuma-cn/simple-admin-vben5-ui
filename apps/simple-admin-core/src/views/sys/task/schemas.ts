@@ -1,7 +1,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { TaskUpdateReq } from '#/api/generated/coreComponents';
+import type { UpdateTaskReq } from '#/api/generated/coreComponents';
 
 import { h } from 'vue';
 
@@ -48,7 +48,7 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              const payload: TaskUpdateReq = {
+              const payload: UpdateTaskReq & { id: number } = {
                 id: e.row.id,
                 status: newStatus,
                 name: e.row.name ?? '',

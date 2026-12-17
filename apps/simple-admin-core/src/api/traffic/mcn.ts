@@ -1,9 +1,9 @@
 import type {
-  McnListResp as GenMcnListResp,
+  ListMcnsResp as GenMcnListResp,
   McnSummary as GenMcnSummary,
-  McnCreateReq,
+  CreateMcnReq,
   McnInfo,
-  McnListReqParams,
+  ListMcnsReqParams,
 } from '#/api/generated/trafficComponents';
 
 import { requestClient } from '#/api/request';
@@ -16,14 +16,14 @@ export type Mcn = McnInfo;
 export type McnSummary = GenMcnSummary;
 
 /** MCN 列表参数（页码 + 扁平筛选）；契约限定 sortOrder 只能是 asc/desc，收窄回联合类型。 */
-export type McnListReq = McnListReqParams & {
+export type McnListReq = ListMcnsReqParams & {
   sortOrder?: 'asc' | 'desc';
 };
 
-export type McnListResp = GenMcnListResp;
+export type ListMcnsResp = GenMcnListResp;
 
 /** 新增/编辑表单载荷；更新时由调用点额外拼上 version（乐观锁，冲突返回 409）。 */
-export type McnSaveReq = McnCreateReq;
+export type McnSaveReq = CreateMcnReq;
 
 interface TrafficBaseResp<T> {
   code: number;
@@ -35,7 +35,7 @@ const MCNS_URL = '/traffic-api/v1/mcns';
 
 /** MCN 列表。 */
 export const getMcnList = (params: McnListReq) => {
-  return requestClient.get<TrafficBaseResp<McnListResp>>(MCNS_URL, { params });
+  return requestClient.get<TrafficBaseResp<ListMcnsResp>>(MCNS_URL, { params });
 };
 
 /** 创建。 */

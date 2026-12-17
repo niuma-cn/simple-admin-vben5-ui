@@ -21,7 +21,7 @@ const gridApi = ref();
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
     ? await updateCloudFile(
-        { ...values, version: record.value?.version } as CloudFileInfo,
+        { ...values, id: record.value?.id, tagIds: values.tagIds ?? [], version: record.value?.version } as CloudFileInfo & { id: string; tagIds: number[] },
       )
     : await createCloudFile(values as CloudFileInfo);
   if (result.code === 0) {
@@ -37,7 +37,7 @@ const [Form, formApi] = useVbenForm({
   layout: 'vertical',
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();

@@ -58,7 +58,7 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
         }
 
         if (val.parentId === ParentIdEnum.DEFAULT) {
-          val.parentId = null;
+          val.parentId = null as any;
         }
 
         val.meta.hideInMenu = val.meta.hideMenu as any;

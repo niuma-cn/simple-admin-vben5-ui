@@ -7,93 +7,19 @@ export interface ApiAuthorityInfo {
 	method: string
 }
 
-export interface ApiAuthorityReq {
-	roleId: number
-	data: Array<ApiAuthorityInfo>
-}
-
-export interface ApiAuthorityResp {
-	data: Array<ApiAuthorityInfo>
-	total: number
-}
-
 export interface ApiInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
-	trans?: string
-	path?: string
-	description?: string
-	group?: string
-	method?: string
-	isRequired?: boolean
-	serviceName?: string
-	// SystemId 仅平台路由（/platform/api/*）消费：显式目标系统；/api/* 语境路由忽略。// 作为响应字段时回带接口归属系统。
-	systemId?: number
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
-}
-
-export interface ApiListReq {
-	page: number
-	pageSize: number
-	path?: string
-	serviceName?: string
-	group?: string
-	description?: string
-	method?: string
-}
-
-export interface ApiListResp {
-	data: Array<ApiInfo>
-	total: number
-}
-
-export interface ApiUpdateReq {
 	id: number
-	systemId?: number
+	createdAt: number
+	updatedAt: number
+	trans: string
 	path: string
 	description: string
 	group: string
 	method: string
 	isRequired: boolean
 	serviceName: string
-	// Version 乐观锁版本号：必填，取行数据里的 version。
+	systemId: number
 	version: number
-}
-
-export interface BaseIDReq {
-	id?: number
-}
-
-export interface BaseIDsReq {
-	ids: Array<number>
-}
-
-export interface BaseListReq {
-	page: number
-	pageSize: number
-}
-
-export interface BaseSnowflakeIDsReq {
-	ids: Array<string>
-}
-
-export interface BaseUUIDReq {
-	id: string
-}
-
-export interface BaseUUIDsReq {
-	ids: Array<string>
-}
-
-export interface BaseUint64sReq {
-	ids: Array<string>
-}
-
-export interface CaptchaResp {
-	captchaId: string
-	imgPath: string
 }
 
 export interface ChangePasswordReq {
@@ -101,36 +27,13 @@ export interface ChangePasswordReq {
 	newPassword: string
 }
 
+export interface ChangePasswordResp {
+}
+
 export interface ConfigurationInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
-	sort?: number
-	state?: boolean
-	name?: string
-	key?: string
-	value?: string
-	category?: string
-	remark?: string
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
-}
-
-export interface ConfigurationListReq {
-	page: number
-	pageSize: number
-	name?: string
-	key?: string
-	category?: string
-}
-
-export interface ConfigurationListResp {
-	data: Array<ConfigurationInfo>
-	total: number
-}
-
-export interface ConfigurationUpdateReq {
 	id: number
+	createdAt: number
+	updatedAt: number
 	sort: number
 	state: boolean
 	name: string
@@ -138,166 +41,79 @@ export interface ConfigurationUpdateReq {
 	value: string
 	category: string
 	remark: string
-	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
 
-export interface DepartmentInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
+export interface CreateApiReq {
+	trans?: string
+	path: string
+	description?: string
+	group: string
+	method: string
+	isRequired?: boolean
+	serviceName: string
+	systemId?: number
+}
+
+export interface CreateApiResp {
+}
+
+export interface CreateConfigurationReq {
+	sort?: number
+	state?: boolean
+	name: string
+	key: string
+	value: string
+	category: string
+	remark?: string
+}
+
+export interface CreateConfigurationResp {
+}
+
+export interface CreateDepartmentReq {
 	trans?: string
 	status?: number
 	sort?: number
-	name?: string
+	name: string
 	ancestors?: string
-	leader?: string
+	leader: string
 	phone?: string
 	email?: string
 	remark?: string
 	parentId?: number
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
 }
 
-export interface DepartmentListReq {
-	page: number
-	pageSize: number
-	name?: string
-	leader?: string
+export interface CreateDepartmentResp {
 }
 
-export interface DepartmentListResp {
-	data: Array<DepartmentInfo>
-	total: number
-}
-
-export interface DepartmentUpdateReq {
-	id: number
-	status: number
-	sort: number
-	name: string
-	leader: string
-	phone: string
-	email?: string
-	remark: string
-	parentId: number
-	// Version 乐观锁版本号：必填，取行数据里的 version。
-	version: number
-}
-
-export interface DictionaryDetailInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
+export interface CreateDictionaryDetailReq {
 	trans?: string
 	status?: number
 	sort?: number
-	title?: string
-	key?: string
-	value?: string
-	dictionaryId?: number
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
-}
-
-export interface DictionaryDetailListReq {
-	page: number
-	pageSize: number
-	dictionaryId?: number
-	key?: string
-}
-
-export interface DictionaryDetailListResp {
-	data: Array<DictionaryDetailInfo>
-	total: number
-}
-
-export interface DictionaryDetailUpdateReq {
-	id: number
-	status: number
-	sort: number
 	title: string
 	key: string
 	value: string
 	dictionaryId: number
-	// Version 乐观锁版本号：必填，取行数据里的 version。
-	version: number
 }
 
-export interface DictionaryInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
+export interface CreateDictionaryDetailResp {
+}
+
+export interface CreateDictionaryReq {
 	trans?: string
 	status?: number
-	title?: string
-	name?: string
-	desc?: string
-	isPublic?: boolean
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
-}
-
-export interface DictionaryListReq {
-	page: number
-	pageSize: number
-	name?: string
-}
-
-export interface DictionaryListResp {
-	data: Array<DictionaryInfo>
-	total: number
-}
-
-export interface DictionaryNameReq {
-}
-export interface DictionaryNameReqParams {
-}
-
-export interface DictionaryUpdateReq {
-	id: number
 	title: string
 	name: string
-	desc: string
-	isPublic: boolean
-	status: number
-	// Version 乐观锁版本号：必填，取行数据里的 version。
-	version: number
+	desc?: string
+	isPublic?: boolean
 }
 
-export interface EmailLogInfo {
-	id?: string
-	createdAt?: number
-	target?: string
-	subject?: string
-	content?: string
-	sendStatus?: number
-	provider?: string
-	version?: number
+export interface CreateDictionaryResp {
 }
 
-export interface EmailLogListReq {
-	page: number
-	pageSize: number
-	providerId?: number
-	target?: string
-	subject?: string
-	provider?: string
-	sendStatus?: number
-	result?: number
-}
-
-export interface EmailLogListResp {
-	data: Array<EmailLogInfo>
-	total: number
-}
-
-export interface EmailProviderInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
-	name?: string
+export interface CreateEmailProviderReq {
+	name: string
 	authType?: number
 	emailAddr?: string
 	password?: string
@@ -307,23 +123,1462 @@ export interface EmailProviderInfo {
 	port?: number
 	tls?: boolean
 	isDefault?: boolean
-	version?: number
 }
 
-export interface EmailProviderListReq {
-	page: number
-	pageSize: number
+export interface CreateEmailProviderResp {
+}
+
+export interface CreateMenuReq {
+	trans?: string
+	level?: number
+	parentId?: number
+	menuType?: number
+	path?: string
+	name: string
+	redirect?: string
+	component?: string
+	sort?: number
+	disabled?: boolean
+	serviceName?: string
+	permission?: string
+	title: string
+	icon?: string
+	hideMenu?: boolean
+	hideBreadcrumb?: boolean
+	ignoreKeepAlive?: boolean
+	hideTab?: boolean
+	frameSrc?: string
+	carryParam?: boolean
+	hideChildrenInMenu?: boolean
+	affix?: boolean
+	dynamicLevel?: number
+	realPath?: string
+	systemId?: number
+}
+
+export interface CreateMenuResp {
+}
+
+export interface CreateOauthProviderReq {
+	name: string
+	clientId: string
+	clientSecret: string
+	redirectUrl: string
+	scopes?: string
+	authUrl: string
+	tokenUrl: string
+	authStyle?: number
+	infoUrl: string
+}
+
+export interface CreateOauthProviderResp {
+}
+
+export interface CreatePlatformApiReq {
+	trans?: string
+	path: string
+	description?: string
+	group: string
+	method: string
+	isRequired?: boolean
+	serviceName: string
+	systemId?: number
+}
+
+export interface CreatePlatformApiResp {
+}
+
+export interface CreatePlatformMenuReq {
+	trans?: string
+	level?: number
+	parentId?: number
+	menuType?: number
+	path?: string
+	name: string
+	redirect?: string
+	component?: string
+	sort?: number
+	disabled?: boolean
+	serviceName?: string
+	permission?: string
+	title: string
+	icon?: string
+	hideMenu?: boolean
+	hideBreadcrumb?: boolean
+	ignoreKeepAlive?: boolean
+	hideTab?: boolean
+	frameSrc?: string
+	carryParam?: boolean
+	hideChildrenInMenu?: boolean
+	affix?: boolean
+	dynamicLevel?: number
+	realPath?: string
+	systemId: number
+}
+
+export interface CreatePlatformMenuResp {
+}
+
+export interface CreatePlatformRoleReq {
+	status?: number
+	name: string
+	code: string
+	remark?: string
+	sort?: number
+	trans?: string
+	systemId?: number
+	dataScope?: number
+	departmentIds?: Array<number>
+}
+
+export interface CreatePlatformRoleResp {
+}
+
+export interface CreatePositionReq {
+	trans?: string
+	status?: number
+	sort?: number
+	name: string
+	code: string
+	remark?: string
+}
+
+export interface CreatePositionResp {
+}
+
+export interface CreateRoleReq {
+	status?: number
+	name: string
+	code: string
+	remark?: string
+	sort?: number
+	trans?: string
+	systemId?: number
+	dataScope?: number
+	departmentIds?: Array<number>
+}
+
+export interface CreateRoleResp {
+}
+
+export interface CreateSmsProviderReq {
+	name: string
+	secretId: string
+	secretKey: string
+	region?: string
+	isDefault?: boolean
+}
+
+export interface CreateSmsProviderResp {
+}
+
+export interface CreateSystemReq {
+	status?: number
+	name: string
+	code: string
+	description?: string
+	sort?: number
+}
+
+export interface CreateSystemResp {
+}
+
+export interface CreateTaskReq {
+	status?: number
+	name: string
+	taskGroup: string
+	cronExpression: string
+	pattern: string
+	payload?: string
+}
+
+export interface CreateTaskResp {
+}
+
+export interface CreateUserReq {
+	status?: number
+	username: string
+	nickname: string
+	password: string
+	description?: string
+	homePath?: string
+	roleIds: Array<number>
+	mobile?: string
+	email?: string
+	avatar?: string
+	departmentId: number
+	positionId: Array<number>
+	expiredAt?: number
+}
+
+export interface CreateUserResp {
+}
+
+export interface DeleteApiReq {
+	ids: Array<number>
+}
+
+export interface DeleteApiResp {
+}
+
+export interface DeleteConfigurationReq {
+	ids: Array<number>
+}
+
+export interface DeleteConfigurationResp {
+}
+
+export interface DeleteDepartmentReq {
+	ids: Array<number>
+}
+
+export interface DeleteDepartmentResp {
+}
+
+export interface DeleteDictionaryDetailReq {
+	ids: Array<number>
+}
+
+export interface DeleteDictionaryDetailResp {
+}
+
+export interface DeleteDictionaryReq {
+	ids: Array<number>
+}
+
+export interface DeleteDictionaryResp {
+}
+
+export interface DeleteEmailLogReq {
+	ids: Array<number>
+}
+
+export interface DeleteEmailLogResp {
+}
+
+export interface DeleteEmailProviderReq {
+	ids: Array<number>
+}
+
+export interface DeleteEmailProviderResp {
+}
+
+export interface DeleteMenuReq {
+	ids: Array<number>
+}
+
+export interface DeleteMenuResp {
+}
+
+export interface DeleteOauthProviderReq {
+	ids: Array<number>
+}
+
+export interface DeleteOauthProviderResp {
+}
+
+export interface DeletePlatformApiReq {
+	systemId: number
+	ids: Array<number>
+}
+
+export interface DeletePlatformApiResp {
+}
+
+export interface DeletePlatformMenuReq {
+	systemId: number
+	ids: Array<number>
+	force?: boolean
+}
+
+export interface DeletePlatformMenuResp {
+}
+
+export interface DeletePlatformRoleReq {
+	systemId: number
+	ids: Array<number>
+}
+
+export interface DeletePlatformRoleResp {
+}
+
+export interface DeletePlatformTokenReq {
+	systemId: number
+	ids: Array<string>
+}
+
+export interface DeletePlatformTokenResp {
+}
+
+export interface DeletePositionReq {
+	ids: Array<number>
+}
+
+export interface DeletePositionResp {
+}
+
+export interface DeleteRoleReq {
+	ids: Array<number>
+}
+
+export interface DeleteRoleResp {
+}
+
+export interface DeleteSmsLogReq {
+	ids: Array<number>
+}
+
+export interface DeleteSmsLogResp {
+}
+
+export interface DeleteSmsProviderReq {
+	ids: Array<number>
+}
+
+export interface DeleteSmsProviderResp {
+}
+
+export interface DeleteSystemReq {
+	ids: Array<number>
+}
+
+export interface DeleteSystemResp {
+}
+
+export interface DeleteTaskLogReq {
+	ids: Array<number>
+}
+
+export interface DeleteTaskLogResp {
+}
+
+export interface DeleteTaskReq {
+	ids: Array<number>
+}
+
+export interface DeleteTaskResp {
+}
+
+export interface DeleteTokenReq {
+	ids: Array<string>
+}
+
+export interface DeleteTokenResp {
+}
+
+export interface DeleteUserReq {
+	ids: Array<number>
+}
+
+export interface DeleteUserResp {
+}
+
+export interface DepartmentInfo {
+	id: number
+	createdAt: number
+	updatedAt: number
+	trans: string
+	status: number
+	sort: number
+	name: string
+	ancestors: string
+	leader: string
+	phone: string
+	email: string
+	remark: string
+	parentId: number
+	version: number
+}
+
+export interface DictionaryDetailInfo {
+	id: number
+	createdAt: number
+	updatedAt: number
+	trans: string
+	status: number
+	sort: number
+	title: string
+	key: string
+	value: string
+	dictionaryId: number
+	version: number
+}
+
+export interface DictionaryInfo {
+	id: number
+	createdAt: number
+	updatedAt: number
+	trans: string
+	status: number
+	title: string
+	name: string
+	desc: string
+	isPublic: boolean
+	version: number
+}
+
+export interface EmailLogInfo {
+	id: number
+	createdAt: number
+	target: string
+	subject: string
+	content: string
+	sendStatus: number
+	provider: string
+	version: number
+}
+
+export interface EmailProviderInfo {
+	id: number
+	createdAt: number
+	updatedAt: number
+	name: string
+	authType: number
+	emailAddr: string
+	password: string
+	hostName: string
+	identify: string
+	secret: string
+	port: number
+	tls: boolean
+	isDefault: boolean
+	version: number
+}
+
+export interface GetApiAuthorityReq {
+}
+export interface GetApiAuthorityReqParams {
+}
+
+export interface GetApiAuthorityResp {
+	data: Array<ApiAuthorityInfo>
+	total: number
+	version: number
+}
+
+export interface GetCaptchaResp {
+	captchaId: string
+	imgPath: string
+}
+
+export interface GetEmailLogReq {
+}
+export interface GetEmailLogReqParams {
+}
+
+export interface GetEmailLogResp {
+	id: number
+	createdAt: number
+	target: string
+	subject: string
+	content: string
+	sendStatus: number
+	provider: string
+	version: number
+}
+
+export interface GetEmailProviderReq {
+}
+export interface GetEmailProviderReqParams {
+}
+
+export interface GetEmailProviderResp {
+	id: number
+	createdAt: number
+	updatedAt: number
+	name: string
+	authType: number
+	emailAddr: string
+	password: string
+	hostName: string
+	identify: string
+	secret: string
+	port: number
+	tls: boolean
+	isDefault: boolean
+	version: number
+}
+
+export interface GetHealthReq {
+}
+export interface GetHealthReqParams {
+	name?: string
+}
+
+export interface GetHealthResp {
+	status: string
+	time: string
+}
+
+export interface GetMenuAuthorityReq {
+}
+export interface GetMenuAuthorityReqParams {
+}
+
+export interface GetMenuAuthorityResp {
+	roleId: number
+	menuIds: Array<number>
+	version: number
+}
+
+export interface GetOauthProviderReq {
+}
+export interface GetOauthProviderReqParams {
+}
+
+export interface GetOauthProviderResp {
+	id: number
+	createdAt: number
+	updatedAt: number
+	name: string
+	clientId: string
+	clientSecret: string
+	redirectUrl: string
+	scopes: string
+	authUrl: string
+	tokenUrl: string
+	authStyle: number
+	infoUrl: string
+	version: number
+}
+
+export interface GetRoleByIdReq {
+}
+export interface GetRoleByIdReqParams {
+}
+
+export interface GetRoleByIdResp {
+	id: number
+	createdAt: number
+	updatedAt: number
+	status: number
+	name: string
+	code: string
+	remark: string
+	sort: number
+	trans: string
+	systemId: number
+	dataScope: number
+	departmentIds: Array<number>
+	version: number
+}
+
+export interface GetRoleDataScopeReq {
+}
+export interface GetRoleDataScopeReqParams {
+}
+
+export interface GetRoleDataScopeResp {
+	roleId: number
+	departmentIds: Array<number>
+	version: number
+}
+
+export interface GetSmsLogReq {
+}
+export interface GetSmsLogReqParams {
+}
+
+export interface GetSmsLogResp {
+	id: number
+	createdAt: number
+	phoneNumber: string
+	content: string
+	sendStatus: number
+	provider: string
+	version: number
+}
+
+export interface GetSmsProviderReq {
+}
+export interface GetSmsProviderReqParams {
+}
+
+export interface GetSmsProviderResp {
+	id: number
+	createdAt: number
+	updatedAt: number
+	name: string
+	secretId: string
+	secretKey: string
+	region: string
+	isDefault: boolean
+	version: number
+}
+
+export interface GetSystemByIdReq {
+}
+export interface GetSystemByIdReqParams {
+}
+
+export interface GetSystemByIdResp {
+	id: number
+	createdAt: number
+	updatedAt: number
+	status: number
+	name: string
+	code: string
+	description: string
+	sort: number
+	version: number
+}
+
+export interface GetTaskLogReq {
+}
+export interface GetTaskLogReqParams {
+}
+
+export interface GetTaskLogResp {
+	id: number
+	createdAt: number
+	startedAt: number
+	finishedAt: number
+	result: number
+	version: number
+}
+
+export interface GetTaskReq {
+}
+export interface GetTaskReqParams {
+}
+
+export interface GetTaskResp {
+	id: number
+	createdAt: number
+	updatedAt: number
+	status: number
+	name: string
+	taskGroup: string
+	cronExpression: string
+	pattern: string
+	payload: string
+	version: number
+}
+
+export interface GetUserInfoResp {
+	userId: number
+	username: string
+	nickname: string
+	avatar: string
+	homePath: string
+	roles: Array<string>
+	roleName: Array<string>
+	desc: string
+	departmentName: string
+	realName: string
+	systems: Array<SystemBrief>
+}
+
+export interface GetUserPermissionsResp {
+	permissions: Array<string>
+}
+
+export interface GetUserProfileResp {
+	avatar: string
+	nickname: string
+	email: string
+	mobile: string
+}
+
+export interface HandleOauthCallbackReq {
+}
+export interface HandleOauthCallbackReqParams {
+	code: string
+	state: string
+}
+
+export interface HandleOauthCallbackResp {
+}
+
+export interface ListApisReq {
+}
+export interface ListApisReqParams {
+	page?: number
+	pageSize?: number
+	path?: string
+	serviceName?: string
+	group?: string
+	description?: string
+	method?: string
+}
+
+export interface ListApisResp {
+	data: Array<ApiInfo>
+	total: number
+}
+
+export interface ListConfigurationsReq {
+}
+export interface ListConfigurationsReqParams {
+	page?: number
+	pageSize?: number
+	name?: string
+	key?: string
+	category?: string
+}
+
+export interface ListConfigurationsResp {
+	data: Array<ConfigurationInfo>
+	total: number
+}
+
+export interface ListDepartmentsReq {
+}
+export interface ListDepartmentsReqParams {
+	page?: number
+	pageSize?: number
+	name?: string
+	leader?: string
+}
+
+export interface ListDepartmentsResp {
+	data: Array<DepartmentInfo>
+	total: number
+}
+
+export interface ListDictionariesReq {
+}
+export interface ListDictionariesReqParams {
+	page?: number
+	pageSize?: number
+	name?: string
+}
+
+export interface ListDictionariesResp {
+	data: Array<DictionaryInfo>
+	total: number
+}
+
+export interface ListDictionaryDetailsReq {
+}
+export interface ListDictionaryDetailsReqParams {
+	page?: number
+	pageSize?: number
+	dictionaryId?: number
+	key?: string
+}
+
+export interface ListDictionaryDetailsResp {
+	data: Array<DictionaryDetailInfo>
+	total: number
+}
+
+export interface ListEmailLogsReq {
+}
+export interface ListEmailLogsReqParams {
+	page?: number
+	pageSize?: number
+	providerId?: number
+	target?: string
+	subject?: string
+	provider?: string
+	sendStatus?: number
+	result?: number
+}
+
+export interface ListEmailLogsResp {
+	data: Array<EmailLogInfo>
+	total: number
+}
+
+export interface ListEmailProvidersReq {
+}
+export interface ListEmailProvidersReqParams {
+	page?: number
+	pageSize?: number
 	name?: string
 	emailAddr?: string
 }
 
-export interface EmailProviderListResp {
+export interface ListEmailProvidersResp {
 	data: Array<EmailProviderInfo>
 	total: number
 }
 
-export interface EmailProviderUpdateReq {
+export interface ListMenuRolesResp {
+	data: Array<MenuRoute>
+	total: number
+}
+
+export interface ListMenusResp {
+	data: Array<MenuInfoPlain>
+	total: number
+}
+
+export interface ListOauthProvidersReq {
+}
+export interface ListOauthProvidersReqParams {
+	page?: number
+	pageSize?: number
+	name?: string
+}
+
+export interface ListOauthProvidersResp {
+	data: Array<OauthProviderInfo>
+	total: number
+}
+
+export interface ListPlatformApisReq {
+}
+export interface ListPlatformApisReqParams {
+	systemId: number
+	page?: number
+	pageSize?: number
+	path?: string
+	serviceName?: string
+	group?: string
+	description?: string
+	method?: string
+}
+
+export interface ListPlatformApisResp {
+	data: Array<ApiInfo>
+	total: number
+}
+
+export interface ListPlatformMenusReq {
+}
+export interface ListPlatformMenusReqParams {
+	systemId: number
+}
+
+export interface ListPlatformMenusResp {
+	data: Array<MenuInfoPlain>
+	total: number
+}
+
+export interface ListPlatformRolesReq {
+}
+export interface ListPlatformRolesReqParams {
+	systemId: number
+	page?: number
+	pageSize?: number
+	name?: string
+}
+
+export interface ListPlatformRolesResp {
+	data: Array<RoleInfo>
+	total: number
+}
+
+export interface ListPlatformTokensReq {
+}
+export interface ListPlatformTokensReqParams {
+	systemId: number
+	page?: number
+	pageSize?: number
+	username?: string
+	nickname?: string
+	email?: string
+	uuid?: string
+}
+
+export interface ListPlatformTokensResp {
+	data: Array<TokenInfo>
+	total: number
+}
+
+export interface ListPositionsReq {
+}
+export interface ListPositionsReqParams {
+	page?: number
+	pageSize?: number
+	name?: string
+	code?: string
+	remark?: string
+}
+
+export interface ListPositionsResp {
+	data: Array<PositionInfo>
+	total: number
+}
+
+export interface ListRolesReq {
+}
+export interface ListRolesReqParams {
+	page?: number
+	pageSize?: number
+	name?: string
+}
+
+export interface ListRolesResp {
+	data: Array<RoleInfo>
+	total: number
+}
+
+export interface ListSmsLogsReq {
+}
+export interface ListSmsLogsReqParams {
+	page?: number
+	pageSize?: number
+	providerId?: number
+	phoneNumber?: string
+	content?: string
+	provider?: string
+	sendStatus?: number
+	result?: number
+}
+
+export interface ListSmsLogsResp {
+	data: Array<SmsLogInfo>
+	total: number
+}
+
+export interface ListSmsProvidersReq {
+}
+export interface ListSmsProvidersReqParams {
+	page?: number
+	pageSize?: number
+	name?: string
+}
+
+export interface ListSmsProvidersResp {
+	data: Array<SmsProviderInfo>
+	total: number
+}
+
+export interface ListSystemConfigurationsResp {
+	data: Array<ConfigurationInfo>
+	total: number
+}
+
+export interface ListSystemsReq {
+}
+export interface ListSystemsReqParams {
+	page?: number
+	pageSize?: number
+	name?: string
+}
+
+export interface ListSystemsResp {
+	data: Array<SystemInfo>
+	total: number
+}
+
+export interface ListTaskLogsReq {
+}
+export interface ListTaskLogsReqParams {
+	page?: number
+	pageSize?: number
+	taskId?: number
+	result?: number
+}
+
+export interface ListTaskLogsResp {
+	data: Array<TaskLogInfo>
+	total: number
+}
+
+export interface ListTasksReq {
+}
+export interface ListTasksReqParams {
+	page?: number
+	pageSize?: number
+	name?: string
+	taskGroup?: string
+}
+
+export interface ListTasksResp {
+	data: Array<TaskInfo>
+	total: number
+}
+
+export interface ListTokensReq {
+}
+export interface ListTokensReqParams {
+	page?: number
+	pageSize?: number
+	username?: string
+	nickname?: string
+	email?: string
+	uuid?: string
+}
+
+export interface ListTokensResp {
+	data: Array<TokenInfo>
+	total: number
+}
+
+export interface ListUserSystemRolesReq {
+}
+export interface ListUserSystemRolesReqParams {
+}
+
+export interface ListUserSystemRolesResp {
 	id: number
+	grants: Array<UserSystemRoleInfo>
+	version: number
+}
+
+export interface ListUserSystemsReq {
+}
+export interface ListUserSystemsReqParams {
+}
+
+export interface ListUserSystemsResp {
+	id: number
+	systemIds: Array<number>
+	version: number
+}
+
+export interface ListUsersReq {
+}
+export interface ListUsersReqParams {
+	page?: number
+	pageSize?: number
+	username?: string
+	nickname?: string
+	mobile?: string
+	email?: string
+	description?: string
+	departmentId?: number
+	roleIds?: Array<number>
+}
+
+export interface ListUsersResp {
+	data: Array<UserInfo>
+	total: number
+}
+
+export interface LoginByEmailReq {
+	email: string
+	captcha: string
+}
+
+export interface LoginByEmailResp {
+	userId: number
+	token: string
+	expire: number
+	systemId: number
+	systems: Array<SystemBrief>
+}
+
+export interface LoginBySmsReq {
+	phoneNumber: string
+	captcha: string
+}
+
+export interface LoginBySmsResp {
+	userId: number
+	token: string
+	expire: number
+	systemId: number
+	systems: Array<SystemBrief>
+}
+
+export interface LoginOauthReq {
+	state: string
+	provider: string
+}
+
+export interface LoginOauthResp {
+	url: string
+}
+
+export interface LoginReq {
+	username: string
+	password: string
+	captcha: string
+	captchaId: string
+	systemCode?: string
+}
+
+export interface LoginResp {
+	userId: number
+	token: string
+	expire: number
+	systemId: number
+	systems: Array<SystemBrief>
+}
+
+export interface LogoutResp {
+}
+
+export interface LogoutTokenReq {
+}
+export interface LogoutTokenReqParams {
+}
+
+export interface LogoutTokenResp {
+}
+
+export interface MenuInfoPlain {
+	id: number
+	createdAt: number
+	updatedAt: number
+	trans: string
+	level: number
+	parentId: number
+	menuType: number
+	path: string
+	name: string
+	redirect: string
+	component: string
+	sort: number
+	disabled: boolean
+	serviceName: string
+	permission: string
+	title: string
+	icon: string
+	hideMenu: boolean
+	hideBreadcrumb: boolean
+	ignoreKeepAlive: boolean
+	hideTab: boolean
+	frameSrc: string
+	carryParam: boolean
+	hideChildrenInMenu: boolean
+	affix: boolean
+	dynamicLevel: number
+	realPath: string
+	systemId: number
+	version: number
+}
+
+export interface MenuMeta {
+	title: string
+	icon: string
+	hideMenu: boolean
+	hideBreadcrumb: boolean
+	ignoreKeepAlive: boolean
+	hideTab: boolean
+	frameSrc: string
+	carryParam: boolean
+	hideChildrenInMenu: boolean
+	affix: boolean
+	dynamicLevel: number
+	realPath: string
+}
+
+export interface MenuRoute {
+	id: number
+	parentId: number
+	name: string
+	path: string
+	component: string
+	redirect: string
+	sort: number
+	permission: string
+	meta: MenuMeta
+}
+
+export interface OauthProviderInfo {
+	id: number
+	createdAt: number
+	updatedAt: number
+	name: string
+	clientId: string
+	clientSecret: string
+	redirectUrl: string
+	scopes: string
+	authUrl: string
+	tokenUrl: string
+	authStyle: number
+	infoUrl: string
+	version: number
+}
+
+export interface PositionInfo {
+	id: number
+	createdAt: number
+	updatedAt: number
+	trans: string
+	status: number
+	sort: number
+	name: string
+	code: string
+	remark: string
+	version: number
+}
+
+export interface RegisterByEmailReq {
+	username: string
+	password: string
+	email: string
+	captcha: string
+}
+
+export interface RegisterByEmailResp {
+}
+
+export interface RegisterBySmsReq {
+	username: string
+	password: string
+	phoneNumber: string
+	captcha: string
+}
+
+export interface RegisterBySmsResp {
+}
+
+export interface RegisterReq {
+	username: string
+	password: string
+	email: string
+	captcha: string
+	captchaId: string
+}
+
+export interface RegisterResp {
+}
+
+export interface ResetPasswordByEmailReq {
+	email: string
+	captcha: string
+	password: string
+}
+
+export interface ResetPasswordByEmailResp {
+}
+
+export interface ResetPasswordBySmsReq {
+	phoneNumber: string
+	captcha: string
+	password: string
+}
+
+export interface ResetPasswordBySmsResp {
+}
+
+export interface ResolveDictionaryDetailReq {
+}
+export interface ResolveDictionaryDetailReqParams {
+}
+
+export interface ResolveDictionaryDetailResp {
+	data: Array<DictionaryDetailInfo>
+	total: number
+}
+
+export interface RoleInfo {
+	id: number
+	createdAt: number
+	updatedAt: number
+	status: number
+	name: string
+	code: string
+	remark: string
+	sort: number
+	trans: string
+	systemId: number
+	dataScope: number
+	departmentIds: Array<number>
+	version: number
+}
+
+export interface SendEmailCaptchaReq {
+	email: string
+}
+
+export interface SendEmailCaptchaResp {
+}
+
+export interface SendEmailReq {
+	target: string
+	subject: string
+	content: string
+	provider?: string
+}
+
+export interface SendEmailResp {
+}
+
+export interface SendSmsCaptchaReq {
+	phoneNumber: string
+}
+
+export interface SendSmsCaptchaResp {
+}
+
+export interface SendSmsReq {
+	phoneNumber: string
+	params: string
+	templateId?: string
+	appId?: string
+	signName?: string
+	provider?: string
+}
+
+export interface SendSmsResp {
+}
+
+export interface SmsLogInfo {
+	id: number
+	createdAt: number
+	phoneNumber: string
+	content: string
+	sendStatus: number
+	provider: string
+	version: number
+}
+
+export interface SmsProviderInfo {
+	id: number
+	createdAt: number
+	updatedAt: number
+	name: string
+	secretId: string
+	secretKey: string
+	region: string
+	isDefault: boolean
+	version: number
+}
+
+export interface SwitchSystemReq {
+	systemId: number
+}
+
+export interface SwitchSystemResp {
+	userId: number
+	token: string
+	expire: number
+	systemId: number
+	systems: Array<SystemBrief>
+}
+
+export interface SystemBrief {
+	id: number
+	code: string
+	name: string
+}
+
+export interface SystemInfo {
+	id: number
+	createdAt: number
+	updatedAt: number
+	status: number
+	name: string
+	code: string
+	description: string
+	sort: number
+	version: number
+}
+
+export interface TaskInfo {
+	id: number
+	createdAt: number
+	updatedAt: number
+	status: number
+	name: string
+	taskGroup: string
+	cronExpression: string
+	pattern: string
+	payload: string
+	version: number
+}
+
+export interface TaskLogInfo {
+	id: number
+	createdAt: number
+	startedAt: number
+	finishedAt: number
+	result: number
+	version: number
+}
+
+export interface TokenInfo {
+	id: string
+	createdAt: number
+	updatedAt: number
+	status: number
+	uuid: string
+	token: string
+	source: string
+	username: string
+	expiredAt: number
+	systemId: number
+	version: number
+}
+
+export interface UpdateApiAuthorityReq {
+	data: Array<ApiAuthorityInfo>
+	version: number
+}
+export interface UpdateApiAuthorityReqParams {
+}
+
+export interface UpdateApiAuthorityResp {
+	version: number
+}
+
+export interface UpdateApiReq {
+	systemId?: number
+	path: string
+	description: string
+	group: string
+	method: string
+	isRequired: boolean
+	serviceName: string
+	version: number
+}
+export interface UpdateApiReqParams {
+}
+
+export interface UpdateApiResp {
+}
+
+export interface UpdateConfigurationReq {
+	sort: number
+	state: boolean
+	name: string
+	key: string
+	value: string
+	category: string
+	remark: string
+	version: number
+}
+export interface UpdateConfigurationReqParams {
+}
+
+export interface UpdateConfigurationResp {
+}
+
+export interface UpdateDepartmentReq {
+	status: number
+	sort: number
+	name: string
+	leader: string
+	phone: string
+	email?: string
+	remark: string
+	parentId: number
+	version: number
+}
+export interface UpdateDepartmentReqParams {
+}
+
+export interface UpdateDepartmentResp {
+}
+
+export interface UpdateDictionaryDetailReq {
+	status: number
+	sort: number
+	title: string
+	key: string
+	value: string
+	dictionaryId: number
+	version: number
+}
+export interface UpdateDictionaryDetailReqParams {
+}
+
+export interface UpdateDictionaryDetailResp {
+}
+
+export interface UpdateDictionaryReq {
+	title: string
+	name: string
+	desc: string
+	isPublic: boolean
+	status: number
+	version: number
+}
+export interface UpdateDictionaryReqParams {
+}
+
+export interface UpdateDictionaryResp {
+}
+
+export interface UpdateEmailProviderReq {
 	name: string
 	authType: number
 	emailAddr: string
@@ -334,119 +1589,26 @@ export interface EmailProviderUpdateReq {
 	port: number
 	tls: boolean
 	isDefault: boolean
-	// Version 乐观锁版本号：必填，取行数据里的 version。
+	version: number
+}
+export interface UpdateEmailProviderReqParams {
+}
+
+export interface UpdateEmailProviderResp {
+}
+
+export interface UpdateMenuAuthorityReq {
+	menuIds: Array<number>
+	version: number
+}
+export interface UpdateMenuAuthorityReqParams {
+}
+
+export interface UpdateMenuAuthorityResp {
 	version: number
 }
 
-export interface HealthData {
-	status: string
-	time: string
-}
-
-export interface HealthReq {
-	name?: string
-}
-
-export interface LoginByEmailReq {
-	email: string
-	captcha: string
-}
-
-export interface LoginBySmsReq {
-	phoneNumber: string
-	captcha: string
-}
-
-export interface LoginReq {
-	username: string
-	password: string
-	captcha: string
-	captchaId: string
-	// SystemCode 是目标系统编码（多系统方案 §4.4，D3 独立入口）：可选，// 空/缺省 = 登录默认系统 1（旧前端零改动）；统一门户可先登录再切换。
-	systemCode?: string
-}
-
-export interface LoginResp {
-	userId: string
-	token: string
-	expire?: number
-	systemId: number
-	systems: Array<SystemBrief>
-}
-
-export interface MenuAuthorityInfo {
-	roleId: number
-	menuIds: Array<number>
-}
-
-export interface MenuInfoPlain {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
-	trans?: string
-	level?: number
-	parentId?: number
-	menuType?: number
-	path?: string
-	name?: string
-	redirect?: string
-	component?: string
-	sort?: number
-	disabled?: boolean
-	serviceName?: string
-	permission?: string
-	title?: string
-	icon?: string
-	hideMenu?: boolean
-	hideBreadcrumb?: boolean
-	ignoreKeepAlive?: boolean
-	hideTab?: boolean
-	frameSrc?: string
-	carryParam?: boolean
-	hideChildrenInMenu?: boolean
-	affix?: boolean
-	dynamicLevel?: number
-	realPath?: string
-	// SystemId 仅平台路由（/platform/menu/*）消费：显式目标系统（平台管理面无语境概念）；// /menu/* 语境路由忽略此字段。作为响应字段时回带菜单归属系统（平台跨系统列表用）。
-	systemId?: number
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
-}
-
-export interface MenuMeta {
-	title: string
-	icon?: string
-	hideMenu?: boolean
-	hideBreadcrumb?: boolean
-	ignoreKeepAlive?: boolean
-	hideTab?: boolean
-	frameSrc?: string
-	carryParam?: boolean
-	hideChildrenInMenu?: boolean
-	affix?: boolean
-	dynamicLevel?: number
-	realPath?: string
-}
-
-export interface MenuPlainListResp {
-	data: Array<MenuInfoPlain>
-	total: number
-}
-
-export interface MenuRoute {
-	id: number
-	parentId: number
-	name: string
-	path: string
-	component: string
-	redirect?: string
-	sort?: number
-	permission?: string
-	meta: MenuMeta
-}
-
-export interface MenuUpdateReq {
-	id: number
+export interface UpdateMenuReq {
 	systemId?: number
 	parentId: number
 	menuType: number
@@ -470,52 +1632,15 @@ export interface MenuUpdateReq {
 	affix: boolean
 	dynamicLevel: number
 	realPath: string
-	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
-
-export interface OauthCallbackReq {
-}
-export interface OauthCallbackReqParams {
-	code: string
-	state: string
+export interface UpdateMenuReqParams {
 }
 
-export interface OauthLoginReq {
-	state: string
-	provider: string
+export interface UpdateMenuResp {
 }
 
-export interface OauthProviderInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
-	name?: string
-	clientId?: string
-	clientSecret?: string
-	redirectUrl?: string
-	scopes?: string
-	authUrl?: string
-	tokenUrl?: string
-	authStyle?: number
-	infoUrl?: string
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
-}
-
-export interface OauthProviderListReq {
-	page: number
-	pageSize: number
-	name?: string
-}
-
-export interface OauthProviderListResp {
-	data: Array<OauthProviderInfo>
-	total: number
-}
-
-export interface OauthProviderUpdateReq {
-	id: number
+export interface UpdateOauthProviderReq {
 	name: string
 	clientId: string
 	clientSecret?: string
@@ -525,191 +1650,63 @@ export interface OauthProviderUpdateReq {
 	tokenUrl: string
 	authStyle: number
 	infoUrl: string
-	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
-
-export interface PlatformApiDeleteReq {
-	systemId: number
-	ids: Array<number>
+export interface UpdateOauthProviderReqParams {
 }
 
-export interface PlatformApiListReq {
-	systemId: number
-	page: number
-	pageSize: number
-	path?: string
-	serviceName?: string
-	group?: string
-	description?: string
-	method?: string
+export interface UpdateOauthProviderResp {
 }
 
-export interface PlatformMenuDeleteReq {
-	systemId: number
-	id: number
-	force?: boolean
-}
-
-export interface PlatformMenuListReq {
-	systemId: number
-}
-
-export interface PlatformRoleDeleteReq {
-	systemId: number
-	ids: Array<number>
-}
-
-export interface PlatformRoleListReq {
-	systemId: number
-	page: number
-	pageSize: number
-	name?: string
-}
-
-export interface PlatformTokenDeleteReq {
-	systemId: number
-	ids: Array<string>
-}
-
-export interface PlatformTokenListReq {
-	systemId: number
-	page: number
-	pageSize: number
-	username?: string
-	nickname?: string
-	email?: string
-	uuid?: string
-}
-
-export interface PlatformTokenUpdateReq {
-	systemId: number
-	id: string
-	status: number
-	source: string
-	// Version 乐观锁版本号：必填，取行数据里的 version。
-	version: number
-}
-
-export interface PositionInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
-	trans?: string
-	status?: number
-	sort?: number
-	name?: string
-	code?: string
-	remark?: string
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
-}
-
-export interface PositionListReq {
-	page: number
-	pageSize: number
-	name?: string
-	code?: string
-	remark?: string
-}
-
-export interface PositionListResp {
-	data: Array<PositionInfo>
-	total: number
-}
-
-export interface PositionUpdateReq {
-	id: number
-	status: number
-	name: string
-	code: string
-	remark: string
-	sort: number
-	// Version 乐观锁版本号：必填，取行数据里的 version。
-	version: number
-}
-
-export interface RedirectResp {
-	URL: string
-}
-
-export interface RegisterByEmailReq {
-	username: string
-	password: string
-	email: string
-	captcha: string
-}
-
-export interface RegisterBySmsReq {
-	username: string
-	password: string
-	phoneNumber: string
-	captcha: string
-}
-
-export interface RegisterReq {
-	username: string
-	password: string
-	email: string
-	captcha: string
-	captchaId: string
-}
-
-export interface ResetPasswordByEmailReq {
-	email: string
-	captcha: string
-	password: string
-}
-
-export interface ResetPasswordBySmsReq {
-	phoneNumber: string
-	captcha: string
-	password: string
-}
-
-export interface RoleDataScopeInfo {
-	roleId: number
-	departmentIds: Array<number>
-}
-
-export interface RoleInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
-	status?: number
-	name?: string
-	code?: string
-	remark?: string
-	sort?: number
-	trans?: string
-	// SystemId 仅平台路由（/platform/role/*）消费：显式目标系统（平台管理面无语境概念）；// /role/* 语境路由忽略此字段。作为响应字段时回带角色归属系统。
+export interface UpdatePlatformApiReq {
 	systemId?: number
-	// DataScope 行级数据范围：1 全部 / 2 本部门 / 3 本部门及以下 / 4 仅本人 / 5 自定义。// 仅 /role/* 与 /platform/role/* 的角色读写消费；自定义部门的写入走 authority 子资源。
-	dataScope?: number
-	// DepartmentIds 仅详情回显（dataScope=5），写入走 /authority/data_scope/create_or_update。
-	departmentIds?: Array<number>
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
+	path: string
+	description: string
+	group: string
+	method: string
+	isRequired: boolean
+	serviceName: string
+	version: number
+}
+export interface UpdatePlatformApiReqParams {
 }
 
-export interface RoleListReq {
-	page: number
-	pageSize: number
-	name?: string
+export interface UpdatePlatformApiResp {
 }
 
-export interface RoleListResp {
-	data: Array<RoleInfo>
-	total: number
+export interface UpdatePlatformMenuReq {
+	systemId?: number
+	parentId: number
+	menuType: number
+	path: string
+	name: string
+	redirect: string
+	component: string
+	sort: number
+	disabled: boolean
+	serviceName: string
+	permission: string
+	title: string
+	icon: string
+	hideMenu: boolean
+	hideBreadcrumb: boolean
+	ignoreKeepAlive: boolean
+	hideTab: boolean
+	frameSrc: string
+	carryParam: boolean
+	hideChildrenInMenu: boolean
+	affix: boolean
+	dynamicLevel: number
+	realPath: string
+	version: number
+}
+export interface UpdatePlatformMenuReqParams {
 }
 
-export interface RoleMenuResp {
-	data: Array<MenuRoute>
-	total: number
+export interface UpdatePlatformMenuResp {
 }
 
-export interface RoleUpdateReq {
-	id: number
+export interface UpdatePlatformRoleReq {
 	systemId?: number
 	status: number
 	name: string
@@ -717,329 +1714,132 @@ export interface RoleUpdateReq {
 	remark: string
 	sort: number
 	dataScope: number
-	// Version 乐观锁版本号：必填，取行数据里的 version。
+	version: number
+}
+export interface UpdatePlatformRoleReqParams {
+}
+
+export interface UpdatePlatformRoleResp {
+}
+
+export interface UpdatePlatformTokenReq {
+	systemId: number
+	status: number
+	source: string
+	version: number
+}
+export interface UpdatePlatformTokenReqParams {
+}
+
+export interface UpdatePlatformTokenResp {
+}
+
+export interface UpdatePositionReq {
+	status: number
+	name: string
+	code: string
+	remark: string
+	sort: number
+	version: number
+}
+export interface UpdatePositionReqParams {
+}
+
+export interface UpdatePositionResp {
+}
+
+export interface UpdateRoleDataScopeReq {
+	departmentIds: Array<number>
+	version: number
+}
+export interface UpdateRoleDataScopeReqParams {
+}
+
+export interface UpdateRoleDataScopeResp {
 	version: number
 }
 
-export interface SendEmailCaptchaReq {
-	email: string
+export interface UpdateRoleReq {
+	systemId?: number
+	status: number
+	name: string
+	code: string
+	remark: string
+	sort: number
+	dataScope: number
+	version: number
+}
+export interface UpdateRoleReqParams {
 }
 
-export interface SendEmailReq {
-	target: string
-	subject: string
-	content: string
-	provider?: string
+export interface UpdateRoleResp {
 }
 
-export interface SendSmsCaptchaReq {
-	phoneNumber: string
-}
-
-export interface SendSmsReq {
-	phoneNumber: string
-	params: string
-	templateId?: string
-	appId?: string
-	signName?: string
-	provider?: string
-}
-
-export interface SmsLogInfo {
-	id?: string
-	createdAt?: number
-	phoneNumber?: string
-	content?: string
-	sendStatus?: number
-	provider?: string
-	version?: number
-}
-
-export interface SmsLogListReq {
-	page: number
-	pageSize: number
-	providerId?: number
-	phoneNumber?: string
-	content?: string
-	provider?: string
-	sendStatus?: number
-	result?: number
-}
-
-export interface SmsLogListResp {
-	data: Array<SmsLogInfo>
-	total: number
-}
-
-export interface SmsProviderInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
-	name?: string
-	secretId?: string
-	secretKey?: string
-	region?: string
-	isDefault?: boolean
-	version?: number
-}
-
-export interface SmsProviderListReq {
-	page: number
-	pageSize: number
-	name?: string
-}
-
-export interface SmsProviderListResp {
-	data: Array<SmsProviderInfo>
-	total: number
-}
-
-export interface SmsProviderUpdateReq {
-	id: number
+export interface UpdateSmsProviderReq {
 	name: string
 	secretId?: string
 	secretKey?: string
 	region: string
 	isDefault: boolean
-	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
-
-export interface SnowflakeIDReq {
-	id: string
+export interface UpdateSmsProviderReqParams {
 }
 
-export interface SwitchSystemReq {
-	systemId: number
+export interface UpdateSmsProviderResp {
 }
 
-export interface SystemBrief {
-	id: number
-	code: string
-	name: string
-}
-
-export interface SystemInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
-	status?: number
-	name?: string
-	code?: string
-	description?: string
-	sort?: number
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
-}
-
-export interface SystemListReq {
-	page: number
-	pageSize: number
-	name?: string
-}
-
-export interface SystemListResp {
-	data: Array<SystemInfo>
-	total: number
-}
-
-export interface SystemUpdateReq {
-	id: number
+export interface UpdateSystemReq {
 	status: number
 	name: string
 	code: string
 	description: string
 	sort: number
-	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
-
-export interface TaskInfo {
-	id?: number
-	createdAt?: number
-	updatedAt?: number
-	status?: number
-	name?: string
-	taskGroup?: string
-	cronExpression?: string
-	pattern?: string
-	payload?: string
-	version?: number
+export interface UpdateSystemReqParams {
 }
 
-export interface TaskListReq {
-	page: number
-	pageSize: number
-	name?: string
-	taskGroup?: string
+export interface UpdateSystemResp {
 }
 
-export interface TaskListResp {
-	data: Array<TaskInfo>
-	total: number
-}
-
-export interface TaskLogInfo {
-	id?: string
-	createdAt?: number
-	startedAt?: number
-	finishedAt?: number
-	result?: number
-	version?: number
-}
-
-export interface TaskLogListReq {
-	page: number
-	pageSize: number
-	taskId?: number
-	result?: number
-}
-
-export interface TaskLogListResp {
-	data: Array<TaskLogInfo>
-	total: number
-}
-
-export interface TaskUpdateReq {
-	id: number
+export interface UpdateTaskReq {
 	status: number
 	name: string
 	taskGroup: string
 	cronExpression: string
 	pattern: string
 	payload?: string
-	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
-
-export interface TokenInfo {
-	id?: string
-	createdAt?: number
-	updatedAt?: number
-	status?: number
-	uuid?: string
-	token?: string
-	source?: string
-	username?: string
-	expiredAt?: number
-	systemId?: number
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
+export interface UpdateTaskReqParams {
 }
 
-export interface TokenListReq {
-	page: number
-	pageSize: number
-	username?: string
-	nickname?: string
-	email?: string
-	uuid?: string
+export interface UpdateTaskResp {
 }
 
-export interface TokenListResp {
-	data: Array<TokenInfo>
-	total: number
-}
-
-export interface TokenLogoutReq {
-	id: string
-}
-
-export interface TokenUpdateReq {
-	id: string
+export interface UpdateTokenReq {
 	status: number
 	source: string
-	// Version 乐观锁版本号：必填，取行数据里的 version。
 	version: number
 }
-
-export interface UserIDReq {
-	id: string
+export interface UpdateTokenReqParams {
 }
 
-export interface UserInfo {
-	id?: string
-	createdAt?: number
-	updatedAt?: number
-	status?: number
-	username?: string
-	nickname?: string
-	password?: string
-	description?: string
-	homePath?: string
-	roleIds?: Array<number>
-	mobile?: string
-	email?: string
-	avatar?: string
-	departmentId?: number
-	positionId?: Array<number>
-	expiredAt?: number
-	// Version 乐观锁版本号（响应回带）。
-	version?: number
+export interface UpdateTokenResp {
 }
 
-export interface UserInfoResp {
-	userId: string
-	username: string
-	nickname: string
-	avatar: string
-	homePath: string
-	roles?: Array<string>
-	roleName: Array<string>
-	desc?: string
-	departmentName?: string
-	realName?: string
-	systems?: Array<SystemBrief>
-}
-
-export interface UserListReq {
-	page: number
-	pageSize: number
-	username?: string
-	nickname?: string
-	mobile?: string
-	email?: string
-	description?: string
-	departmentId?: number
-	roleIds?: Array<number>
-}
-
-export interface UserListResp {
-	data: Array<UserInfo>
-	total: number
-}
-
-export interface UserProfileReq {
+export interface UpdateUserProfileReq {
 	avatar?: string
 	nickname?: string
 	email?: string
 	mobile?: string
 }
 
-export interface UserProfileResp {
-	avatar: string
-	nickname: string
-	email: string
-	mobile: string
+export interface UpdateUserProfileResp {
 }
 
-export interface UserSystemRoleInfo {
-	systemId: number
-	roleIds: Array<number>
-}
-
-export interface UserSystemRolesInfo {
-	id: string
-	grants: Array<UserSystemRoleInfo>
-}
-
-export interface UserSystemsInfo {
-	id: string
-	systemIds: Array<number>
-}
-
-export interface UserUpdateReq {
-	id: string
+export interface UpdateUserReq {
 	status: number
 	username: string
 	nickname: string
@@ -1053,7 +1853,61 @@ export interface UserUpdateReq {
 	departmentId: number
 	positionId: Array<number>
 	expiredAt: number
-	// Version 乐观锁版本号：必填（取行数据里的 version），不匹配返回 409。
 	version: number
+}
+export interface UpdateUserReqParams {
+}
+
+export interface UpdateUserResp {
+}
+
+export interface UpdateUserSystemReq {
+	systemIds: Array<number>
+	version: number
+}
+export interface UpdateUserSystemReqParams {
+}
+
+export interface UpdateUserSystemResp {
+	id: number
+	systemIds: Array<number>
+	version: number
+}
+
+export interface UpdateUserSystemRoleReq {
+	grants: Array<UserSystemRoleInfo>
+	version: number
+}
+export interface UpdateUserSystemRoleReqParams {
+}
+
+export interface UpdateUserSystemRoleResp {
+	id: number
+	grants: Array<UserSystemRoleInfo>
+	version: number
+}
+
+export interface UserInfo {
+	id: number
+	createdAt: number
+	updatedAt: number
+	status: number
+	username: string
+	nickname: string
+	description: string
+	homePath: string
+	roleIds: Array<number>
+	mobile: string
+	email: string
+	avatar: string
+	departmentId: number
+	positionId: Array<number>
+	expiredAt: number
+	version: number
+}
+
+export interface UserSystemRoleInfo {
+	systemId: number
+	roleIds: Array<number>
 }
 

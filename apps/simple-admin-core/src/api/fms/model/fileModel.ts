@@ -1,8 +1,8 @@
 import type {
-  FileDeleteByUrlReq as GenFileDeleteByUrlReq,
+  DeleteFileByUrlReq as GenFileDeleteByUrlReq,
   FileInfo as GenFileInfo,
-  FileStatusReq as GenFileStatusReq,
-  FileUpdateReq as GenFileUpdateReq,
+  UpdateFileStatusReq as GenFileStatusReq,
+  UpdateFileReq as GenFileUpdateReq,
 } from '#/api/generated/fileComponents';
 
 import type { BaseListResp } from '../../model/baseModel';
@@ -26,7 +26,7 @@ export type fileInfo = Omit<
 /** file list response */
 export type FileListResp = BaseListResp<fileInfo>;
 
-// 本地：契约 FileStatusReq.status 是数字（1 公开 / 2 私有），视图用 boolean。
+// 本地：契约 UpdateFileStatusReq.status 是数字（1 公开 / 2 私有），视图用 boolean。
 /** change status request */
 export type changeStatusReq = Omit<GenFileStatusReq, 'status'> & {
   status: boolean;

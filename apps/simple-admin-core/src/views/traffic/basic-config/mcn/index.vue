@@ -65,11 +65,11 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: McnForm,
 });
 
-const [DetailModal, detailModalApi] = useVbenModal({
+const [DetailModal, detailModalApi] = useVbenModal<any>({
   connectedComponent: McnDetail,
 });
 

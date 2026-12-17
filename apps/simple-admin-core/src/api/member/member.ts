@@ -1,63 +1,26 @@
+import type { BaseDataResp, BaseResp, BaseUUIDReq, BaseUUIDsReq } from '#/api/model/baseModel';
 import type {
+  ListMembersReqParams,
+  ListMembersResp,
   MemberInfo,
-  MemberListResp,
+  UpdateMemberReq as GenUpdateMemberReq,
 } from '#/api/generated/memberComponents';
 
-import {
-  type BaseDataResp,
-  type BaseListReq,
-  type BaseResp,
-  type BaseUUIDReq,
-  type BaseUUIDsReq,
-} from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-enum Api {
-  CreateMember = '/mms-api/member/create',
-  DeleteMember = '/mms-api/member/delete',
-  GetMemberById = '/mms-api/member',
-  GetMemberList = '/mms-api/member/list',
-  UpdateMember = '/mms-api/member/update',
-}
+const BASE = '/mms-api/v1/members';
 
-/**
- * @description: Get member list
- */
+export const getMemberList = (params: ListMembersReqParams) =>
+  requestClient.get<BaseDataResp<ListMembersResp>>(BASE, { params });
 
-export const getMemberList = (params: BaseListReq) => {
-  return requestClient.post<BaseDataResp<MemberListResp>>(
-    Api.GetMemberList,
-    params,
-  );
-};
+export const createMember = (params: MemberInfo) =>
+  requestClient.post<BaseResp>(BASE, params);
 
-/**
- *  @description: Create a new member
- */
-export const createMember = (params: MemberInfo) => {
-  return requestClient.post<BaseResp>(Api.CreateMember, params);
-};
+export const updateMember = (params: GenUpdateMemberReq & { id: string }) =>
+  requestClient.put<BaseResp>(`${BASE}/${params.id}`, params);
 
-/**
- *  @description: Update the member
- */
-export const updateMember = (params: MemberInfo) => {
-  return requestClient.post<BaseResp>(Api.UpdateMember, params);
-};
+export const deleteMember = (params: BaseUUIDsReq) =>
+  requestClient.post<BaseResp>(`${BASE}/deletions`, params);
 
-/**
- *  @description: Delete members
- */
-export const deleteMember = (params: BaseUUIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteMember, params);
-};
-
-/**
- *  @description: Get member By ID
- */
-export const getMemberById = (params: BaseUUIDReq) => {
-  return requestClient.post<BaseDataResp<MemberInfo>>(
-    Api.GetMemberById,
-    params,
-  );
-};
+export const getMemberById = (params: BaseUUIDReq) =>
+  requestClient.get<BaseDataResp<MemberInfo>>(`${BASE}/${params.id}`);

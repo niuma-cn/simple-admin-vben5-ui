@@ -1,5 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { CloudFileUpdateReq } from '#/api/generated/fileComponents';
+import type { UpdateCloudFileReq } from '#/api/generated/fileComponents';
 import type { VbenFormProps } from '@vben/common-ui';
 
 import { updateCloudFile } from '#/api/fms/cloudFile';
@@ -70,7 +70,7 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.state,
             onClick: () => {
               const newStatus = !e.row.state;
-              const payload: CloudFileUpdateReq = {
+              const payload: UpdateCloudFileReq & { id: string } = {
                 id: e.row.id,
                 state: newStatus,
                 name: e.row.name ?? '',

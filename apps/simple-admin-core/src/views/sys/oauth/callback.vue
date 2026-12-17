@@ -21,7 +21,11 @@ export default defineComponent({
     async function login(url: string) {
       try {
         const result = await oauthLoginCallback(url);
-        const { token } = result;
+        // 契约 HandleOauthCallbackResp 为空；无 token 时按失败处理并回登录页。
+        const token = (result.data as { token?: string } | undefined)?.token;
+        if (!token) {
+          throw new Error('oauth callback did not return a token');
+        }
 
         const accessStore = useAccessStore();
         const authStore = useAuthStore();
@@ -36,7 +40,7 @@ export default defineComponent({
 
         const userInfo = fetchUserInfoResult;
 
-        accessStore.setAccessCodes(accessCodes.data);
+        accessStore.setAccessCodes(accessCodes.data.permissions);
 
         await router.push(
           userInfo?.homePath || preferences.app.defaultHomePath,

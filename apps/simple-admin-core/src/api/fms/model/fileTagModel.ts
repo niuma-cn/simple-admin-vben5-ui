@@ -1,6 +1,6 @@
 import type {
   FileTagInfo as GenFileTagInfo,
-  FileTagListResp as GenFileTagListResp,
+  ListFileTagsResp as GenFileTagListResp,
 } from '#/api/generated/fileComponents';
 
 // 类型真源是 service/file/api/desc/fms/file_tag.api：改字段只需改契约再 `pnpm run gen:api-ts`。

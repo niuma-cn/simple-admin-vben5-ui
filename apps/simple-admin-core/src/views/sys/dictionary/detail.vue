@@ -152,7 +152,13 @@ function insertRowEvent() {
   const newRow: DictionaryDetailInfo = {
     id: 0,
     createdAt: Date.now(),
+    updatedAt: Date.now(),
+    trans: '',
     status: 1,
+    sort: 0,
+    title: '',
+    key: '',
+    value: '',
     dictionaryId: dictionaryId.value,
     version: 0,
   };
@@ -181,7 +187,7 @@ async function batchDelete(ids: any[]) {
   await gridApi.reload();
 }
 
-const [TableModal, modalApi] = useVbenModal({
+const [TableModal, modalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();

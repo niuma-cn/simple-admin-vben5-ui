@@ -22,6 +22,7 @@ async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
     ? await updatePosition({
         ...values,
+        id: record.value?.id,
         version: record.value?.version,
       } as PositionInfo)
     : await createPosition(values as PositionInfo);
@@ -37,7 +38,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();

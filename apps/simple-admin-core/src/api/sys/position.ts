@@ -1,70 +1,29 @@
-import type { PositionInfo as GenPositionInfo } from '#/api/generated/coreComponents';
+import type {
+  ListPositionsReqParams,
+  ListPositionsResp,
+  PositionInfo as GenPositionInfo,
+  UpdatePositionReq as GenUpdatePositionReq,
+} from '#/api/generated/coreComponents';
+import type { BaseDataResp, BaseIDsReq, BaseListResp, BaseResp } from '#/api/model/baseModel';
 
-import {
-  type BaseDataResp,
-  type BaseIDReq,
-  type BaseIDsReq,
-  type BaseListReq,
-  type BaseListResp,
-  type BaseResp,
-} from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
-// 这里的别名保留既有导出名，视图层无需改动。
-// 本地：契约里 version 可选、视图按必填消费（更新时原样回传），交叉收窄回必填。
-export type PositionInfo = GenPositionInfo & {
-  version: number;
-};
-
+export type PositionInfo = GenPositionInfo & { version: number };
 export type PositionListResp = BaseListResp<PositionInfo>;
 
-enum Api {
-  CreatePosition = '/sys-api/position/create',
-  DeletePosition = '/sys-api/position/delete',
-  GetPositionById = '/sys-api/position',
-  GetPositionList = '/sys-api/position/list',
-  UpdatePosition = '/sys-api/position/update',
-}
+const BASE = '/sys-api/v1/positions';
 
-/**
- * @description: Get position list
- */
+export const getPositionList = (params: ListPositionsReqParams) =>
+  requestClient.get<BaseDataResp<ListPositionsResp>>(BASE, { params });
 
-export const getPositionList = (params: BaseListReq) => {
-  return requestClient.post<BaseDataResp<PositionListResp>>(
-    Api.GetPositionList,
-    params,
-  );
-};
+export const createPosition = (params: PositionInfo) =>
+  requestClient.post<BaseResp>(BASE, params);
 
-/**
- *  @description: Create a new position
- */
-export const createPosition = (params: PositionInfo) => {
-  return requestClient.post<BaseResp>(Api.CreatePosition, params);
-};
+export const updatePosition = (params: GenUpdatePositionReq & { id: number }) =>
+  requestClient.put<BaseResp>(`${BASE}/${params.id}`, params);
 
-/**
- *  @description: Update the position
- */
-export const updatePosition = (params: PositionInfo) => {
-  return requestClient.post<BaseResp>(Api.UpdatePosition, params);
-};
+export const deletePosition = (params: BaseIDsReq) =>
+  requestClient.post<BaseResp>(`${BASE}/deletions`, params);
 
-/**
- *  @description: Delete positions
- */
-export const deletePosition = (params: BaseIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeletePosition, params);
-};
-
-/**
- *  @description: Get position By ID
- */
-export const getPositionById = (params: BaseIDReq) => {
-  return requestClient.post<BaseDataResp<PositionInfo>>(
-    Api.GetPositionById,
-    params,
-  );
-};
+export const getPositionById = (params: { id: number }) =>
+  requestClient.get<BaseDataResp<PositionInfo>>(`${BASE}/${params.id}`);

@@ -91,11 +91,11 @@ const formOptions: VbenFormProps = {
   wrapperClass: 'coupon-search',
 };
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: CouponForm,
 });
 
-const [DetailModal, detailModalApi] = useVbenModal({
+const [DetailModal, detailModalApi] = useVbenModal<any>({
   connectedComponent: CouponDetail,
 });
 

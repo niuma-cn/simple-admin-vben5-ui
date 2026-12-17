@@ -1,8 +1,8 @@
 import type {
-  CouponCreateReq,
+  CreateCouponReq,
   CouponInfo,
-  CouponListReqParams,
-  CouponListResp as GenCouponListResp,
+  ListCouponsReqParams,
+  ListCouponsResp as GenCouponListResp,
 } from '#/api/generated/orderComponents';
 
 import { requestClient } from '#/api/request';
@@ -13,13 +13,13 @@ import { requestClient } from '#/api/request';
 export type Coupon = CouponInfo;
 
 /** 优惠券列表参数（页码 + 扁平筛选）。 */
-export type CouponListReq = CouponListReqParams & {
+export type CouponListReq = ListCouponsReqParams & {
   sortOrder?: 'asc' | 'desc';
 };
 
-export type CouponListResp = GenCouponListResp;
+export type ListCouponsResp = GenCouponListResp;
 
-export type CouponSaveReq = CouponCreateReq;
+export type CouponSaveReq = CreateCouponReq;
 
 // 本地：泛型响应包装，生成文件无对应类型。
 interface OrderBaseResp<T> {
@@ -32,7 +32,7 @@ const COUPONS_URL = '/order-api/v1/coupons';
 
 /** 优惠券列表。 */
 export const getCouponList = (params: CouponListReq) => {
-  return requestClient.get<OrderBaseResp<CouponListResp>>(COUPONS_URL, {
+  return requestClient.get<OrderBaseResp<ListCouponsResp>>(COUPONS_URL, {
     params,
   });
 };

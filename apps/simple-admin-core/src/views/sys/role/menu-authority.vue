@@ -25,8 +25,9 @@ const checkedKeys = ref();
 const expandedKeys = ref();
 const roleId = ref<number>();
 const systemId = ref<number>();
+const authorityVersion = ref<number>(0);
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();
@@ -36,6 +37,7 @@ const [Modal, modalApi] = useVbenModal({
       const result = await createOrUpdateMenuAuthority({
         roleId: roleId.value as number,
         menuIds: checkedKeys.value.checked,
+        version: authorityVersion.value,
       });
       if (result.code === 0) {
         message.success($t('common.successful'));
@@ -70,6 +72,7 @@ async function getMenuData(roleId: number) {
 
     const checkedData = await getMenuAuthority({ id: roleId });
     checkedKeys.value = checkedData.data.menuIds;
+    authorityVersion.value = checkedData.data.version;
     expandedKeys.value = data.data.data.map((val, _idx, _arr) => val.id);
   } catch {
     // console.log(error);

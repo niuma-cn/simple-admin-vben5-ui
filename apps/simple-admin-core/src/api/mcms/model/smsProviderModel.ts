@@ -1,6 +1,6 @@
 import type {
   SmsProviderInfo as GenSmsProviderInfo,
-  SmsProviderListResp as GenSmsProviderListResp,
+  ListSmsProvidersResp as GenSmsProviderListResp,
 } from '#/api/generated/coreComponents';
 
 // 类型真源是 service/core/api/desc/core/mcms.api：改字段只需改契约再 `pnpm run gen:api-ts`。
@@ -8,4 +8,4 @@ import type {
 /** version 必填：更新走乐观锁，需回传列表行里的 version。 */
 export type SmsProviderInfo = GenSmsProviderInfo & { version: number };
 
-export type SmsProviderListResp = GenSmsProviderListResp;
+export type ListSmsProvidersResp = GenSmsProviderListResp;

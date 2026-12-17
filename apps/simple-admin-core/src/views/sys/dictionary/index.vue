@@ -23,13 +23,13 @@ defineOptions({
 });
 
 // ------------------------ detail modal --------------------------
-const [DetailModal, detailModalApi] = useVbenModal({
+const [DetailModal, detailModalApi] = useVbenModal<any>({
   connectedComponent: DictionaryDetailModal,
 });
 
 // ---------------- form -----------------
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: DictionaryForm,
 });
 

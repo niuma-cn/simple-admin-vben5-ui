@@ -1,87 +1,47 @@
-import type { RoleInfo, RoleListResp } from './model/roleModel';
-
 import type {
-  PlatformRoleDeleteReq as GenPlatformRoleDeleteReq,
-  PlatformRoleListReq as GenPlatformRoleListReq,
+  DeletePlatformRoleReq as GenPlatformRoleDeleteReq,
+  ListPlatformRolesReqParams,
+  ListPlatformRolesResp,
+  ListRolesReqParams,
+  ListRolesResp as GenRoleListResp,
+  RoleInfo as GenRoleInfo,
+  UpdateRoleReq as GenUpdateRoleReq,
 } from '#/api/generated/coreComponents';
-import type { BaseDataResp, BaseIDReq, BaseIDsReq, BaseListReq, BaseResp } from '#/api/model/baseModel';
+import type { BaseDataResp, BaseIDsReq, BaseListResp, BaseResp } from '#/api/model/baseModel';
 
 import { requestClient } from '#/api/request';
 
-enum Api {
-  CreateRole = '/sys-api/role/create',
-  DeleteRole = '/sys-api/role/delete',
-  GetRoleById = '/sys-api/role',
-  GetRoleList = '/sys-api/role/list',
-  PlatformCreateRole = '/sys-api/platform/role/create',
-  PlatformDeleteRole = '/sys-api/platform/role/delete',
-  PlatformRoleList = '/sys-api/platform/role/list',
-  PlatformUpdateRole = '/sys-api/platform/role/update',
-  UpdateRole = '/sys-api/role/update',
-}
+export type RoleInfo = GenRoleInfo & { version: number };
+export type RoleListResp = BaseListResp<RoleInfo>;
+export type ListPlatformRolesReq = ListPlatformRolesReqParams;
+export type DeletePlatformRoleReq = GenPlatformRoleDeleteReq;
 
-export type PlatformRoleListReq = GenPlatformRoleListReq;
+const BASE = '/sys-api/v1/roles';
+const PLATFORM_BASE = '/sys-api/v1/platform/roles';
 
-export type PlatformRoleDeleteReq = GenPlatformRoleDeleteReq;
+export const getRoleList = (params: ListRolesReqParams) =>
+  requestClient.get<BaseDataResp<GenRoleListResp>>(BASE, { params });
 
-/**
- * @description: Get role list
- */
+export const createRole = (params: RoleInfo) =>
+  requestClient.post<BaseResp>(BASE, params);
 
-export const getRoleList = (params: BaseListReq) => {
-  return requestClient.post<BaseDataResp<RoleListResp>>(
-    Api.GetRoleList,
-    params,
-  );
-};
+export const updateRole = (params: GenUpdateRoleReq & { id: number }) =>
+  requestClient.put<BaseResp>(`${BASE}/${params.id}`, params);
 
-/**
- *  @description: Create a new role
- */
-export const createRole = (params: RoleInfo) => {
-  return requestClient.post<BaseResp>(Api.CreateRole, params);
-};
+export const deleteRole = (params: BaseIDsReq) =>
+  requestClient.post<BaseResp>(`${BASE}/deletions`, params);
 
-/**
- *  @description: Update the role
- */
-export const updateRole = (params: RoleInfo) => {
-  return requestClient.post<BaseResp>(Api.UpdateRole, params);
-};
+export const getRoleById = (params: { id: number }) =>
+  requestClient.get<BaseDataResp<RoleInfo>>(`${BASE}/${params.id}`);
 
-/**
- *  @description: Delete roles
- */
-export const deleteRole = (params: BaseIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteRole, params);
-};
+export const getPlatformRoleList = (params: ListPlatformRolesReq) =>
+  requestClient.get<BaseDataResp<ListPlatformRolesResp>>(PLATFORM_BASE, { params });
 
-/**
- *  @description: Get role By ID
- */
-export const getRoleById = (params: BaseIDReq) => {
-  return requestClient.post<BaseDataResp<RoleInfo>>(Api.GetRoleById, params);
-};
+export const createPlatformRole = (params: RoleInfo) =>
+  requestClient.post<BaseResp>(PLATFORM_BASE, params);
 
-// ============ 平台角色管理（跨系统，仅主系统超管可用）============
-// 后端仅把 /platform/% 的 casbin 策略授予主系统超管角色（seed §6.1.1 拆分授予），
-// 子系统超管调用 → 109904。语境路由 /role/* 语义不变。
+export const updatePlatformRole = (params: GenUpdateRoleReq & { id: number }) =>
+  requestClient.put<BaseResp>(`${PLATFORM_BASE}/${params.id}`, params);
 
-export const getPlatformRoleList = (params: PlatformRoleListReq) => {
-  return requestClient.post<BaseDataResp<RoleListResp>>(
-    Api.PlatformRoleList,
-    params,
-  );
-};
-
-export const createPlatformRole = (params: RoleInfo) => {
-  return requestClient.post<BaseResp>(Api.PlatformCreateRole, params);
-};
-
-export const updatePlatformRole = (params: RoleInfo) => {
-  return requestClient.post<BaseResp>(Api.PlatformUpdateRole, params);
-};
-
-export const deletePlatformRole = (params: PlatformRoleDeleteReq) => {
-  return requestClient.post<BaseResp>(Api.PlatformDeleteRole, params);
-};
+export const deletePlatformRole = (params: DeletePlatformRoleReq) =>
+  requestClient.post<BaseResp>(`${PLATFORM_BASE}/deletions`, params);

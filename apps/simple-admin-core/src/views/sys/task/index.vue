@@ -24,13 +24,13 @@ defineOptions({
 
 // -------- task log -----------------
 
-const [TaskLogTableModal, taskLogFormModalApi] = useVbenModal({
+const [TaskLogTableModal, taskLogFormModalApi] = useVbenModal<any>({
   connectedComponent: TaskLogModal,
 });
 
 // ---------------- form -----------------
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: TaskForm,
 });
 

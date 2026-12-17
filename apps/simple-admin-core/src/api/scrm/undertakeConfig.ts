@@ -1,7 +1,7 @@
 import type {
   UndertakeConfigInfo as GenUndertakeConfigInfo,
-  UndertakeConfigListReqParams,
-  UndertakeConfigListResp as GenUndertakeConfigListResp,
+  ListUndertakeConfigsReqParams,
+  ListUndertakeConfigsResp as GenUndertakeConfigListResp,
   UndertakeProduct as GenUndertakeProduct,
   UndertakeProductOption as GenUndertakeProductOption,
 } from '#/api/generated/scrmComponents';
@@ -27,11 +27,11 @@ export type UndertakeConfig = Omit<
 };
 
 /** 承接配置列表参数（页码 + 扁平筛选）；多选 ID 用逗号分隔。 */
-export type UndertakeConfigListReq = UndertakeConfigListReqParams & {
+export type UndertakeConfigListReq = ListUndertakeConfigsReqParams & {
   sortOrder?: 'asc' | 'desc';
 };
 
-export type UndertakeConfigListResp = Omit<
+export type ListUndertakeConfigsResp = Omit<
   GenUndertakeConfigListResp,
   'data'
 > & { data: UndertakeConfig[] };
@@ -51,7 +51,7 @@ interface ScrmBaseResp<T> {
 
 /** 承接配置列表。 */
 export const getUndertakeConfigList = (params: UndertakeConfigListReq) => {
-  return requestClient.get<ScrmBaseResp<UndertakeConfigListResp>>(
+  return requestClient.get<ScrmBaseResp<ListUndertakeConfigsResp>>(
     '/scrm-api/v1/undertakeConfigs',
     { params },
   );

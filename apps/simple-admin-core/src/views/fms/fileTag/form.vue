@@ -20,7 +20,7 @@ const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
   const result = isUpdate.value
-    ? await updateTag({ ...values, version: record.value?.version } as TagInfo)
+    ? await updateTag({ ...values, id: record.value?.id, version: record.value?.version } as TagInfo)
     : await createTag(values as TagInfo);
   if (result.code === 0) {
     message.success(result.msg);
@@ -35,7 +35,7 @@ const [Form, formApi] = useVbenForm({
   layout: 'vertical',
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();

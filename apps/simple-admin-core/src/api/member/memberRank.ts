@@ -1,63 +1,22 @@
-import type {
-  MemberRankInfo,
-  MemberRankListResp,
-} from '#/api/generated/memberComponents';
+import type { BaseDataResp, BaseIDsReq, BaseResp } from '#/api/model/baseModel';
+import type { MemberRankInfo, ListMemberRanksResp } from '#/api/generated/memberComponents';
+import type { ListMemberRanksReqParams, UpdateMemberRankReq } from '#/api/generated/memberComponents';
 
-import {
-  type BaseDataResp,
-  type BaseIDReq,
-  type BaseIDsReq,
-  type BaseListReq,
-  type BaseResp,
-} from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-enum Api {
-  CreateMemberRank = '/mms-api/member_rank/create',
-  DeleteMemberRank = '/mms-api/member_rank/delete',
-  GetMemberRankById = '/mms-api/member_rank',
-  GetMemberRankList = '/mms-api/member_rank/list',
-  UpdateMemberRank = '/mms-api/member_rank/update',
-}
+const BASE = '/mms-api/v1/member-ranks';
 
-/**
- * @description: Get member rank list
- */
+export const getMemberRankList = (params: ListMemberRanksReqParams) =>
+  requestClient.get<BaseDataResp<ListMemberRanksResp>>(BASE, { params });
 
-export const getMemberRankList = (params: BaseListReq) => {
-  return requestClient.post<BaseDataResp<MemberRankListResp>>(
-    Api.GetMemberRankList,
-    params,
-  );
-};
+export const createMemberRank = (params: MemberRankInfo) =>
+  requestClient.post<BaseResp>(BASE, params);
 
-/**
- *  @description: Create a new member rank
- */
-export const createMemberRank = (params: MemberRankInfo) => {
-  return requestClient.post<BaseResp>(Api.CreateMemberRank, params);
-};
+export const updateMemberRank = (params: UpdateMemberRankReq & { id: number }) =>
+  requestClient.put<BaseResp>(`${BASE}/${params.id}`, params);
 
-/**
- *  @description: Update the member rank
- */
-export const updateMemberRank = (params: MemberRankInfo) => {
-  return requestClient.post<BaseResp>(Api.UpdateMemberRank, params);
-};
+export const deleteMemberRank = (params: BaseIDsReq) =>
+  requestClient.post<BaseResp>(`${BASE}/deletions`, params);
 
-/**
- *  @description: Delete member ranks
- */
-export const deleteMemberRank = (params: BaseIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteMemberRank, params);
-};
-
-/**
- *  @description: Get member rank By ID
- */
-export const getMemberRankById = (params: BaseIDReq) => {
-  return requestClient.post<BaseDataResp<MemberRankInfo>>(
-    Api.GetMemberRankById,
-    params,
-  );
-};
+export const getMemberRankById = (params: { id: number }) =>
+  requestClient.get<BaseDataResp<MemberRankInfo>>(`${BASE}/${params.id}`);

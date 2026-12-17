@@ -1,8 +1,8 @@
 import type {
-  LeaveCreateReq,
+  CreateLeaveReq,
   LeaveInfo,
-  LeaveListReqParams,
-  LeaveListResp,
+  ListLeavesReqParams,
+  ListLeavesResp,
 } from '#/api/generated/oaComponents';
 
 import { requestClient } from '#/api/request';
@@ -10,10 +10,10 @@ import { requestClient } from '#/api/request';
 // 类型真源是 service/oa/api/oa.api：改字段只需改契约再 `pnpm run gen:api-ts`。
 // 这里的别名保留既有导出名，视图层无需改动。
 export type OaLeave = LeaveInfo;
-export type OaLeaveListReq = LeaveListReqParams;
-export type OaLeaveListResp = LeaveListResp;
+export type OaLeaveListReq = ListLeavesReqParams;
+export type OaLeaveListResp = ListLeavesResp;
 /** 新增/编辑表单载荷；更新时额外带 version（乐观锁）。 */
-export type OaLeaveSaveReq = LeaveCreateReq;
+export type OaLeaveSaveReq = CreateLeaveReq;
 
 interface OaBaseResp<T> {
   code: number;

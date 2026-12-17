@@ -31,7 +31,7 @@ const providerName = ref<string>('');
 
 // ---------------- form -----------------
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: CloudFileForm,
 });
 
@@ -173,7 +173,7 @@ async function batchDelete(ids: any[]) {
 }
 
 // ---------------- upload modal ------------------
-const [UploadModal, uploadModalApi] = useVbenModal({
+const [UploadModal, uploadModalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     uploadModalApi.close();
@@ -201,7 +201,7 @@ const imageTitle = ref<string>('');
 const currentFileName = ref<string>('');
 
 // ------------- preview video modal --------------------
-const [PreviewVideoModal, previewVideoModalApi] = useVbenModal({
+const [PreviewVideoModal, previewVideoModalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     previewVideoModalApi.close();
@@ -226,7 +226,7 @@ function handleDownloadVideo() {
 }
 
 // -------------- preview image modal ----------------------
-const [PreviewImageModal, previewImageModalApi] = useVbenModal({
+const [PreviewImageModal, previewImageModalApi] = useVbenModal<any>({
   fullscreenButton: false,
   onCancel() {
     previewImageModalApi.close();

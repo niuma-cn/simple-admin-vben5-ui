@@ -23,7 +23,7 @@ defineOptions({
 
 // ---------------- form -----------------
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: MemberRankForm,
 });
 

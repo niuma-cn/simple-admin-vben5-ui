@@ -1,85 +1,32 @@
+import type { BaseDataResp, BaseIDsReq, BaseResp } from '#/api/model/baseModel';
+import type { ConfigurationInfo, ListConfigurationsReq } from './model/configurationModel';
 import type {
-  ConfigurationInfo as GenConfigurationInfo,
-  ConfigurationListReq as GenConfigurationListReq,
+  ListConfigurationsResp as GenListConfigurationsResp,
+  ListSystemConfigurationsResp,
+
+  UpdateConfigurationReq as GenUpdateConfigurationReq,
 } from '#/api/generated/coreComponents';
 
-import type {
-  BaseDataResp,
-  BaseIDReq,
-  BaseIDsReq,
-  BaseListResp,
-  BaseResp,
-} from '#/api/model/baseModel';
 import { requestClient } from '#/api/request';
 
-// 类型真源是 service/core/api/core.api：改字段只需改契约再 `pnpm run gen:api-ts`。
-// 这里的别名保留既有导出名，视图层无需改动。
-// 本地：契约里 version 可选、视图按必填消费（更新时原样回传），交叉收窄回必填。
-export type ConfigurationInfo = GenConfigurationInfo & {
-  version: number;
-};
+const BASE = '/sys-api/v1/configurations';
 
-export type ConfigurationListResp = BaseListResp<ConfigurationInfo>;
+export type { ConfigurationInfo, ConfigurationListResp, ListConfigurationsReq } from './model/configurationModel';
 
-export type ConfigurationListReq = GenConfigurationListReq;
+export const getConfigurationList = (params: ListConfigurationsReq) =>
+  requestClient.get<BaseDataResp<GenListConfigurationsResp>>(BASE, { params });
 
-enum Api {
-  CreateConfiguration = '/sys-api/configuration/create',
-  DeleteConfiguration = '/sys-api/configuration/delete',
-  GetConfigurationById = '/sys-api/configuration',
-  GetConfigurationList = '/sys-api/configuration/list',
-  GetPublicSystemConfigurationList = '/sys-api/configuration/system/list',
-  UpdateConfiguration = '/sys-api/configuration/update',
-}
+export const getPublicSystemConfigurationList = () =>
+  requestClient.get<BaseDataResp<ListSystemConfigurationsResp>>(`${BASE}/system`);
 
-/**
- * @description: Get configuration list
- */
+export const createConfiguration = (params: ConfigurationInfo) =>
+  requestClient.post<BaseResp>(BASE, params);
 
-export const getConfigurationList = (params: ConfigurationListReq) => {
-  return requestClient.post<BaseDataResp<ConfigurationListResp>>(
-    Api.GetConfigurationList,
-    params,
-  );
-};
+export const updateConfiguration = (params: GenUpdateConfigurationReq & { id: number }) =>
+  requestClient.put<BaseResp>(`${BASE}/${params.id}`, params);
 
-/**
- * @description: Get public system configuration list
- */
+export const deleteConfiguration = (params: BaseIDsReq) =>
+  requestClient.post<BaseResp>(`${BASE}/deletions`, params);
 
-export const getPublicSystemConfigurationList = () => {
-  return requestClient.get<BaseDataResp<ConfigurationListResp>>(
-    Api.GetPublicSystemConfigurationList,
-  );
-};
-
-/**
- *  @description: Create a new configuration
- */
-export const createConfiguration = (params: ConfigurationInfo) => {
-  return requestClient.post<BaseResp>(Api.CreateConfiguration, params);
-};
-
-/**
- *  @description: Update the configuration
- */
-export const updateConfiguration = (params: ConfigurationInfo) => {
-  return requestClient.post<BaseResp>(Api.UpdateConfiguration, params);
-};
-
-/**
- *  @description: Delete configurations
- */
-export const deleteConfiguration = (params: BaseIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteConfiguration, params);
-};
-
-/**
- *  @description: Get configuration By ID
- */
-export const getConfigurationById = (params: BaseIDReq) => {
-  return requestClient.post<BaseDataResp<ConfigurationInfo>>(
-    Api.GetConfigurationById,
-    params,
-  );
-};
+export const getConfigurationById = (params: { id: number }) =>
+  requestClient.get<BaseDataResp<ConfigurationInfo>>(`${BASE}/${params.id}`);

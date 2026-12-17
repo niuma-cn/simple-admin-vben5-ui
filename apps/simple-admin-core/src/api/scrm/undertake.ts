@@ -1,8 +1,8 @@
 import type {
-  UndertakeCreateReq,
+  CreateUndertakeReq,
   UndertakeInfo as GenUndertakeInfo,
-  UndertakeListReqParams,
-  UndertakeListResp as GenUndertakeListResp,
+  ListUndertakesReqParams,
+  ListUndertakesResp as GenUndertakeListResp,
   UndertakeProductOption as GenUndertakeProductOption,
 } from '#/api/generated/scrmComponents';
 
@@ -21,15 +21,15 @@ export type UndertakeInfo = IdUnion<
 >;
 
 /** 承接列表参数（页码 + 扁平筛选）；productIds 是逗号分隔的商品 ID。 */
-export type UndertakeListReq = UndertakeListReqParams;
+export type UndertakeListReq = ListUndertakesReqParams;
 
-export type UndertakeListResp = Omit<GenUndertakeListResp, 'data'> & {
+export type ListUndertakesResp = Omit<GenUndertakeListResp, 'data'> & {
   data: UndertakeInfo[];
 };
 
 /** 创建/编辑载荷；productId 用字符串传递，避免雪花 ID 精度丢失。 */
 export type UndertakeSaveReq = Pick<
-  UndertakeCreateReq,
+  CreateUndertakeReq,
   | 'contactQr'
   | 'customerAccount'
   | 'customerName'
@@ -59,7 +59,7 @@ const UNDERTAKES_URL = '/scrm-api/v1/undertakes';
 
 /** 承接列表。 */
 export const getUndertakeList = (params: UndertakeListReq) => {
-  return requestClient.get<ScrmBaseResp<UndertakeListResp>>(UNDERTAKES_URL, {
+  return requestClient.get<ScrmBaseResp<ListUndertakesResp>>(UNDERTAKES_URL, {
     params,
   });
 };

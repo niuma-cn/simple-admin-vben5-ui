@@ -1,5 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { PlatformTokenUpdateReq } from '#/api/generated/coreComponents';
+import type { UpdatePlatformTokenReq } from '#/api/generated/coreComponents';
 
 import { h } from 'vue';
 
@@ -44,7 +44,7 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              const payload: PlatformTokenUpdateReq = {
+              const payload: UpdatePlatformTokenReq & { id: string } = {
                 systemId: e.row.systemId ?? 0,
                 id: e.row.id,
                 status: newStatus,

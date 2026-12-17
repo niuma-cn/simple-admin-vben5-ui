@@ -23,7 +23,7 @@ defineOptions({
 
 // ---------------- form -----------------
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: SystemForm,
 });
 
@@ -115,7 +115,7 @@ function openFormModal(record: any) {
 }
 
 async function deleteRow(id: number) {
-  const result = await deleteSystem({ id });
+  const result = await deleteSystem({ ids: [id] });
   if (result.code === 0) {
     message.success(result.msg);
     await gridApi.reload();

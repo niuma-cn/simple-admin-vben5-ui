@@ -1,82 +1,49 @@
-import type {
-  BaseDataResp,
-  BaseListReq,
-  BaseResp,
-  BaseUUIDsReq,
-} from '../model/baseModel';
+import type { BaseDataResp, BaseResp, BaseUUIDsReq } from '#/api/model/baseModel';
 import type {
   FileDeleteReq,
   FileListResp,
-  updateFileInfoReq,
 } from './model/fileModel';
+import type {
+  ListFilesReqParams,
+  UpdateFileStatusReq as GenFileStatusReq,
+  UploadFileResp,
+  UpdateFileReq as GenUpdateFileReq,
+} from '#/api/generated/fileComponents';
 
 import { requestClient } from '#/api/request';
-// import { type UploadApiResp } from '@/api/sys/model/uploadModel';
-// import { type AxiosProgressEvent } from 'axios';
 
-enum Api {
-  DeleteFile = '/fms-api/file/delete',
-  DeleteFileByUrl = '/fms-api/file/delete_by_url',
-  DownloadFile = '/fms-api/file/download',
-  GetFileList = '/fms-api/file/list',
-  SetFileStatus = '/fms-api/file/status',
-  UpdateFileInfo = '/fms-api/file/update',
-  uploadFile = '/fms-api/upload',
+const BASE = '/fms-api/v1/files';
+
+export function uploadFile(
+  file: File,
+  params?: { fileType?: number; md5?: string; tagIds?: number[] },
+) {
+  return requestClient.upload<BaseDataResp<UploadFileResp>>(BASE, {
+    file,
+    ...params,
+  });
 }
 
-/**
- * @description: Upload interface
- */
-export function uploadFile(file: File) {
-  return requestClient.upload(Api.uploadFile, { file });
-}
+export const getFileList = (params: ListFilesReqParams) =>
+  requestClient.get<BaseDataResp<FileListResp>>(BASE, { params });
 
-/**
- * @description: Get file list
- */
+export const updateFileInfo = (params: GenUpdateFileReq & { id: string }) =>
+  requestClient.put<BaseResp>(`${BASE}/${params.id}`, params);
 
-export const getFileList = (params: BaseListReq) => {
-  return requestClient.post<BaseDataResp<FileListResp>>(
-    Api.GetFileList,
-    params,
-  );
-};
+export const deleteFile = (params: BaseUUIDsReq) =>
+  requestClient.post<BaseResp>(`${BASE}/batch-deletions`, params);
 
-/**
- *  author: ryan
- *  @description: update file info
- */
-export const updateFileInfo = (params: updateFileInfoReq) => {
-  return requestClient.post<BaseResp>(Api.UpdateFileInfo, params);
-};
+export const setFileStatus = (
+  id: string,
+  status: GenFileStatusReq['status'],
+) =>
+  requestClient.request<BaseResp>(`${BASE}/${id}/status`, {
+    method: 'PATCH',
+    data: { status },
+  });
 
-/**
- *  author: Ryan Su
- *  @description: delete files
- */
-export const deleteFile = (params: BaseUUIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteFile, params);
-};
+export const downloadFile = (id: number | string) =>
+  requestClient.download(`${BASE}/${id}/content`);
 
-/**
- *  author: Ryan Su
- *  @description: set file's status
- */
-export const setFileStatus = (id: string, status: number) =>
-  requestClient.post(Api.SetFileStatus, { id, status });
-
-/**
- *  author: Ryan Su
- *  @description: download file
- */
-
-export const downloadFile = (id: number) =>
-  requestClient.download(`${Api.DownloadFile}/${id}`);
-
-/**
- *  author: Ryan Su
- *  @description: delete files
- */
-export const deleteFileByUrl = (params: FileDeleteReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteFileByUrl, params);
-};
+export const deleteFileByUrl = (params: FileDeleteReq) =>
+  requestClient.post<BaseResp>(`${BASE}/deletions`, params);

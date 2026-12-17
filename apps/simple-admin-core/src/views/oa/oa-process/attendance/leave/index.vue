@@ -79,11 +79,11 @@ const buildInstanceName = (row: OaLeave) =>
   row.applicantName ? `${row.applicantName}请假申请单` : '-';
 
 /** 新增/编辑表单弹窗；查看使用独立的详情弹窗（Descriptions 只读展示）。 */
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: LeaveForm,
 });
 
-const [DetailModal, detailModalApi] = useVbenModal({
+const [DetailModal, detailModalApi] = useVbenModal<any>({
   connectedComponent: LeaveDetail,
 });
 

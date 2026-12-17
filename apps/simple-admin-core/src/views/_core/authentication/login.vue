@@ -292,7 +292,7 @@ async function handleOauthLogin(provider: string) {
     state: `${new Date().getMilliseconds()}-${provider}`,
     provider,
   });
-  if (result.code === 0) window.open(result.data.URL);
+  if (result.code === 0) window.open(result.data.url);
 }
 </script>
 

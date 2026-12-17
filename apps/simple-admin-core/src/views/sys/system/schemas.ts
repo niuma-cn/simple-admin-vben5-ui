@@ -1,5 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { SystemUpdateReq } from '#/api/generated/coreComponents';
+import type { UpdateSystemReq } from '#/api/generated/coreComponents';
 import type { VbenFormProps } from '@vben/common-ui';
 
 import { z } from '#/adapter/form';
@@ -36,7 +36,7 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              const payload: SystemUpdateReq = {
+              const payload: UpdateSystemReq & { id: number } = {
                 id: e.row.id,
                 status: newStatus,
                 name: e.row.name ?? '',

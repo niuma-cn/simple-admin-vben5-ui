@@ -63,7 +63,7 @@ function statusClass(row: UndertakeInfo) {
 
 // ---------------- form -----------------
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: UndertakeForm,
 });
 

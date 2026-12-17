@@ -1,8 +1,8 @@
 import type {
   CustomerFollowUser as GenCustomerFollowUser,
   CustomerInfo as GenCustomerInfo,
-  CustomerListReqParams as GenCustomerListReqParams,
-  CustomerListResp as GenCustomerListResp,
+  ListCustomersReqParams as GenCustomerListReqParams,
+  ListCustomersResp as GenCustomerListResp,
   CustomerTabs,
 } from '#/api/generated/scrmComponents';
 

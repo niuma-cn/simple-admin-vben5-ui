@@ -78,11 +78,11 @@ const formOptions: VbenFormProps = {
   wrapperClass: 'certificate-search',
 };
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, formModalApi] = useVbenModal<any>({
   connectedComponent: CertificateForm,
 });
 
-const [DetailModal, detailModalApi] = useVbenModal({
+const [DetailModal, detailModalApi] = useVbenModal<any>({
   connectedComponent: CertificateDetail,
 });
 

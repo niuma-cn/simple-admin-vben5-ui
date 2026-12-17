@@ -2,8 +2,8 @@ import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type {
-  DictionaryDetailUpdateReq,
-  DictionaryUpdateReq,
+  UpdateDictionaryDetailReq,
+  UpdateDictionaryReq,
 } from '#/api/generated/coreComponents';
 import type { DictionaryDetailInfo } from '#/api/sys/model/dictionaryDetailModel';
 
@@ -36,7 +36,7 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.isPublic,
             onClick: () => {
               const newStatus = !e.row.isPublic;
-              const payload: DictionaryUpdateReq = {
+              const payload: UpdateDictionaryReq & { id: number } = {
                 id: e.row.id,
                 title: e.row.title ?? '',
                 name: e.row.name ?? '',
@@ -64,7 +64,7 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              const payload: DictionaryUpdateReq = {
+              const payload: UpdateDictionaryReq & { id: number } = {
                 id: e.row.id,
                 title: e.row.title ?? '',
                 name: e.row.name ?? '',
@@ -204,7 +204,7 @@ export const detailTableColumns: VxeGridProps<DictionaryDetailInfo> = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              const payload: DictionaryDetailUpdateReq = {
+              const payload: UpdateDictionaryDetailReq & { id: number } = {
                 id: e.row.id ?? 0,
                 status: newStatus,
                 sort: e.row.sort ?? 0,

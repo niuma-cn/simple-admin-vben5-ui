@@ -1,7 +1,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { MemberUpdateReq } from '#/api/generated/memberComponents';
+import type { UpdateMemberReq } from '#/api/generated/memberComponents';
 
 import { h } from 'vue';
 
@@ -37,7 +37,7 @@ export const tableColumns: VxeGridProps = {
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
               // password 列表不回显；留空表示不修改。
-              const payload: MemberUpdateReq = {
+              const payload: UpdateMemberReq & { id: string } = {
                 id: e.row.id,
                 status: newStatus,
                 username: e.row.username ?? '',

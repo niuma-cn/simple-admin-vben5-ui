@@ -1,63 +1,25 @@
-import {
-  type BaseDataResp,
-  type BaseIDReq,
-  type BaseIDsReq,
-  type BaseListReq,
-  type BaseResp,
-} from '#/api/model/baseModel';
+import type { BaseDataResp, BaseIDsReq, BaseResp } from '#/api/model/baseModel';
+import type { CloudFileTagInfo, ListCloudFileTagsResp } from './model/cloudFileTagModel';
+import type {
+  ListCloudFileTagsReqParams,
+  UpdateCloudFileTagReq as GenUpdateCloudFileTagReq,
+} from '#/api/generated/fileComponents';
+
 import { requestClient } from '#/api/request';
 
-import {
-  type CloudFileTagInfo,
-  type CloudFileTagListResp,
-} from './model/cloudFileTagModel';
+const BASE = '/fms-api/v1/cloud-file-tags';
 
-enum Api {
-  CreateCloudFileTag = '/fms-api/cloud_file_tag/create',
-  DeleteCloudFileTag = '/fms-api/cloud_file_tag/delete',
-  GetCloudFileTagById = '/fms-api/cloud_file_tag',
-  GetCloudFileTagList = '/fms-api/cloud_file_tag/list',
-  UpdateCloudFileTag = '/fms-api/cloud_file_tag/update',
-}
+export const getCloudFileTagList = (params: ListCloudFileTagsReqParams) =>
+  requestClient.get<BaseDataResp<ListCloudFileTagsResp>>(BASE, { params });
 
-/**
- * @description: Get cloud file tag list
- */
+export const createCloudFileTag = (params: CloudFileTagInfo) =>
+  requestClient.post<BaseResp>(BASE, params);
 
-export const getCloudFileTagList = (params: BaseListReq) => {
-  return requestClient.post<BaseDataResp<CloudFileTagListResp>>(
-    Api.GetCloudFileTagList,
-    params,
-  );
-};
+export const updateCloudFileTag = (params: GenUpdateCloudFileTagReq & { id: number }) =>
+  requestClient.put<BaseResp>(`${BASE}/${params.id}`, params);
 
-/**
- *  @description: Create a new cloud file tag
- */
-export const createCloudFileTag = (params: CloudFileTagInfo) => {
-  return requestClient.post<BaseResp>(Api.CreateCloudFileTag, params);
-};
+export const deleteCloudFileTag = (params: BaseIDsReq) =>
+  requestClient.post<BaseResp>(`${BASE}/deletions`, params);
 
-/**
- *  @description: Update the cloud file tag
- */
-export const updateCloudFileTag = (params: CloudFileTagInfo) => {
-  return requestClient.post<BaseResp>(Api.UpdateCloudFileTag, params);
-};
-
-/**
- *  @description: Delete cloud file tags
- */
-export const deleteCloudFileTag = (params: BaseIDsReq) => {
-  return requestClient.post<BaseResp>(Api.DeleteCloudFileTag, params);
-};
-
-/**
- *  @description: Get cloud file tag By ID
- */
-export const getCloudFileTagById = (params: BaseIDReq) => {
-  return requestClient.post<BaseDataResp<CloudFileTagInfo>>(
-    Api.GetCloudFileTagById,
-    params,
-  );
-};
+export const getCloudFileTagById = (params: { id: number }) =>
+  requestClient.get<BaseDataResp<CloudFileTagInfo>>(`${BASE}/${params.id}`);

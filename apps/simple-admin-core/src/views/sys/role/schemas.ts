@@ -1,7 +1,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { RoleUpdateReq } from '#/api/generated/coreComponents';
+import type { UpdateRoleReq } from '#/api/generated/coreComponents';
 
 import { h } from 'vue';
 
@@ -36,7 +36,7 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.status === 1,
             onClick: () => {
               const newStatus = e.row.status === 1 ? 2 : 1;
-              const payload: RoleUpdateReq = {
+              const payload: UpdateRoleReq & { id: number } = {
                 id: e.row.id,
                 status: newStatus,
                 systemId: e.row.systemId,

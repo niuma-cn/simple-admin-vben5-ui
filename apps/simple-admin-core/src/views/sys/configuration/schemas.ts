@@ -1,5 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { ConfigurationUpdateReq } from '#/api/generated/coreComponents';
+import type { UpdateConfigurationReq } from '#/api/generated/coreComponents';
 
 import { h } from 'vue';
 
@@ -42,7 +42,7 @@ export const tableColumns: VxeGridProps = {
             checked: e.row.state,
             onClick: () => {
               const newStatus = !e.row.state;
-              const payload: ConfigurationUpdateReq = {
+              const payload: UpdateConfigurationReq & { id: number } = {
                 id: e.row.id,
                 state: newStatus,
                 sort: e.row.sort ?? 0,
