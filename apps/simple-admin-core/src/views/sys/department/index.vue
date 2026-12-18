@@ -101,7 +101,7 @@ const gridOptions: VxeGridProps<DepartmentInfo> = {
       query: async (_, formValues) => {
         const res = await getDepartmentList({
           page: 1,
-          pageSize: 10_000,
+          pageSize: 20,
           ...formValues,
         });
         return res.data;

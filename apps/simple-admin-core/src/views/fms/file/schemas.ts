@@ -124,7 +124,7 @@ export const searchFormSchemas: VbenFormProps = {
         api: getTagList,
         params: {
           page: 1,
-          pageSize: 1000,
+          pageSize: 20,
           name: '',
         },
         resultField: 'data.data',
@@ -160,7 +160,7 @@ export const dataFormSchemas: VbenFormProps = {
         api: getTagList,
         params: {
           page: 1,
-          pageSize: 1000,
+          pageSize: 20,
           name: '',
         },
         resultField: 'data.data',

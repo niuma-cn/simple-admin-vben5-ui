@@ -30,7 +30,7 @@ const treeData = ref();
 const selectedRankId = ref();
 
 async function fetchRankData() {
-  const deptData = await getMemberRankList({ page: 1, pageSize: 1000 });
+  const deptData = await getMemberRankList({ page: 1, pageSize: 20 });
   treeData.value = buildDataNode(deptData.data.data, {
     labelField: 'trans',
     valueField: 'id',

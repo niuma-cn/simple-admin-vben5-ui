@@ -42,5 +42,8 @@ export type RoleMenuRoute = GenMenuRoute & {
 
 export type RoleMenuResp = BaseListResp<RoleMenuRoute>;
 
-export type ListPlatformMenusReq = ListPlatformMenusReqParams;
+export type ListPlatformMenusReq = ListPlatformMenusReqParams & {
+  page?: number;
+  pageSize?: number;
+};
 export type DeletePlatformMenuReq = GenDeletePlatformMenuReq;

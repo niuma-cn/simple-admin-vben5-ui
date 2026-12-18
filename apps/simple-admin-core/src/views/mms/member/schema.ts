@@ -136,7 +136,7 @@ export const dataFormSchemas: VbenFormProps = {
         api: getMemberRankList,
         params: {
           page: 1,
-          pageSize: 1000,
+          pageSize: 20,
         },
         resultField: 'data.data',
         labelField: 'trans',

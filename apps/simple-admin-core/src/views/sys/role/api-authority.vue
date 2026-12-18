@@ -73,13 +73,23 @@ const [Modal, modalApi] = useVbenModal<any>({
 async function getApiData() {
   try {
     treeApiData.value = [];
-    const apiData = await getPlatformApiList({
-      page: 1,
-      pageSize: 10_000,
-      systemId: systemId.value as number,
-    });
-    tempApiList = apiData;
-    const dataConv = convertApiTreeData(apiData.data.data);
+    const apiList: ApiInfo[] = [];
+    let page = 1;
+    let total = 0;
+    while (true) {
+      const apiData = await getPlatformApiList({
+        page,
+        pageSize: 20,
+        systemId: systemId.value as number,
+      });
+      const list = apiData.data.data ?? [];
+      apiList.push(...list);
+      total = apiData.data.total ?? apiList.length;
+      if (list.length < 20 || apiList.length >= total) break;
+      page += 1;
+    }
+    tempApiList = { code: 0, msg: '', data: { data: apiList, total } };
+    const dataConv = convertApiTreeData(apiList);
     for (const key in dataConv) {
       treeApiData.value.push(dataConv[key] as any);
     }
@@ -87,8 +97,8 @@ async function getApiData() {
     authorityVersion = checkedData.data.version;
     checkedKeys.value =
       checkedData.data.data === null
-        ? convertApiToCheckedKeys([], apiData.data.data)
-        : convertApiToCheckedKeys(checkedData.data.data, apiData.data.data);
+        ? convertApiToCheckedKeys([], apiList)
+        : convertApiToCheckedKeys(checkedData.data.data, apiList);
   } catch {
     // console.log(error);
   }

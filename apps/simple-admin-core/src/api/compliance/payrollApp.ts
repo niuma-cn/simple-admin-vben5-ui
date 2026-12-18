@@ -39,7 +39,7 @@ interface ComplianceBaseResp<T> {
   msg: string;
 }
 
-const PAYROLL_APPS_URL = '/compliance-api/v1/payrollApps';
+const PAYROLL_APPS_URL = '/compliance-api/v1/payroll-apps';
 
 /** 应用列表。 */
 export const getPayrollAppList = (params: PayrollAppListReq) => {

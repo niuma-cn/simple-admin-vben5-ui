@@ -33,7 +33,7 @@ const currentSystemId = ref<number>(authStore.currentSystemId ?? 1);
 const systemOptions = ref<{ label: string; value: number }[]>([]);
 
 onMounted(async () => {
-  const resp = await getSystemList({ page: 1, pageSize: 100 });
+  const resp = await getSystemList({ page: 1, pageSize: 20 });
   const list = resp.data?.data ?? [];
   systemOptions.value = list.map((s) => ({
     // 保留停用系统以便清理其角色/菜单/接口后再删除系统，仅用后缀提示不可用。

@@ -52,7 +52,7 @@ interface ScrmBaseResp<T> {
 /** 承接配置列表。 */
 export const getUndertakeConfigList = (params: UndertakeConfigListReq) => {
   return requestClient.get<ScrmBaseResp<ListUndertakeConfigsResp>>(
-    '/scrm-api/v1/undertakeConfigs',
+    '/scrm-api/v1/undertake-configs',
     { params },
   );
 };
@@ -61,5 +61,5 @@ export const getUndertakeConfigList = (params: UndertakeConfigListReq) => {
 export const getUndertakeProductOptions = () => {
   return requestClient.get<
     ScrmBaseResp<{ products: UndertakeProductOption[] }>
-  >('/scrm-api/v1/undertakeConfigProductOptions');
+  >('/scrm-api/v1/undertake-config-product-options');
 };

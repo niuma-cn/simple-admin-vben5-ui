@@ -102,7 +102,7 @@ export const searchFormSchemas: VbenFormProps = {
         api: getRoleList,
         params: {
           page: 1,
-          pageSize: 100,
+          pageSize: 20,
         },
         resultField: 'data.data',
         labelField: 'trans',
@@ -203,7 +203,7 @@ export const dataFormSchemas: VbenFormProps = {
         api: getRoleList,
         params: {
           page: 1,
-          pageSize: 100,
+          pageSize: 20,
         },
         resultField: 'data.data',
         labelField: 'trans',
@@ -220,7 +220,7 @@ export const dataFormSchemas: VbenFormProps = {
         api: getDepartmentList,
         params: {
           page: 1,
-          pageSize: 1000,
+          pageSize: 20,
         },
         resultField: 'data.data',
         labelField: 'trans',
@@ -236,7 +236,7 @@ export const dataFormSchemas: VbenFormProps = {
         api: getPositionList,
         params: {
           page: 1,
-          pageSize: 1000,
+          pageSize: 20,
           name: '',
         },
         resultField: 'data.data',

@@ -59,7 +59,7 @@ async function handleUserSearch(keyword: string) {
   try {
     const res = await getUserList({
       page: 1,
-      pageSize: 50,
+      pageSize: 20,
       username: keyword,
     } as any);
     userOptions.value = (res.data?.data ?? []).map((u: any) => ({
@@ -79,7 +79,7 @@ async function loadRoles(systemId: number) {
   const res = await getPlatformRoleList({
     systemId,
     page: 1,
-    pageSize: 1000,
+    pageSize: 20,
   });
   rolesBySystem.value[systemId] = (res.data?.data ?? []).map((r: any) => ({
     label: `${r.name}（${r.code}）`,
@@ -90,7 +90,7 @@ async function loadRoles(systemId: number) {
 async function loadSystems() {
   loadingSystems.value = true;
   try {
-    const res = await getSystemList({ page: 1, pageSize: 1000 });
+    const res = await getSystemList({ page: 1, pageSize: 20 });
     allSystems.value = res.data?.data ?? [];
     await Promise.all(
       allSystems.value.map((s) => loadRoles(Number(s.id))),

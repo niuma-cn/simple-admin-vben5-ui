@@ -9,7 +9,7 @@ import { AuthenticationLogin, z } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 import { usePreferences } from '@vben/preferences';
 import { Image } from 'ant-design-vue';
-import { computed, h, nextTick, onMounted, ref } from 'vue';
+import { computed, markRaw, nextTick, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 defineOptions({ name: 'Login' });
@@ -168,7 +168,7 @@ const formSchema = computed((): VbenFormSchema[] => {
     },
     {
       fieldName: 'captchaImg',
-      component: h(Image),
+      component: markRaw(Image),
       componentProps: {
         src: imgPath.value,
         width: 120,

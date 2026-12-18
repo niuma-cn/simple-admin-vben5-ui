@@ -2,7 +2,7 @@
 import type { VbenFormSchema } from '@vben/common-ui';
 import type { BasicOption } from '@vben/types';
 
-import { computed, h, nextTick, onMounted, ref } from 'vue';
+import { computed, markRaw, nextTick, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { AuthenticationRegister, z } from '@vben/common-ui';
@@ -185,7 +185,7 @@ const formSchema = computed((): VbenFormSchema[] => {
     },
     {
       fieldName: 'captchaImg',
-      component: h(Image),
+      component: markRaw(Image),
       componentProps: {
         src: imgPath.value,
         width: 120,

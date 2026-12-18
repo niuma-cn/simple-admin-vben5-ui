@@ -96,7 +96,7 @@ export const deleteUndertake = (id: string) => {
 export const getUndertakeProducts = () => {
   return requestClient.get<
     ScrmBaseResp<{ products: UndertakeProductOption[] }>
-  >('/scrm-api/v1/undertakeProductOptions');
+  >('/scrm-api/v1/undertake-product-options');
 };
 
 /** 统一把资源 id 转成字符串。 */

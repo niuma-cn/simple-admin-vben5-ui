@@ -302,7 +302,7 @@ async function handleDownload(record: any) {
         v-model:value="providerName"
         :api="getStorageProviderList"
         :multiple="false"
-        :params="{ page: 1, pageSize: 1000 }"
+        :params="{ page: 1, pageSize: 20 }"
         class="w-32"
         label-field="name"
         result-field="data.data"

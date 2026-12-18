@@ -315,7 +315,7 @@ export const emailSenderFormSchemas: VbenFormProps = {
         api: getEmailProviderList,
         params: {
           page: 1,
-          pageSize: 1000,
+          pageSize: 20,
         },
         resultField: 'data.data',
         labelField: 'name',

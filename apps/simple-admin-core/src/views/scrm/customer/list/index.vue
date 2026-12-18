@@ -38,7 +38,7 @@ async function loadFilterOptions() {
     stageOptions.value = [];
   }
   try {
-    const res = await getUserList({ page: 1, pageSize: 200 });
+    const res = await getUserList({ page: 1, pageSize: 20 });
     followUserOptions.value = (res.data.data ?? []).map((item) => ({
       label: item.nickname || item.username || '',
       value: String(item.id ?? ''),

@@ -30,7 +30,7 @@ const treeData = ref();
 const selectedDepartmentId = ref();
 
 async function fetchDepartmentData() {
-  const deptData = await getDepartmentList({ page: 1, pageSize: 1000 });
+  const deptData = await getDepartmentList({ page: 1, pageSize: 20 });
   treeData.value = buildDataNode(deptData.data.data, {
     labelField: 'trans',
     valueField: 'id',

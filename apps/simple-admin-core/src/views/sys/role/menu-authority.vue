@@ -60,6 +60,8 @@ async function getMenuData(roleId: number) {
   try {
     treeMenuData.value = [];
     const data = await getPlatformMenuList({
+      page: 1,
+      pageSize: 20,
       systemId: systemId.value as number,
     });
     treeMenuData.value = buildDataNode(data.data.data, {
