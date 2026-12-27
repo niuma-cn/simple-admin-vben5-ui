@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../ui';
+import { useDocumentDirection } from '../../utils/use-document-direction';
 
 interface Props {
   allowClear?: boolean;
@@ -21,21 +22,22 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const modelValue = defineModel<string>();
+const direction = useDocumentDirection();
 
 function handleClear() {
   modelValue.value = undefined;
 }
 </script>
 <template>
-  <Select v-model="modelValue">
+  <Select v-model="modelValue" :dir="direction">
     <SelectTrigger :class="props.class" class="flex w-full items-center">
-      <SelectValue :placeholder="placeholder" class="flex-auto text-left" />
+      <SelectValue class="flex-auto text-start" :placeholder="placeholder" />
       <CircleX
-        v-if="allowClear && modelValue"
-        class="mr-1 size-4 cursor-pointer opacity-50 hover:opacity-100"
-        data-clear-button
         @pointerdown.stop
         @click.stop.prevent="handleClear"
+        v-if="allowClear && modelValue"
+        data-clear-button
+        class="me-1 size-4 cursor-pointer opacity-50 hover:opacity-100"
       />
     </SelectTrigger>
     <SelectContent>

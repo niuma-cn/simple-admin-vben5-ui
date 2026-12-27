@@ -1,7 +1,9 @@
 import type { Component } from 'vue';
 import type { Router, RouteRecordRaw } from 'vue-router';
 
-interface RouteMeta {
+import type { Recordable } from './helper';
+
+interface VbenRouteMeta {
   /**
    * 激活图标（菜单/tab）
    */
@@ -76,6 +78,11 @@ interface RouteMeta {
    */
   hideInMenu?: boolean;
   /**
+   * 当前路由隐藏侧边栏，顶栏、标签页与面包屑保持不变
+   * @default false
+   */
+  hideSidebar?: boolean;
+  /**
    * 当前路由在标签页不展现
    * @default false
    */
@@ -121,11 +128,13 @@ interface RouteMeta {
   /**
    * 菜单所携带的参数
    */
-  query?: Recordable;
+  query?: Recordable<any>;
   /**
    * 用于路由->菜单排序
    */
   sort?: number;
+  /** Vben 路由的排序字段，优先使用 Simple Admin 的 sort */
+  order?: number;
   /**
    * 标题名称
    */
@@ -153,10 +162,15 @@ interface GenerateMenuAndRoutesOptions {
   routes: RouteRecordRaw[];
 }
 
+// 以 VbenRouteMeta 为底名、RouteMeta 别名导出：本包 barrel 内的
+// declare module 'vue-router' 增强若直接 extends 同名接口，tsdown 打包
+// dist 时会把别名还原成原名，产出 `interface RouteMeta extends RouteMeta`
+// 的自引用声明（消费者 TS2310）。
 export type {
   ComponentRecordType,
   GenerateMenuAndRoutesOptions,
-  RouteMeta,
+  VbenRouteMeta as RouteMeta,
   RouteRecordRaw,
   RouteRecordStringComponent,
+  VbenRouteMeta,
 };

@@ -64,4 +64,11 @@ export type MenuPlainListResp = BaseListResp<MenuInfoPlain>;
 /**
  * @description: Get menu return value
  */
-export type RoleMenuResp = BaseListResp<RouteRecordStringComponent>;
+export type RoleMenuResp = BaseListResp<
+  RouteRecordStringComponent & {
+    meta: RouteMeta & { realPath?: string };
+    parentId?: null | number;
+    permission?: string;
+    type?: number | 'embedded' | 'link';
+  }
+>;

@@ -19,10 +19,10 @@ describe('useUserStore', () => {
   it('clears userInfo and userRoles when setting null userInfo', () => {
     const store = useUserStore();
     store.setUserInfo({
-      roles: [{ roleName: 'User', value: 'user' }],
+      roleName: ['User'],
     } as any);
     expect(store.userInfo).not.toBeNull();
-    expect(store.userRoles.length).toBeGreaterThan(0);
+    expect(store.userRoles).toEqual(['User']);
 
     store.setUserInfo(null);
     expect(store.userInfo).toBeNull();

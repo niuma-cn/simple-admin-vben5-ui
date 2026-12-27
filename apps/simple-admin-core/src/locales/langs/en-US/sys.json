@@ -206,7 +206,7 @@
     "initUrl": "Initialization URL",
     "initPort": "Initialization Port",
     "initService": "Initialization Service",
-    "initRedirect": "You will be redirected to <URL>:<Port>/<Service>/init/database",
+    "initRedirect": "You will be redirected to {'<'}URL>:{'<'}Port>/{'<'}Service>/init/database",
     "initOptional": "Optional"
   },
   "sys": {

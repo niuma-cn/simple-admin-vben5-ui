@@ -206,7 +206,7 @@
     "initUrl": "初始化域名或 IP 地址",
     "initPort": "初始化端口",
     "initService": "初始化服务名",
-    "initRedirect": "您将跳转到 <URL>:<Port>/<Service>/init/database",
+    "initRedirect": "您将跳转到 {'<'}URL>:{'<'}Port>/{'<'}Service>/init/database",
     "initOptional": "可选"
   },
   "sys": {

@@ -1,26 +1,35 @@
-import type { Locale } from './messages';
+import { computed, ref, shallowRef } from 'vue';
 
-import { createSharedComposable } from '@vueuse/core';
-import { computed, ref } from 'vue';
+import { standaloneMessages } from './messages';
 
-import { getMessages } from './messages';
+interface CoreTranslator {
+  locale: () => string;
+  translate: (key: string) => string;
+}
 
-export const useSimpleLocale = createSharedComposable(() => {
-  const currentLocale = ref<Locale>('zh-CN');
+const translator = shallowRef<CoreTranslator>();
+const standaloneLocale = ref('zh-CN');
+const currentLocale = computed(
+  () => translator.value?.locale() ?? standaloneLocale.value,
+);
+const $t = computed(() => {
+  if (translator.value) return translator.value.translate;
+  const messages =
+    standaloneMessages[currentLocale.value] ?? standaloneMessages['en-US'];
+  return (key: string) => messages?.[key] ?? key;
+});
 
-  const setSimpleLocale = (locale: Locale) => {
-    currentLocale.value = locale;
-  };
+/** Also available to dialogs rendered outside the application's component tree. */
+export function setCoreTranslator(source?: CoreTranslator) {
+  translator.value = source;
+}
 
-  const $t = computed(() => {
-    const localeMessages = getMessages(currentLocale.value);
-    return (key: string) => {
-      return localeMessages[key] || key;
-    };
-  });
+export function useSimpleLocale() {
   return {
     $t,
     currentLocale,
-    setSimpleLocale,
+    setSimpleLocale: (lang: string) => {
+      standaloneLocale.value = lang;
+    },
   };
-});
+}

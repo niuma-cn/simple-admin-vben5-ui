@@ -66,6 +66,8 @@ const defaultPreferences: Preferences = {
   logo: {
     enable: true,
     fit: 'contain',
+    logoMode: 'icon',
+    showText: true,
     source: `/img/logo.png`,
   },
   navigation: {

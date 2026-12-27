@@ -52,7 +52,7 @@ class RequestClient {
   ) => void)[] = [];
   public requestSSE: SSE['requestSSE'];
   public upload: FileUploader['upload'];
-  private readonly instance: AxiosInstance;
+  public readonly instance: AxiosInstance;
 
   /**
    * 构造函数，用于创建Axios实例
