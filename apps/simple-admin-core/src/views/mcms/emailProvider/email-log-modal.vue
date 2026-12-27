@@ -18,7 +18,7 @@ import { emailLogSearchFormSchemas, emailLogTableColumns } from './schemas';
 defineOptions({
   name: 'EmailLogModal',
 });
-const providerId = ref();
+const providerId = ref<number>();
 
 // ---------------- form -----------------
 
@@ -132,7 +132,7 @@ async function batchDelete(ids: any[]) {
   await gridApi.reload();
 }
 
-const [TableModal, modalApi] = useVbenModal({
+const [TableModal, modalApi] = useVbenModal<{ providerId: number }>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { StorageProviderInfo } from '#/api/fms/model/storageProviderModel';
 
-import { useVbenForm } from '#/adapter/form';
+import { type FormModalData, useVbenForm } from '#/adapter/form';
 import {
   createStorageProvider,
   updateStorageProvider,
@@ -17,17 +17,16 @@ defineOptions({
   name: 'StorageProviderForm',
 });
 
-const record = ref();
 const isUpdate = ref(false);
-const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
+  const gridApi = modalApi.getData()?.gridApi;
   const result = isUpdate.value
     ? await updateStorageProvider(values as StorageProviderInfo)
     : await createStorageProvider(values as StorageProviderInfo);
   if (result.code === 0) {
     message.success(result.msg);
-    gridApi.value.reload();
+    gridApi?.reload();
   }
 }
 
@@ -38,7 +37,7 @@ const [Form, formApi] = useVbenForm({
   layout: 'vertical',
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<FormModalData<StorageProviderInfo>>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();
@@ -51,11 +50,10 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   onOpenChange(isOpen: boolean) {
-    isUpdate.value = modalApi.getData()?.isUpdate;
-    record.value = isOpen ? modalApi.getData()?.record || {} : {};
-    gridApi.value = isOpen ? modalApi.getData()?.gridApi : null;
+    const data = modalApi.getData();
+    isUpdate.value = data?.isUpdate ?? false;
     if (isOpen) {
-      formApi.setValues(record.value);
+      formApi.setValues(data?.record ?? {});
     }
     modalApi.setState({
       title: isUpdate.value

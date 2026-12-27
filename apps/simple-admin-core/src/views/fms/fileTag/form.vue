@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { TagInfo } from '#/api/fms/model/fileTagModel';
 
-import { useVbenForm } from '#/adapter/form';
+import { type FormModalData, useVbenForm } from '#/adapter/form';
 import { createTag, updateTag } from '#/api/fms/fileTag';
 import { useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
@@ -14,17 +14,16 @@ defineOptions({
   name: 'FileTagForm',
 });
 
-const record = ref();
 const isUpdate = ref(false);
-const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
+  const gridApi = modalApi.getData()?.gridApi;
   const result = isUpdate.value
     ? await updateTag(values as TagInfo)
     : await createTag(values as TagInfo);
   if (result.code === 0) {
     message.success(result.msg);
-    gridApi.value.reload();
+    gridApi?.reload();
   }
 }
 
@@ -35,7 +34,7 @@ const [Form, formApi] = useVbenForm({
   layout: 'vertical',
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<FormModalData<TagInfo>>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();
@@ -48,11 +47,10 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   onOpenChange(isOpen: boolean) {
-    isUpdate.value = modalApi.getData()?.isUpdate;
-    record.value = isOpen ? modalApi.getData()?.record || {} : {};
-    gridApi.value = isOpen ? modalApi.getData()?.gridApi : null;
+    const data = modalApi.getData();
+    isUpdate.value = data?.isUpdate ?? false;
     if (isOpen) {
-      formApi.setValues(record.value);
+      formApi.setValues(data?.record ?? {});
     }
     modalApi.setState({
       title: isUpdate.value ? $t('fms.tag.editTag') : $t('fms.tag.addTag'),

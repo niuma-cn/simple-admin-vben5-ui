@@ -39,13 +39,7 @@ const serverUrl =
     : '/fms-api/cloud_file/upload';
 
 const toolbarConfig = {};
-const editorConfig: Partial<IEditorConfig> = {
-  placeholder: '请输入内容...',
-  MENU_CONF: {},
-};
-
-// eslint:disabled
-editorConfig.MENU_CONF.uploadImage = {
+const uploadImage = {
   server: serverUrl,
   fieldName: 'file',
 
@@ -81,6 +75,11 @@ editorConfig.MENU_CONF.uploadImage = {
   customInsert(res: any, insertFn: any) {
     insertFn(res.data.url, res.data.name, res.data.name);
   },
+};
+
+const editorConfig: Partial<IEditorConfig> = {
+  placeholder: '请输入内容...',
+  MENU_CONF: { uploadImage },
 };
 
 // 组件销毁时，也及时销毁编辑器

@@ -33,18 +33,19 @@ let tempApiList: BaseDataResp<ApiListResp> = {
   data: { total: 0, data: [] },
 };
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ roleId: number }>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();
   },
   onConfirm: async () => {
+    if (roleId.value === undefined) return;
     const apiReqData: ApiAuthorityInfo[] = convertApiCheckedKeysToReq(
       checkedKeys.value,
       tempApiList.data.data,
     );
     const result = await createOrUpdateApiAuthority({
-      roleId: Number(roleId.value),
+      roleId: roleId.value,
       data: apiReqData,
     });
     if (result.code === 0) {
@@ -53,15 +54,15 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.close();
   },
   onOpenChange(isOpen: boolean) {
-    roleId.value = isOpen ? modalApi.getData()?.roleId || {} : {};
-    if (isOpen) {
-      getApiData();
+    roleId.value = isOpen ? modalApi.getData()?.roleId : undefined;
+    if (roleId.value !== undefined) {
+      getApiData(roleId.value);
     }
   },
   title: $t('sys.authority.apiAuthority'),
 });
 
-async function getApiData() {
+async function getApiData(id: number) {
   try {
     treeApiData.value = [];
     const apiData = await getApiList({
@@ -73,7 +74,7 @@ async function getApiData() {
     for (const key in dataConv) {
       treeApiData.value.push(dataConv[key] as any);
     }
-    const checkedData = await getApiAuthority({ id: roleId.value });
+    const checkedData = await getApiAuthority({ id });
     checkedKeys.value =
       checkedData.data.data === null
         ? convertApiToCheckedKeys([], apiData.data.data)

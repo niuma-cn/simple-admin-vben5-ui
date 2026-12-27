@@ -1,17 +1,18 @@
 <script lang="ts" setup>
 import type { TransferItem } from 'ant-design-vue/lib/transfer';
+import type { PropType } from 'vue';
 
 import { computed, onMounted, ref, unref, watch } from 'vue';
 
 import { Transfer } from 'ant-design-vue';
-import { isFunction, omit } from 'remeda';
+import { omit } from 'remeda';
 
 import { get } from '#/utils/object';
 
 const props = defineProps({
   value: { type: Array<string>, default: undefined },
   api: {
-    type: Function,
+    type: Function as PropType<(params?: Record<string, unknown>) => unknown>,
     default: null,
   },
   params: { type: Object, default: undefined },
@@ -88,7 +89,7 @@ watch(
 
 async function fetch() {
   const api = props.api;
-  if (!api || !isFunction(api)) {
+  if (typeof api !== 'function') {
     if (Array.isArray(props.dataSource)) {
       _dataSource.value = props.dataSource as any;
     }
@@ -102,8 +103,9 @@ async function fetch() {
       emitChange();
       return;
     }
-    if (props.resultField) {
-      _dataSource.value = get(res, props.resultField) || [];
+    if (props.resultField && res !== null && typeof res === 'object') {
+      const items = get(res, props.resultField);
+      if (Array.isArray(items)) _dataSource.value = items;
     }
     emitChange();
   } catch (error) {

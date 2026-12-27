@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { MenuInfoPlain } from '#/api/sys/model/menuModel';
 
-import { useVbenForm } from '#/adapter/form';
+import { type FormModalData, useVbenForm } from '#/adapter/form';
 import { createMenu, updateMenu } from '#/api/sys/menu';
 import { useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
@@ -14,11 +14,10 @@ defineOptions({
   name: 'MenuForm',
 });
 
-const record = ref();
 const isUpdate = ref(false);
-const gridApi = ref();
 
 async function onSubmit(values: Record<string, any>) {
+  const gridApi = modalApi.getData()?.gridApi;
   values.id = isUpdate.value ? values.id : 0;
   if (values.menuType === 2) {
     values.hideMenu = true;
@@ -29,7 +28,7 @@ async function onSubmit(values: Record<string, any>) {
     : await createMenu(values as MenuInfoPlain);
   if (result.code === 0) {
     message.success(result.msg);
-    gridApi.value.reload();
+    gridApi?.reload();
   }
 }
 
@@ -47,7 +46,7 @@ const [Form, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-2',
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<FormModalData<MenuInfoPlain>>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();
@@ -60,11 +59,10 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   onOpenChange(isOpen: boolean) {
-    isUpdate.value = modalApi.getData()?.isUpdate;
-    record.value = isOpen ? modalApi.getData()?.record || {} : {};
-    gridApi.value = isOpen ? modalApi.getData()?.gridApi : null;
+    const data = modalApi.getData();
+    isUpdate.value = data?.isUpdate ?? false;
     if (isOpen) {
-      formApi.setValues(record.value);
+      formApi.setValues(data?.record ?? {});
     }
     modalApi.setState({
       title: isUpdate.value ? $t('sys.menu.editMenu') : $t('sys.menu.addMenu'),

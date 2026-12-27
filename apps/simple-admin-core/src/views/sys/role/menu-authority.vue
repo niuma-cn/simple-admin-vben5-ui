@@ -25,15 +25,16 @@ const checkedKeys = ref();
 const expandedKeys = ref();
 const roleId = ref<number>();
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ roleId: number }>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();
   },
   onConfirm: async () => {
+    if (roleId.value === undefined) return;
     if (checkedKeys.value.checked !== undefined) {
       const result = await createOrUpdateMenuAuthority({
-        roleId: roleId.value as number,
+        roleId: roleId.value,
         menuIds: checkedKeys.value.checked,
       });
       if (result.code === 0) {
@@ -43,9 +44,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.close();
   },
   onOpenChange(isOpen: boolean) {
-    roleId.value = isOpen ? modalApi.getData()?.roleId || {} : {};
-    if (isOpen) {
-      getMenuData(roleId.value as number);
+    roleId.value = isOpen ? modalApi.getData()?.roleId : undefined;
+    if (roleId.value !== undefined) {
+      getMenuData(roleId.value);
     }
   },
   title: $t('sys.authority.menuAuthority'),

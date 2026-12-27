@@ -23,7 +23,7 @@ import { detailTableColumns } from './schemas';
 defineOptions({
   name: 'DictionaryDetailModal',
 });
-const dictionaryId = ref();
+const dictionaryId = ref<number>();
 
 // ---------------- form -----------------
 
@@ -180,7 +180,7 @@ async function batchDelete(ids: any[]) {
   await gridApi.reload();
 }
 
-const [TableModal, modalApi] = useVbenModal({
+const [TableModal, modalApi] = useVbenModal<{ id: number }>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();

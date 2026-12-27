@@ -18,7 +18,7 @@ import { taskLogSearchFormSchemas, taskLogTableColumns } from './schemas';
 defineOptions({
   name: 'TaskLogModal',
 });
-const taskId = ref();
+const taskId = ref<number>();
 
 // ---------------- form -----------------
 
@@ -132,7 +132,7 @@ async function batchDelete(ids: any[]) {
   await gridApi.reload();
 }
 
-const [TableModal, modalApi] = useVbenModal({
+const [TableModal, modalApi] = useVbenModal<{ taskId: number }>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();

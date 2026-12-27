@@ -76,6 +76,13 @@ function useVbenForm<
 
 export { initSetupVbenForm, useVbenForm, z };
 
+/** 列表页打开新增或编辑弹窗时传入的数据。 */
+export interface FormModalData<T> {
+  gridApi: { reload(): Promise<void> };
+  isUpdate: boolean;
+  record: null | T;
+}
+
 export type VbenFormSchema<TValues extends FormValues = FormValues> =
   FormSchema<ComponentType, ComponentPropsMap, TValues>;
 export type VbenFormProps<
