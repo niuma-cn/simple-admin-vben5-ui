@@ -10,7 +10,6 @@ import { message, Switch } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
 import { getDepartmentList } from '#/api/sys/department';
-import { getPositionList } from '#/api/sys/position';
 import { getRoleList } from '#/api/sys/role';
 import { updateUser } from '#/api/sys/user';
 
@@ -40,7 +39,7 @@ export const tableColumns: VxeGridProps = {
           h(Switch, {
             checked: e.row.status === 1,
             onClick: () => {
-              if (e.row.username === 'admin') {
+              if (['admin', 'administrator'].includes(e.row.username)) {
                 message.warn($t('sys.role.adminStatusChangeForbidden'));
                 return;
               }
@@ -74,22 +73,6 @@ export const searchFormSchemas: VbenFormProps = {
       component: 'Input',
     },
     {
-      fieldName: 'roleIds',
-      label: $t('sys.role.roleTitle'),
-      component: 'ApiSelect',
-      componentProps: {
-        api: getRoleList,
-        params: {
-          page: 1,
-          pageSize: 100,
-        },
-        resultField: 'data.data',
-        labelField: 'trans',
-        valueField: 'id',
-        multiple: true,
-      },
-    },
-    {
       fieldName: 'mobile',
       label: $t('sys.login.mobile'),
       component: 'Input',
@@ -99,28 +82,11 @@ export const searchFormSchemas: VbenFormProps = {
       label: $t('sys.login.email'),
       component: 'Input',
     },
-    {
-      fieldName: 'description',
-      label: $t('sys.user.description'),
-      component: 'Input',
-    },
   ],
 };
 
 export const dataFormSchemas: VbenFormProps = {
   schema: [
-    {
-      fieldName: 'avatar',
-      label: $t('sys.user.avatar'),
-      component: 'ImageUpload',
-      componentProps: {
-        accept: ['png', 'jpeg', 'jpg'],
-        maxSize: 2,
-        maxNumber: 1,
-        multiple: false,
-        provider: 'cloud-default',
-      },
-    },
     {
       fieldName: 'id',
       label: 'ID',
@@ -143,20 +109,6 @@ export const dataFormSchemas: VbenFormProps = {
       rules: z.string().min(1).max(40),
     },
     {
-      fieldName: 'description',
-      label: $t('sys.user.description'),
-      component: 'Input',
-      rules: z.string().max(100).optional(),
-    },
-    {
-      fieldName: 'homePath',
-      label: $t('sys.user.homePath'),
-      defaultValue: '/dashboard',
-      component: 'Input',
-      rules: z.string().max(70).optional(),
-      help: $t('sys.role.defaultRouterHelpMessage'),
-    },
-    {
       fieldName: 'mobile',
       label: $t('sys.login.mobile'),
       component: 'Input',
@@ -173,6 +125,10 @@ export const dataFormSchemas: VbenFormProps = {
       label: $t('sys.login.password'),
       component: 'Input',
       rules: z.string().min(6).max(100).optional(),
+      dependencies: {
+        show: (values) => !values.id,
+        triggerFields: ['id'],
+      },
     },
     {
       fieldName: 'roleIds',
@@ -206,33 +162,6 @@ export const dataFormSchemas: VbenFormProps = {
         valueField: 'id',
       },
       rules: 'required',
-    },
-    {
-      fieldName: 'positionId',
-      label: $t('sys.position.userPosition'),
-      component: 'ApiSelect',
-      componentProps: {
-        api: getPositionList,
-        params: {
-          page: 1,
-          pageSize: 1000,
-          name: '',
-        },
-        resultField: 'data.data',
-        labelField: 'trans',
-        valueField: 'id',
-        multiple: true,
-      },
-      rules: 'required',
-    },
-    {
-      fieldName: 'expiredAt',
-      label: $t('common.expiredAt'),
-      component: 'SimpleTimePicker',
-      defaultValue: 4_070_880_000_000,
-      componentProps: {
-        timeMode: 'date',
-      },
     },
     {
       fieldName: 'status',

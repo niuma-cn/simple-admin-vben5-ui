@@ -1,6 +1,5 @@
 import type { AxiosResponseHeaders, RequestClientOptions } from '@vben/request';
 
-import { useAppConfig } from '@vben/hooks';
 import { $t } from '@vben/locales';
 import { preferences } from '@vben/preferences';
 /**
@@ -21,7 +20,8 @@ import { useAuthStore } from '#/store';
 
 import { refreshTokenApi } from './core';
 
-const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
+// Core 平台接口统一走 /api/v1，开发环境由 Vite 代理到 apisvr。
+const apiURL = '/api/v1';
 
 function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   const client = new RequestClient({
@@ -82,7 +82,16 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     fulfilled: async (config) => {
       const accessStore = useAccessStore();
 
-      config.headers.Authorization = formatToken(accessStore.accessToken);
+      if (accessStore.accessToken) {
+        // Core 会把 Authorization: Bearer 识别为开放平台认证，不能用于用户 token。
+        delete config.headers.Authorization;
+        config.headers['ithings-token'] = accessStore.accessToken;
+        config.headers.token = accessStore.accessToken;
+      }
+      config.headers['app-code'] =
+        (import.meta.env.VITE_GLOB_APP_CODE as string) || 'core';
+      config.headers['tenant-code'] =
+        (import.meta.env.VITE_GLOB_TENANT_CODE as string) || 'default';
       config.headers['Accept-Language'] =
         preferences.app.locale === 'zh-CN' ? 'zh' : 'en';
       return config;
@@ -95,7 +104,10 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       const { data: responseData } = response;
 
       const { code, msg } = responseData;
-      if (code !== undefined && code !== 0) {
+      // Core 成功码为 200，统一转换为 Vben/Simple Admin 使用的 0。
+      if (code === 200) {
+        responseData.code = 0;
+      } else if (code !== undefined && code !== 0) {
         message.error(msg);
       }
 

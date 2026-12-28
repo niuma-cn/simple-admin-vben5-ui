@@ -9,9 +9,14 @@ export interface DictionaryDetailInfo {
   updatedAt?: number;
   status?: number;
   title?: string;
+  /** Simple Admin 字典下拉使用的展示名称 */
+  trans?: string;
   key?: string;
   value?: string;
-  dictionaryId?: number;
+  /** Core 字典详情的字典编码 */
+  dictionaryCode?: string;
+  desc?: string;
+  body?: string;
   sort?: number;
 }
 

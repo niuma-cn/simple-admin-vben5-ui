@@ -24,10 +24,6 @@ export const tableColumns: VxeGridProps = {
       treeNode: true,
     },
     {
-      title: $t('sys.department.leader'),
-      field: 'leader',
-    },
-    {
       title: $t('common.status'),
       field: 'status',
       slots: {
@@ -47,11 +43,6 @@ export const tableColumns: VxeGridProps = {
           }),
       },
     },
-    {
-      title: $t('common.createTime'),
-      field: 'createdAt',
-      formatter: 'formatDateTime',
-    },
   ],
 };
 
@@ -62,12 +53,6 @@ export const searchFormSchemas: VbenFormProps = {
       label: $t('sys.department.name'),
       component: 'Input',
       rules: z.string().max(50).optional(),
-    },
-    {
-      fieldName: 'leader',
-      label: $t('sys.department.leader'),
-      component: 'Input',
-      rules: z.string().max(20).optional(),
     },
   ],
 };
@@ -112,35 +97,10 @@ export const dataFormSchemas: VbenFormProps = {
         },
       },
       defaultValue: ParentIdEnum.DEFAULT,
-    },
-    {
-      fieldName: 'ancestors',
-      label: $t('sys.department.ancestors'),
-      component: 'Input',
-      rules: z.string().max(200),
-      componentProps: {
-        disabled: true,
+      dependencies: {
+        disabled: (values) => Boolean(values.id),
+        triggerFields: ['id'],
       },
-      help: $t('sys.department.ancestorsHelpMessage'),
-      hide: true,
-    },
-    {
-      fieldName: 'leader',
-      label: $t('sys.department.leader'),
-      component: 'Input',
-      rules: z.string().min(1).max(20),
-    },
-    {
-      fieldName: 'phone',
-      label: $t('sys.department.phone'),
-      component: 'Input',
-      rules: z.string().max(18).optional(),
-    },
-    {
-      fieldName: 'email',
-      label: $t('sys.department.email'),
-      component: 'Input',
-      rules: z.string().max(70).optional(),
     },
     {
       fieldName: 'sort',
@@ -165,7 +125,7 @@ export const dataFormSchemas: VbenFormProps = {
       componentProps: {
         options: [
           { label: $t('common.on'), value: 1 },
-          { label: $t('common.off'), value: 0 },
+          { label: $t('common.off'), value: 2 },
         ],
       },
     },

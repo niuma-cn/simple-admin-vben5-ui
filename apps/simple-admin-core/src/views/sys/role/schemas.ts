@@ -1,7 +1,6 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
 
-import { z } from '#/adapter/form';
 import { updateRole } from '#/api/sys/role';
 import { $t } from '@vben/locales';
 import { Switch } from 'ant-design-vue';
@@ -80,17 +79,15 @@ export const dataFormSchemas: VbenFormProps = {
       component: 'Input',
       rules: 'required',
       help: $t('sys.role.roleValueHelpMessage'),
+      dependencies: {
+        disabled: (values) => Boolean(values.id),
+        triggerFields: ['id'],
+      },
     },
     {
       fieldName: 'remark',
       label: $t('common.remark'),
       component: 'Input',
-    },
-    {
-      fieldName: 'sort',
-      label: $t('sys.menu.order'),
-      component: 'InputNumber',
-      rules: z.number().max(10_000).min(1),
     },
     {
       fieldName: 'status',

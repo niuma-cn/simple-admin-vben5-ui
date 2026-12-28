@@ -1,9 +1,7 @@
 <script lang="ts" setup>
 import type { DataNode } from 'ant-design-vue/es/vc-tree/interface';
 
-import type { BaseDataResp } from '#/api/model/baseModel';
-import type { ApiInfo, ApiListResp } from '#/api/sys/model/apiModel';
-import type { ApiAuthorityInfo } from '#/api/sys/model/authorityModel';
+import type { CoreAccessModule } from '#/api/sys/authority';
 
 import { ref } from 'vue';
 
@@ -11,12 +9,11 @@ import { useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
 import { message, Tree } from 'ant-design-vue';
-import { concat, isNumber, unique } from 'remeda';
 
 import {
-  createOrUpdateApiAuthority,
-  getApiAuthority,
-  getApiList,
+  getAccessTree,
+  getRoleAccessCodes,
+  updateRoleAccessCodes,
 } from '#/api/sys/authority';
 
 defineOptions({
@@ -24,14 +21,13 @@ defineOptions({
 });
 
 const treeApiData = ref<DataNode[]>([]);
-
-const checkedKeys = ref();
+const checkedKeys = ref<{
+  checked: (number | string)[];
+  halfChecked: (number | string)[];
+}>({ checked: [], halfChecked: [] });
+const expandedKeys = ref<(number | string)[]>([]);
 const roleId = ref<number>();
-let tempApiList: BaseDataResp<ApiListResp> = {
-  code: 0,
-  msg: '',
-  data: { total: 0, data: [] },
-};
+const leafCodes = ref<Set<string>>(new Set());
 
 const [Modal, modalApi] = useVbenModal<{ roleId: number }>({
   fullscreenButton: false,
@@ -40,18 +36,20 @@ const [Modal, modalApi] = useVbenModal<{ roleId: number }>({
   },
   onConfirm: async () => {
     if (roleId.value === undefined) return;
-    const apiReqData: ApiAuthorityInfo[] = convertApiCheckedKeysToReq(
-      checkedKeys.value,
-      tempApiList.data.data,
+    const rawChecked = Array.isArray(checkedKeys.value)
+      ? checkedKeys.value
+      : checkedKeys.value?.checked ?? [];
+    const accessCodes = rawChecked.filter(
+      (key): key is string =>
+        typeof key === 'string' && leafCodes.value.has(key),
     );
-    const result = await createOrUpdateApiAuthority({
-      roleId: roleId.value,
-      data: apiReqData,
-    });
+    const result = await updateRoleAccessCodes(roleId.value, accessCodes);
     if (result.code === 0) {
       message.success($t('common.successful'));
+      modalApi.close();
+    } else {
+      message.error(result.msg || '保存失败');
     }
-    modalApi.close();
   },
   onOpenChange(isOpen: boolean) {
     roleId.value = isOpen ? modalApi.getData()?.roleId : undefined;
@@ -62,137 +60,82 @@ const [Modal, modalApi] = useVbenModal<{ roleId: number }>({
   title: $t('sys.authority.apiAuthority'),
 });
 
+/** 把 Core 接口权限树转换为 Ant Design Tree 数据 */
+function buildAccessTree(modules: CoreAccessModule[], currentCodes: string[]) {
+  const nodes: DataNode[] = [];
+  const expanded: (number | string)[] = [];
+  const codes = new Set<string>();
+
+  modules.forEach((module, moduleIndex) => {
+    const moduleKey = `module:${module.code || module.id || moduleIndex}`;
+    expanded.push(moduleKey);
+    const groups = (module.children ?? []).map((group, groupIndex) => {
+      const groupKey = `group:${moduleKey}:${group.code || group.id || groupIndex}`;
+      expanded.push(groupKey);
+      const apis: DataNode[] = (group.children ?? []).map((api, apiIndex) => {
+        const code = api.code || '';
+        if (code) codes.add(code);
+        const key = code || `api:${api.id ?? apiIndex}`;
+        return {
+          key,
+          title: api.name || code || key,
+          isLeaf: true,
+        };
+      });
+      return {
+        key: groupKey,
+        title: group.name || group.code || groupKey,
+        disableCheckbox: true,
+        selectable: false,
+        children: apis,
+      };
+    });
+    nodes.push({
+      key: moduleKey,
+      title: module.name || module.code || moduleKey,
+      disableCheckbox: true,
+      selectable: false,
+      children: groups,
+    });
+  });
+
+  const unknownCodes = currentCodes.filter((code) => !codes.has(code));
+  if (unknownCodes.length > 0) {
+    const unknownKey = 'group:existing';
+    expanded.push(unknownKey);
+    nodes.push({
+      key: unknownKey,
+      title: '其他权限',
+      disableCheckbox: true,
+      selectable: false,
+      children: unknownCodes.map((code) => {
+        codes.add(code);
+        return { key: code, title: code, isLeaf: true };
+      }),
+    });
+  }
+
+  return { codes, expanded, nodes };
+}
+
+/** 加载接口权限树和当前角色的权限码 */
 async function getApiData(id: number) {
   try {
-    treeApiData.value = [];
-    const apiData = await getApiList({
-      page: 1,
-      pageSize: 10_000,
-    });
-    tempApiList = apiData;
-    const dataConv = convertApiTreeData(apiData.data.data);
-    for (const key in dataConv) {
-      treeApiData.value.push(dataConv[key] as any);
-    }
-    const checkedData = await getApiAuthority({ id });
-    checkedKeys.value =
-      checkedData.data.data === null
-        ? convertApiToCheckedKeys([], apiData.data.data)
-        : convertApiToCheckedKeys(checkedData.data.data, apiData.data.data);
-  } catch {
-    // console.log(error);
-  }
-}
-
-/**
- *  author: Ryan Su
- *  @description: this function is used to convert menu data into tree node data
- */
-
-function convertApiTreeData(params: ApiInfo[]): DataNode[] {
-  if (params.length === 0) {
-    return [];
-  }
-
-  const serviceGroupMap = new Map<string, Map<string, DataNode>>();
-  for (const param of params) {
-    let groupMap = serviceGroupMap.get(param.serviceName);
-    if (!groupMap) {
-      groupMap = new Map<string, DataNode>();
-      serviceGroupMap.set(param.serviceName, groupMap);
-    }
-
-    let groupNode = groupMap.get(param.group);
-    if (!groupNode) {
-      groupNode = {
-        title: param.group,
-        key: `${param.serviceName}::${param.group}`,
-        children: [],
-      };
-      groupMap.set(param.group, groupNode);
-    }
-
-    groupNode.children?.push({
-      title: param.trans,
-      key: param.id as number,
-      disableCheckbox: param.isRequired,
-    });
-  }
-
-  return Array.from(serviceGroupMap, ([serviceName, groupMap]) => {
-    return {
-      title: serviceName,
-      key: `service::${serviceName}`,
-      children: [...groupMap.values()],
+    const [modules, currentCodes] = await Promise.all([
+      getAccessTree(),
+      getRoleAccessCodes(id),
+    ]);
+    const { codes, expanded, nodes } = buildAccessTree(modules, currentCodes);
+    leafCodes.value = codes;
+    treeApiData.value = nodes;
+    expandedKeys.value = expanded;
+    checkedKeys.value = {
+      checked: currentCodes.filter((code) => codes.has(code)),
+      halfChecked: [],
     };
-  });
-}
-
-/**
- *  author: Ryan Su
- *  @description: convert checked data into authorized data
- */
-function convertApiCheckedKeysToReq(
-  checked: number[],
-  data: ApiInfo[],
-): ApiAuthorityInfo[] {
-  // delete string keys
-  const pureDigit: number[] = [];
-  for (const element of checked) {
-    if (isNumber(element)) {
-      pureDigit.push(element);
-    }
+  } catch {
+    // 请求失败时保留空树
   }
-
-  // sort data
-  data.sort((a, b) => {
-    if (a.id !== undefined && b.id !== undefined) return a.id - b.id;
-    return 1;
-  });
-  pureDigit.sort((a, b) => {
-    return a - b;
-  });
-  // convert data
-  const target: ApiAuthorityInfo[] = [];
-  let j = 0;
-  for (const datum of data) {
-    if (datum.id === pureDigit[j]) {
-      target.push({
-        path: datum.path,
-        method: datum.method,
-      });
-      j++;
-    }
-  }
-  return target;
-}
-
-/**
- *  author: Ryan Su
- *  @description: this function is used to convert authorization api response into checked keys
- */
-
-function convertApiToCheckedKeys(
-  checked: ApiAuthorityInfo[],
-  data: ApiInfo[],
-): number[] {
-  const dataMap = new Map();
-  const authorityApis: number[] = [];
-  const requiredAPIs: number[] = [];
-  data.forEach((value, _key) => {
-    if (value.isRequired) {
-      requiredAPIs.push(value.id as number);
-    }
-  });
-
-  for (const datum of data) {
-    dataMap.set(datum.path + datum.method, datum.id);
-  }
-  for (const element of checked) {
-    authorityApis.push(dataMap.get(element.path + element.method));
-  }
-
-  return unique(concat(authorityApis, requiredAPIs));
 }
 
 defineExpose(modalApi);
@@ -201,7 +144,9 @@ defineExpose(modalApi);
   <Modal>
     <Tree
       v-model:checked-keys="checkedKeys"
+      v-model:expanded-keys="expandedKeys"
       :tree-data="treeApiData"
+      check-strictly
       checkable
       default-expand-all
     />

@@ -23,7 +23,7 @@ import { detailTableColumns } from './schemas';
 defineOptions({
   name: 'DictionaryDetailModal',
 });
-const dictionaryId = ref<number>();
+const dictionaryCode = ref<string>();
 
 // ---------------- form -----------------
 
@@ -115,11 +115,11 @@ const gridOptions: VxeGridProps<DictionaryDetailInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
-        const res = await getDictionaryDetailList({
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          dictionaryId: dictionaryId.value,
-        } as any);
+          const res = await getDictionaryDetailList({
+            page: page.currentPage,
+            pageSize: page.pageSize,
+            dictionaryCode: dictionaryCode.value ?? '',
+          });
         return res.data;
       },
     },
@@ -151,9 +151,11 @@ async function saveRowEvent(row: DictionaryDetailInfo) {
 function insertRowEvent() {
   const newRow: DictionaryDetailInfo = {
     id: 0,
-    createdAt: Date.now(),
     status: 1,
-    dictionaryId: dictionaryId.value,
+    title: '',
+    value: '',
+    sort: 1,
+    dictionaryCode: dictionaryCode.value,
   };
   gridApi.grid?.insertAt(newRow, -1);
   gridApi.grid?.setEditRow(newRow);
@@ -180,7 +182,7 @@ async function batchDelete(ids: any[]) {
   await gridApi.reload();
 }
 
-const [TableModal, modalApi] = useVbenModal<{ id: number }>({
+const [TableModal, modalApi] = useVbenModal<{ code?: string }>({
   fullscreenButton: false,
   onCancel() {
     modalApi.close();
@@ -190,7 +192,8 @@ const [TableModal, modalApi] = useVbenModal<{ id: number }>({
   },
   onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      dictionaryId.value = modalApi.getData()?.id;
+      dictionaryCode.value = modalApi.getData()?.code;
+      gridApi.reload();
     }
   },
   title: $t('sys.dictionary.editDictionaryDetail'),

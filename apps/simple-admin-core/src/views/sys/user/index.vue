@@ -12,7 +12,6 @@ import { isPlainObject } from 'remeda';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDepartmentList } from '#/api/sys/department';
-import { logout } from '#/api/sys/token';
 import { deleteUser, getUserList } from '#/api/sys/user';
 import { type ActionItem, TableAction } from '#/components/table/table-action';
 import { buildDataNode } from '#/utils/tree';
@@ -107,17 +106,6 @@ const gridOptions: VxeGridProps<UserInfo> = {
                 onClick: openFormModal.bind(null, row),
               },
               {
-                icon: 'bx:log-out-circle',
-                type: 'link',
-                color: 'error',
-                tooltip: $t('sys.user.forceLoggingOut'),
-                popConfirm: {
-                  title: $t('sys.user.forceLoggingOut'),
-                  placement: 'left',
-                  confirm: handleForceLogout.bind(null, row),
-                },
-              },
-              {
                 icon: 'ant-design:delete-outlined',
                 type: 'link',
                 color: 'error',
@@ -125,7 +113,7 @@ const gridOptions: VxeGridProps<UserInfo> = {
                 popConfirm: {
                   title: $t('common.deleteConfirm'),
                   placement: 'left',
-                  confirm: batchDelete.bind(null, [row.id]),
+                  confirm: handleDeleteRow.bind(null, row),
                 },
               },
             ] as ActionItem[],
@@ -179,7 +167,11 @@ function handleBatchDelete() {
     title: $t('common.deleteConfirm'),
     async onOk() {
       const rowData = gridApi.grid.getCheckboxRecords();
-      if (rowData.some((row) => row.nickname === 'admin')) {
+      if (
+        rowData.some((row) =>
+          ['admin', 'administrator'].includes(row.username ?? ''),
+        )
+      ) {
         message.warn($t('common.notAllowDeleteAdminData'));
         return;
       }
@@ -201,11 +193,12 @@ async function batchDelete(ids: any[]) {
   }
 }
 
-async function handleForceLogout(record: any) {
-  const result = await logout(record.id);
-  if (result.code === 0) {
-    message.success($t('common.successful'));
+async function handleDeleteRow(record: any) {
+  if (['admin', 'administrator'].includes(record.username)) {
+    message.warn($t('common.notAllowDeleteAdminData'));
+    return;
   }
+  await batchDelete([record.id]);
 }
 </script>
 

@@ -168,7 +168,7 @@ async function batchDelete(ids: any[]) {
 function openDictionaryDetail(record: any) {
   if (isPlainObject(record)) {
     detailModalApi.setData({
-      id: record.id,
+      code: record.name,
     });
   }
   detailModalApi.open();

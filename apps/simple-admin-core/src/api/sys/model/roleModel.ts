@@ -9,6 +9,8 @@ export interface RoleInfo {
   updatedAt?: number;
   status?: number;
   name?: string;
+  /** 列表展示名称，Core 映射自 name */
+  trans?: string;
   code?: string;
   defaultRouter?: string;
   remark?: string;

@@ -1,94 +1,39 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { BasicOption } from '@vben/types';
 
-import { getCaptcha, getEmailCaptcha, getSmsCaptcha } from '#/api/sys/captcha';
-import { oauthLogin } from '#/api/sys/oauthProvider';
+import { getCaptcha } from '#/api/sys/captcha';
 import { useAuthStore } from '#/store';
 import { AuthenticationLogin, z } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 import { usePreferences } from '@vben/preferences';
 import { Image } from 'ant-design-vue';
-import { computed, h, nextTick, onMounted, ref } from 'vue';
+import { computed, h, onMounted, ref } from 'vue';
 
 defineOptions({ name: 'Login' });
 
 const authStore = useAuthStore();
-
 const { isDark } = usePreferences();
-
-const loginType: BasicOption[] = [
-  {
-    label: $t('sys.login.captcha'),
-    value: 'captcha',
-  },
-  {
-    label: $t('sys.login.mobile'),
-    value: 'mobile',
-  },
-  {
-    label: $t('sys.login.email'),
-    value: 'email',
-  },
-];
 
 const imgPath = ref<string>('');
 const captchaId = ref<string>('');
-const msgType = ref<string>('');
-const target = ref<string>('');
-const loginFormRef = ref<any>();
 
-// get captcha
+/** 获取 Core 图片验证码 */
 async function getCaptchaData() {
-  const captcha = await getCaptcha();
-  if (captcha.code === 0) {
-    captchaId.value = captcha.data.captchaId;
-    imgPath.value = captcha.data.imgPath;
+  try {
+    const captcha = await getCaptcha();
+    if (captcha.code === 0) {
+      captchaId.value = captcha.data.captchaId;
+      imgPath.value = captcha.data.imgPath;
+    }
+  } catch {
+    // 验证码加载失败时保持当前页面，具体错误由请求层提示。
   }
 }
 
-getCaptchaData();
-
-onMounted(async () => {
-  await nextTick();
-  msgType.value = 'captcha';
-  await loginFormRef.value?.getFormApi?.()?.setFieldValue(
-    'selectLoginType',
-    'captcha',
-  );
-});
-
-async function handleSendCaptcha(): Promise<boolean> {
-  if (msgType.value === 'email') {
-    const result = await getEmailCaptcha({ email: target.value });
-    return result.code === 0;
-  } else {
-    const result = await getSmsCaptcha({ phoneNumber: target.value });
-    return result.code === 0;
-  }
-}
-
-const emailOrPhonePlaceholder = ref('');
+onMounted(getCaptchaData);
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
-    {
-      component: 'VbenSelect',
-      componentProps: {
-        options: loginType,
-      },
-      label: 'Login Type',
-      fieldName: 'selectLoginType',
-      defaultValue: 'captcha',
-      rules: z.string().optional(),
-      formItemClass: 'col-span-2 items-baseline',
-      dependencies: {
-        triggerFields: ['selectLoginType'],
-        trigger(values, _) {
-          msgType.value = values.selectLoginType;
-        },
-      },
-    },
     {
       component: 'VbenInput',
       componentProps: {
@@ -97,47 +42,12 @@ const formSchema = computed((): VbenFormSchema[] => {
       fieldName: 'username',
       label: $t('authentication.username'),
       rules: z.string().min(1, { message: $t('authentication.usernameTip') }),
-      dependencies: {
-        if(values) {
-          return values.selectLoginType === 'captcha';
-        },
-        triggerFields: ['selectLoginType'],
-      },
-      formItemClass: 'col-span-2 items-baseline',
-    },
-    {
-      component: 'VbenInput',
-      componentProps: {
-        placeholder: emailOrPhonePlaceholder,
-      },
-      label: 'Target',
-      fieldName: 'target',
-      dependencies: {
-        trigger(values, _) {
-          emailOrPhonePlaceholder.value =
-            values.selectLoginType === 'email'
-              ? $t('sys.login.emailPlaceholder')
-              : $t('sys.login.mobilePlaceholder');
-
-          target.value = values.target;
-        },
-        if(values) {
-          return values.selectLoginType !== 'captcha';
-        },
-        triggerFields: ['selectLoginType', 'target'],
-      },
       formItemClass: 'col-span-2 items-baseline',
     },
     {
       component: 'VbenInputPassword',
       componentProps: {
         placeholder: $t('authentication.password'),
-      },
-      dependencies: {
-        if(values) {
-          return values.selectLoginType === 'captcha';
-        },
-        triggerFields: ['selectLoginType'],
       },
       fieldName: 'password',
       label: $t('authentication.password'),
@@ -146,23 +56,17 @@ const formSchema = computed((): VbenFormSchema[] => {
     },
     {
       fieldName: 'captcha',
-      label: $t('authentication.password'),
-      dependencies: {
-        if(values) {
-          return values.selectLoginType === 'captcha';
-        },
-        triggerFields: ['selectLoginType'],
-      },
+      label: $t('sys.login.captcha'),
       component: 'VbenInput',
       componentProps: {
-        maxlength: 5,
+        maxlength: 6,
         placeholder: $t('sys.login.smsPlaceholder'),
       },
       formItemClass: 'col-span-1 items-baseline',
       rules: z
         .string()
-        .length(5, { message: $t('sys.login.captchaRequired') })
-        .max(5),
+        .length(6, { message: $t('sys.login.captchaRequired') })
+        .max(6),
     },
     {
       fieldName: 'captchaImg',
@@ -178,127 +82,38 @@ const formSchema = computed((): VbenFormSchema[] => {
         },
       },
       formItemClass: 'col-span-1 items-baseline',
-      dependencies: {
-        if(values) {
-          return values.selectLoginType === 'captcha';
-        },
-        triggerFields: ['selectLoginType'],
-      },
-    },
-    {
-      component: 'VbenPinInput',
-      componentProps: {
-        createText: (countdown: number) => {
-          return countdown > 0
-            ? $t('authentication.sendText', [countdown])
-            : $t('authentication.sendCode');
-        },
-        placeholder: $t('authentication.code'),
-        codeLength: 5,
-        handleSendCode: handleSendCaptcha,
-      },
-      dependencies: {
-        if(values) {
-          return values.selectLoginType !== 'captcha';
-        },
-        triggerFields: ['selectLoginType'],
-      },
-      fieldName: 'captchaVerified',
-      label: $t('authentication.code'),
-      rules: z
-        .string()
-        .length(5, { message: $t('sys.login.captchaRequired') })
-        .max(5),
-      formItemClass: 'col-span-2 items-baseline',
     },
   ];
 });
 
+/** 使用 Core 账号密码和图片验证码登录 */
 async function handleLogin(values: any) {
-  switch (values.selectLoginType) {
-    case 'captcha': {
-      authStore
-        .authLogin(
-          {
-            password: values.password,
-            username: values.username,
-            captcha: values.captcha,
-            captchaId: captchaId.value,
-          },
-          'captcha',
-        )
-        .then(() => {})
-        .catch(() => {
-          getCaptchaData();
-        });
-
-      break;
-    }
-    case 'email': {
-      authStore
-        .authLogin(
-          {
-            captcha: values.captchaVerified,
-            email: values.target,
-          },
-          'email',
-        )
-        .then(() => {})
-        .catch(() => {
-          getCaptchaData();
-        });
-
-      break;
-    }
-    case 'mobile': {
-      authStore
-        .authLogin(
-          {
-            captcha: values.captchaVerified,
-            phoneNumber: values.target,
-          },
-          'mobile',
-        )
-        .then(() => {})
-        .catch(() => {
-          getCaptchaData();
-        });
-
-      break;
-    }
-    // No default
+  try {
+    await authStore.authLogin(
+      {
+        password: values.password,
+        username: values.username,
+        captcha: values.captcha,
+        captchaId: captchaId.value,
+      },
+      'captcha',
+    );
+  } catch {
+    await getCaptchaData();
   }
-}
-
-const thirdPartyProviderList: any[] = [
-  {
-    icon: 'icon-park-outline:github',
-    oauthProvider: 'github',
-  },
-  {
-    icon: 'mingcute:google-fill',
-    oauthProvider: 'google',
-  },
-];
-
-async function handleOauthLogin(provider: string) {
-  const result = await oauthLogin({
-    state: `${new Date().getMilliseconds()}-${provider}`,
-    provider,
-  });
-  if (result.code === 0) window.open(result.data.URL);
 }
 </script>
 
 <template>
   <AuthenticationLogin
-    ref="loginFormRef"
     :form-schema="formSchema"
     :loading="authStore.loginLoading"
     :show-code-login="false"
+    :show-forget-password="false"
     :show-qrcode-login="false"
-    :third-party-provider-list="thirdPartyProviderList"
-    @oauth-login="handleOauthLogin"
+    :show-register="false"
+    :show-third-party-login="false"
+    :third-party-provider-list="[]"
     @submit="handleLogin"
   />
 </template>

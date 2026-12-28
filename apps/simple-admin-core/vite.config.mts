@@ -6,29 +6,10 @@ const config: ReturnType<typeof defineConfig> = defineConfig(async () => {
     vite: {
       server: {
         proxy: {
-          '/fms-api': {
+          // Core 平台接口：保留 /api 前缀直接转发给 apisvr。
+          '/api': {
             changeOrigin: true,
-            rewrite: (path) => path.replace(/^\/fms-api/, ''),
-            target: 'http://localhost:9102/',
-            ws: true,
-          },
-          '/mms-api': {
-            changeOrigin: true,
-            rewrite: (path) => path.replace(/^\/mms-api/, ''),
-            target: 'http://localhost:9104/',
-            ws: true,
-          },
-          // '/api': {
-          //   changeOrigin: true,
-          //   rewrite: (path) => path.replace(/^\/api/, ''),
-          //   // mock代理目标地址
-          //   target: 'http://localhost:5320/api',
-          //   ws: true,
-          // },
-          '/sys-api': {
-            changeOrigin: true,
-            rewrite: (path) => path.replace(/^\/sys-api/, ''),
-            target: 'http://localhost:9100/',
+            target: 'http://127.0.0.1:7777/',
             ws: true,
           },
         },
